@@ -1022,6 +1022,65 @@ DATA.t.forEach(t=>{const div=document.createElement('details');div.className='te
 let homeMonthCursor=new Date();homeMonthCursor=new Date(homeMonthCursor.getFullYear(),homeMonthCursor.getMonth(),1);
 let homeAssignments={};try{homeAssignments=JSON.parse(localStorage.getItem('heritage-month-plan-v1')||'{}')||{}}catch(e){}
 function homeDateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function monthSessionLabel(value){
+ if(value==='RUNNING')return 'Running';
+ if(value==='Repos')return 'Repos';
+ return DATA.p[value]?removeWeekdayLabels(DATA.p[value][0]):value;
+}
+let monthPickerOverlay=null;
+function closeMonthSessionPicker(){
+ if(monthPickerOverlay){monthPickerOverlay.remove();monthPickerOverlay=null;}
+}
+function openMonthSessionPicker(key,date){
+ closeMonthSessionPicker();
+ const current=homeAssignments[key]||'';
+ const overlay=document.createElement('div');overlay.className='month-picker-overlay';
+ overlay.addEventListener('click',event=>{if(event.target===overlay)closeMonthSessionPicker();});
+ const sheet=document.createElement('section');sheet.className='month-picker-sheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-labelledby','monthPickerTitle');
+ const top=document.createElement('div');top.className='month-picker-top';
+ const copy=document.createElement('div');copy.className='month-picker-copy';
+ const eyebrow=document.createElement('span');eyebrow.className='month-picker-eyebrow';eyebrow.textContent='PLANIFICATION LIBRE';
+ const title=document.createElement('h2');title.id='monthPickerTitle';title.textContent='Choisir une séance';
+ const subtitle=document.createElement('p');subtitle.textContent=date.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+ copy.append(eyebrow,title,subtitle);
+ const close=document.createElement('button');close.type='button';close.className='month-picker-close';close.setAttribute('aria-label','Fermer');close.textContent='×';close.onclick=closeMonthSessionPicker;
+ top.append(copy,close);
+ const intro=document.createElement('p');intro.className='month-picker-intro';intro.textContent='Sélectionne le type d’entraînement à associer à cette journée.';
+ const grid=document.createElement('div');grid.className='month-session-options';
+ const icons={PUSH:'↗',PULL:'↙',LEGS:'◆',UPPER:'◇',LOWER:'⬡',RUNNING:'⌁',Repos:'○'};
+ const descriptions={PUSH:'Pectoraux · épaules · triceps',PULL:'Dos · biceps',LEGS:'Jambes · fessiers',UPPER:'Haut du corps',LOWER:'Bas du corps',RUNNING:'Course · cardio',Repos:'Récupération'};
+ const options=[...names,'RUNNING','Repos'];
+ options.forEach(value=>{
+  const button=document.createElement('button');button.type='button';button.className='month-session-option'+(current===value?' is-selected':'');
+  const icon=document.createElement('span');icon.className='month-option-icon';icon.textContent=icons[value]||'＋';
+  const info=document.createElement('span');info.className='month-option-copy';
+  const name=document.createElement('strong');name.textContent=monthSessionLabel(value);
+  const detail=document.createElement('small');detail.textContent=descriptions[value]||'Programme personnalisé';
+  info.append(name,detail);
+  const mark=document.createElement('span');mark.className='month-option-mark';mark.textContent=current===value?'✓':'›';
+  button.append(icon,info,mark);
+  button.onclick=()=>{
+   homeAssignments[key]=value;
+   try{localStorage.setItem('heritage-month-plan-v1',JSON.stringify(homeAssignments));}
+   catch(e){alert('Impossible d’enregistrer le calendrier sur cet appareil.');return;}
+   closeMonthSessionPicker();renderHomeMonth();
+  };
+  grid.append(button);
+ });
+ const footer=document.createElement('div');footer.className='month-picker-footer';
+ const cancel=document.createElement('button');cancel.type='button';cancel.className='month-picker-cancel';cancel.textContent='Annuler';cancel.onclick=closeMonthSessionPicker;footer.append(cancel);
+ if(current){
+  const clear=document.createElement('button');clear.type='button';clear.className='month-picker-clear';clear.textContent='Retirer la séance';clear.onclick=()=>{
+   delete homeAssignments[key];
+   try{localStorage.setItem('heritage-month-plan-v1',JSON.stringify(homeAssignments));}
+   catch(e){alert('Impossible d’enregistrer le calendrier sur cet appareil.');return;}
+   closeMonthSessionPicker();renderHomeMonth();
+  };footer.append(clear);
+ }
+ sheet.append(top,intro,grid,footer);overlay.append(sheet);document.body.append(overlay);monthPickerOverlay=overlay;
+ const first=grid.querySelector('button');if(first)first.focus();
+}
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&monthPickerOverlay)closeMonthSessionPicker();});
 function renderHomeMonth(){
  const grid=$('homeWeekGrid');if(!grid)return;grid.replaceChildren();
  const y=homeMonthCursor.getFullYear(),m=homeMonthCursor.getMonth();
@@ -1032,20 +1091,9 @@ function renderHomeMonth(){
   const d=new Date(start);d.setDate(start.getDate()+i);const key=homeDateKey(d),assignment=homeAssignments[key]||'';
   const cell=document.createElement('button');cell.type='button';cell.className='home-week-day home-month-day'+(d.getMonth()!==m?' is-outside':'')+(key===today?' is-today':'')+(assignment?' has-workout':'');
   const num=document.createElement('strong');num.textContent=d.getDate();
-  const label=document.createElement('span');label.textContent=assignment?(assignment==='RUNNING'||assignment==='Repos'?assignment:labelFor(assignment)):'＋ Ajouter';
+  const label=document.createElement('span');label.textContent=assignment?monthSessionLabel(assignment):'＋ Ajouter';
   cell.append(num,label);
-  cell.onclick=()=>{
-   const choices=[...names,'RUNNING','Repos','Effacer'];
-   const labelFor=v=>v==='RUNNING'?'RUNNING':v==='Repos'?'Repos':v==='Effacer'?'Effacer':(DATA.p[v]?removeWeekdayLabels(DATA.p[v][0]):v);
-   const current=homeAssignments[key]||'';
-   const answer=window.prompt('Choisis la séance pour le '+d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+'.\\n'+choices.map((v,i)=>(i+1)+'. '+labelFor(v)).join('\\n')+'\\n\\nLaisse vide pour annuler.',current?String(choices.indexOf(current)+1):'');
-   if(answer===null||!answer.trim())return;
-   const n=Number(answer.trim());
-   if(!Number.isInteger(n)||n<1||n>choices.length){alert('Choix invalide. Aucun changement effectué.');return;}
-   if(choices[n-1]==='Effacer')delete homeAssignments[key];else homeAssignments[key]=choices[n-1];
-   try{localStorage.setItem('heritage-month-plan-v1',JSON.stringify(homeAssignments))}catch(e){alert('Impossible d’enregistrer le calendrier sur cet appareil.');}
-   renderHomeMonth();
-  };
+  cell.onclick=()=>openMonthSessionPicker(key,d);
   grid.append(cell);
  }
 }
