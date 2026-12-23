@@ -402,6 +402,16 @@ select:focus,input:focus,textarea:focus{border-color:#d2b77d;box-shadow:0 0 0 3p
 .entry-sets td:last-child input{width:18px;height:18px}
 .add-set{width:100%;margin-top:7px;min-height:38px}
 .exercise{overflow-x:auto}
+.rest-timer{margin:12px 0;padding:12px;border:1px solid rgba(198,166,106,.3);border-radius:12px;background:linear-gradient(120deg,#172333,#101a27)}
+.rest-timer-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rest-timer-top strong:first-child{font-size:10px;letter-spacing:.12em;color:#d9c49b}
+.rest-timer-display{font-size:28px;font-variant-numeric:tabular-nums;letter-spacing:.06em;color:#f3ead8}
+.rest-timer-display.finished{color:#a7d6a7}
+.rest-timer-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px}
+.rest-timer-controls input{width:72px;padding:8px 5px;text-align:center}
+.rest-timer-controls span{font-size:10px;color:var(--muted);margin-right:auto}
+.rest-timer-controls button{width:auto;min-width:62px;padding:9px 10px;margin:0;font-size:9px}
+.rest-timer-controls button:disabled{opacity:.4}
 </style>
 </head>
 <body>
@@ -490,6 +500,37 @@ function makeSetRow(number,initial){
  const doneCell=document.createElement('td');const done=document.createElement('input');done.type='checkbox';done.checked=!!initial?.done;done.setAttribute('aria-label','Série '+number+' terminée');doneCell.append(done);
  tr.append(no,loadCell,repsCell,noteCell,doneCell);tr._fields={load,reps,note,done};return tr;
 }
+const restTimers=new Map();
+function restSecondsFrom(text){
+ const matches=[...String(text||'').matchAll(/(\d+)\s*(min(?:ute)?s?|m|sec(?:onde)?s?|s)\b/gi)];
+ if(!matches.length)return 60;
+ const m=matches[matches.length-1],unit=m[2].toLowerCase(),n=Number(m[1]);
+ return unit==='m'||unit.startsWith('min')?n*60:n;
+}
+function formatTimer(seconds){
+ const n=Math.max(0,Math.ceil(seconds));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+}
+function buildRestTimer(ex,section){
+ const wrap=document.createElement('div');wrap.className='rest-timer';
+ const top=document.createElement('div');top.className='rest-timer-top';
+ const label=document.createElement('strong');label.textContent='CHRONOMÈTRE DE REPOS';
+ const time=document.createElement('strong');time.className='rest-timer-display';
+ const controls=document.createElement('div');controls.className='rest-timer-controls';
+ const duration=document.createElement('input');duration.type='number';duration.min='1';duration.max='3600';duration.step='1';duration.inputMode='numeric';duration.value=restSecondsFrom(ex[2]);duration.setAttribute('aria-label','Durée du repos en secondes');
+ const unit=document.createElement('span');unit.textContent='secondes';
+ const start=document.createElement('button');start.type='button';start.className='secondary';start.textContent='DÉMARRER';
+ const pause=document.createElement('button');pause.type='button';pause.className='secondary';pause.textContent='PAUSE';
+ const reset=document.createElement('button');reset.type='button';reset.className='secondary';reset.textContent='RESET';
+ const state={remaining:Number(duration.value),endAt:0,interval:null,running:false};
+ const render=()=>{time.textContent=formatTimer(state.remaining);start.textContent=state.running?'EN COURS':'DÉMARRER';start.disabled=state.running;pause.disabled=!state.running;};
+ const stop=()=>{if(state.interval)clearInterval(state.interval);state.interval=null;state.running=false;};
+ const tick=()=>{state.remaining=Math.max(0,(state.endAt-Date.now())/1000);if(state.remaining<=0){state.remaining=0;stop();time.classList.add('finished');if(navigator.vibrate)navigator.vibrate([180,100,180]);}render();};
+ duration.onchange=()=>{const n=Math.max(1,Math.min(3600,Number(duration.value)||60));duration.value=n;state.remaining=n;stop();time.classList.remove('finished');render();};
+ start.onclick=()=>{if(state.running)return;if(state.remaining<=0)state.remaining=Number(duration.value)||60;state.endAt=Date.now()+state.remaining*1000;state.running=true;time.classList.remove('finished');state.interval=setInterval(tick,200);render();};
+ pause.onclick=()=>{if(!state.running)return;tick();stop();render();};
+ reset.onclick=()=>{stop();state.remaining=Number(duration.value)||60;time.classList.remove('finished');render();};
+ top.append(label,time);controls.append(duration,unit,start,pause,reset);wrap.append(top,controls);render();return wrap;
+}
 function renderWorkout(){
  const w=DATA.p[selected];$('title').textContent=w[0];$('description').textContent=w[2];const box=$('exercises');box.replaceChildren();
  w[3].forEach((ex,i)=>{
@@ -497,6 +538,7 @@ function renderWorkout(){
   const title=document.createElement('strong');title.textContent=(i+1)+'. '+ex[0];section.append(title);
   const meta=document.createElement('div');meta.className='meta';
   [['OBJECTIF',ex[1]],['TEMPO / REPOS',ex[2]],['TECHNIQUE',ex[3]]].forEach(([k,v])=>{const pill=document.createElement('span');pill.className='pill';pill.innerHTML='<b>'+esc(k)+'</b> '+esc(v||'—');meta.append(pill)});section.append(meta);
+  section.append(buildRestTimer(ex,section));
   const table=document.createElement('table');table.className='sets entry-sets';table.innerHTML='<thead><tr><th>Série</th><th>Charge (kg)</th><th>Répétitions</th><th>Note</th><th>✓</th></tr></thead>';
   const body=document.createElement('tbody');const prescribed=selectedRows(ex);const count=Math.max(3,prescribed.length);
   for(let n=1;n<=count;n++)body.append(makeSetRow(n,{}));
