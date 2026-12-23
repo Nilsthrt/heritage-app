@@ -571,16 +571,29 @@ select:focus,input:focus,textarea:focus{border-color:#83a9d8;box-shadow:0 0 0 3p
 .day small{color:#b0bfd2}
 
 
-/* Transitions fluides entre les onglets */
+/* Transitions immersives entre les onglets HÉRITAGE */
 @keyframes heritage-view-enter{
-  from{opacity:0;transform:translate3d(0,10px,0);filter:blur(2px)}
-  to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
+  0%{opacity:0;transform:translate3d(0,30px,0) scale(.975);filter:blur(7px)}
+  65%{opacity:1;filter:blur(0)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
 }
-main.view-enter{animation:heritage-view-enter .34s cubic-bezier(.2,.75,.25,1) both}
-.app-nav .nav-item{transition:color .22s ease,background .22s ease,transform .22s ease,box-shadow .22s ease}
+@keyframes heritage-section-enter{
+  0%{opacity:0;transform:translate3d(0,18px,0) scale(.985)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+main.view-enter{animation:heritage-view-enter .62s cubic-bezier(.18,.78,.2,1) both;transform-origin:50% 20%}
+main.view-enter>section,main.view-enter>.foot{animation:heritage-section-enter .52s cubic-bezier(.18,.78,.2,1) both}
+main.view-enter>section:nth-child(2){animation-delay:.045s}
+main.view-enter>section:nth-child(3){animation-delay:.09s}
+main.view-enter>section:nth-child(4){animation-delay:.135s}
+main.view-enter>section:nth-child(5){animation-delay:.18s}
+.app-nav .nav-item{transition:color .28s ease,background .28s ease,transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease}
+.app-nav .nav-item.active{transform:translateY(-3px) scale(1.045);box-shadow:inset 0 0 0 1px rgba(196,207,220,.22),0 7px 18px rgba(18,49,82,.28)}
+.app-nav .nav-icon{transition:transform .3s ease}
+.app-nav .nav-item.active .nav-icon{transform:scale(1.16)}
 @media(prefers-reduced-motion:reduce){
-  main.view-enter{animation:none}
-  .app-nav .nav-item{transition:none}
+  main.view-enter,main.view-enter>section,main.view-enter>.foot{animation:none}
+  .app-nav .nav-item,.app-nav .nav-icon{transition:none;transform:none}
 }
 
 </style>
