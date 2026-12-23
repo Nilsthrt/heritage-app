@@ -649,14 +649,28 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <div class="foot">HÉRITAGE · BUILT THROUGH DISCIPLINE</div>
 </main>
 <nav class="app-nav" aria-label="Navigation principale">
-<button class="nav-item active" data-view="home" aria-label="Accueil"><span class="nav-icon">⌂</span><span>Accueil</span></button>
-<button class="nav-item" data-view="training" aria-label="Séances"><span class="nav-icon">▤</span><span>Séances</span></button>
-<button class="nav-item" data-view="progression" aria-label="Progression"><span class="nav-icon">▥</span><span>Progression</span></button>
-<button class="nav-item" data-view="guide" aria-label="Guide"><span class="nav-icon">◫</span><span>Guide</span></button>
-<button class="nav-item" data-view="profile" aria-label="Profil"><span class="nav-icon">◎</span><span>Profil</span></button>
+<button type="button" onclick="window.heritageNavigate('home')" class="nav-item active" data-view="home" aria-label="Accueil"><span class="nav-icon">⌂</span><span>Accueil</span></button>
+<button type="button" onclick="window.heritageNavigate('training')" class="nav-item" data-view="training" aria-label="Séances"><span class="nav-icon">▤</span><span>Séances</span></button>
+<button type="button" onclick="window.heritageNavigate('progression')" class="nav-item" data-view="progression" aria-label="Progression"><span class="nav-icon">▥</span><span>Progression</span></button>
+<button type="button" onclick="window.heritageNavigate('guide')" class="nav-item" data-view="guide" aria-label="Guide"><span class="nav-icon">◫</span><span>Guide</span></button>
+<button type="button" onclick="window.heritageNavigate('profile')" class="nav-item" data-view="profile" aria-label="Profil"><span class="nav-icon">◎</span><span>Profil</span></button>
 </nav>
 <script>
-/* Navigation autonome : indépendante du script principal de l'application. */
+/* Navigation autonome : actions directes sur les boutons. */
+window.heritageNavigate = function(view) {
+  document.body.setAttribute('data-view', view);
+  document.querySelectorAll('.nav-item').forEach(function(item) {
+    var active = item.getAttribute('data-view') === view;
+    item.classList.toggle('active', active);
+    if (active) item.setAttribute('aria-current', 'page');
+    else item.removeAttribute('aria-current');
+  });
+  window.scrollTo(0, 0);
+};
+document.addEventListener('click', function(event) {
+  var button = event.target.closest && event.target.closest('.nav-item');
+  if (button) window.heritageNavigate(button.getAttribute('data-view'));
+});
 document.addEventListener('click', function(event) {
   var button = event.target.closest && event.target.closest('.nav-item');
   if (!button) return;
