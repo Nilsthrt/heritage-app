@@ -1026,9 +1026,20 @@ function monthSessionLabel(value){
  if(value==='RUNNING')return 'Running';
  if(value==='Repos')return 'Repos';
  const shortLabels={PUSH:'Push',PULL:'Pull',LEGS:'Legs',UPPER:'Upper',LOWER:'Lower'};
- if(shortLabels[value])return shortLabels[value];
- const raw=DATA.p[value]?removeWeekdayLabels(DATA.p[value][0]):value;
- return raw.replace(/\s*\(\s*quadriceps\s*\)/i,'').replace(/\s*postérieur\s*/i,' ').replace(/\s{2,}/g,' ').trim();
+ const raw=DATA.p[value]?removeWeekdayLabels(DATA.p[value][0]):String(value??'');
+ const normalized=raw
+  .replace(/\s*\(\s*quadriceps\s*\)/gi,'')
+  .replace(/\s*\(\s*postérieur\s*\)/gi,'')
+  .replace(/\s+postérieur\b/gi,'')
+  .replace(/\s{2,}/g,' ').trim();
+ const key=String(value??'').toUpperCase().replace(/\s*\(.*?\)\s*/g,'').trim();
+ if(shortLabels[key])return shortLabels[key];
+ if(/^PUSH\b/i.test(normalized))return 'Push';
+ if(/^PULL\b/i.test(normalized))return 'Pull';
+ if(/^LEGS?\b/i.test(normalized))return 'Legs';
+ if(/^UPPER\b/i.test(normalized))return 'Upper';
+ if(/^LOWER\b/i.test(normalized))return 'Lower';
+ return normalized;
 }
 let monthPickerOverlay=null;
 function closeMonthSessionPicker(){
