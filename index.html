@@ -162,6 +162,46 @@ select,input,textarea{border-radius:11px;background:#0b0f14;border-color:#343b45
  .stat{min-height:88px;padding:12px}
 }
 
+
+/* Navigation et expérience applicative */
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+.app-nav{
+ position:fixed;z-index:50;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));
+ transform:translateX(-50%);width:min(520px,calc(100% - 24px));
+ display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:7px;
+ background:rgba(17,21,27,.91);border:1px solid rgba(208,176,120,.24);
+ border-radius:20px;box-shadow:0 15px 48px rgba(0,0,0,.55);
+ backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)
+}
+.nav-item{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+ min-height:58px;padding:7px 3px;border:0;border-radius:14px;background:transparent;
+ color:#9299a4;font-size:9px;font-weight:750;letter-spacing:.07em;
+}
+.nav-icon{font-size:21px;line-height:1;color:#a8a095}
+.nav-item.active{color:#f0d7a5;background:linear-gradient(145deg,rgba(208,176,120,.19),rgba(208,176,120,.07));box-shadow:inset 0 0 0 1px rgba(208,176,120,.12)}
+.nav-item.active .nav-icon{color:#e1c28a}
+.nav-item:active{transform:scale(.97)}
+body[data-view="home"] #workoutPanel,body[data-view="home"] #historyPanel,body[data-view="home"] #techniquesPanel,body[data-view="home"] #rulesPanel{display:none}
+body[data-view="training"] #dashboard,body[data-view="training"] #historyPanel,body[data-view="training"] #techniquesPanel,body[data-view="training"] #rulesPanel{display:none}
+body[data-view="history"] #dashboard,body[data-view="history"] #dayPicker,body[data-view="history"] #workoutPanel,body[data-view="history"] #techniquesPanel,body[data-view="history"] #rulesPanel{display:none}
+body[data-view="guide"] #dashboard,body[data-view="guide"] #dayPicker,body[data-view="guide"] #workoutPanel,body[data-view="guide"] #historyPanel{display:none}
+body[data-view="training"] .hero h1{font-size:30px}
+body[data-view="history"] .hero h1,body[data-view="guide"] .hero h1{font-size:30px}
+.hero{transition:opacity .2s}
+@media(min-width:700px){
+ .app-nav{bottom:22px}
+ body{padding-bottom:110px}
+}
+@media(max-width:420px){
+ .app-nav{bottom:calc(8px + env(safe-area-inset-bottom));border-radius:18px}
+ .nav-item{min-height:54px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .card{animation:heritage-rise .42s ease both}
+ @keyframes heritage-rise{from{opacity:.7;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+}
+
 </style>
 </head>
 <body>
@@ -186,8 +226,8 @@ select,input,textarea{border-radius:11px;background:#0b0f14;border-color:#343b45
 <p class="dashboard-note">Le graphique utilise les charges que tu as saisies dans ton historique. Il ne crée aucune donnée manquante.</p>
 </div>
 </section>
-<section class="card"><h2>Choisir ma séance</h2><div id="days" class="days"></div></section>
-<section class="card">
+<section class="card" id="dayPicker"><h2>Choisir ma séance</h2><div id="days" class="days"></div></section>
+<section class="card" id="workoutPanel">
 <h2 id="title">Séance</h2><div id="description" class="sub"></div>
 <label for="phase">Bloc de progression du classeur</label><select id="phase"></select>
 <p id="phaseInfo" class="muted"></p>
@@ -196,11 +236,17 @@ select,input,textarea{border-radius:11px;background:#0b0f14;border-color:#343b45
 <label for="notes">Notes de séance</label><textarea id="notes" rows="3" placeholder="Sensations, difficulté, remarques..."></textarea>
 <button class="primary" id="save">ENREGISTRER LA SÉANCE</button>
 </section>
-<section class="card"><h2>Historique</h2><div id="history"></div></section>
-<section class="card"><h2>Techniques d’intensification</h2><div id="techniques"></div></section>
-<section class="card"><h2>Règles du cycle</h2><div id="rules"></div></section>
+<section class="card" id="historyPanel"><h2>Historique</h2><div id="history"></div></section>
+<section class="card" id="techniquesPanel"><h2>Techniques d’intensification</h2><div id="techniques"></div></section>
+<section class="card" id="rulesPanel"><h2>Règles du cycle</h2><div id="rules"></div></section>
 <div class="foot">HÉRITAGE · BUILT THROUGH DISCIPLINE</div>
 </main>
+<nav class="app-nav" aria-label="Navigation principale">
+<button class="nav-item active" data-view="home" aria-label="Accueil"><span class="nav-icon">⌂</span><span>Accueil</span></button>
+<button class="nav-item" data-view="training" aria-label="Séance"><span class="nav-icon">✦</span><span>Séance</span></button>
+<button class="nav-item" data-view="history" aria-label="Historique"><span class="nav-icon">◷</span><span>Historique</span></button>
+<button class="nav-item" data-view="guide" aria-label="Guide"><span class="nav-icon">▤</span><span>Guide</span></button>
+</nav>
 <script>
 'use strict';
 (async()=>{
@@ -257,6 +303,20 @@ $('progressExercise').onchange=renderDashboard;
 try{const raw=JSON.parse(localStorage.getItem('heritage-overreaching-v2')||'[]');if(Array.isArray(raw))history=raw}catch(e){}
 $('save').onclick=()=>{const items=[...$('exercises').children].map((el,i)=>{const f=el.querySelectorAll('.set-inputs input');return{name:DATA.p[selected][3][i][0],load:f[0].value,reps:f[1].value,note:f[2].value,done:el.querySelector('input[type=checkbox]').checked}});history.push({title:DATA.p[selected][0],date:$('date').value,phase:phaseSelect.value,items,notes:$('notes').value});if(persist()){renderHistory();$('notes').value='';alert('Séance enregistrée sur cet appareil.')}else history.pop()};
 DATA.t.forEach(t=>{const div=document.createElement('div');div.className='tech';const h=document.createElement('strong');h.textContent=t[0];const p=document.createElement('p');p.className='muted';p.textContent=t[1]+'\n'+t[2]+'\n'+t[3];div.append(h,p);$('techniques').append(div)});DATA.i.forEach(x=>{const p=document.createElement('p');p.className='muted';p.textContent=x;$('rules').append(p)});renderDays();renderWorkout();renderHistory();renderDashboard();
+
+/* Navigation principale HÉRITAGE */
+function setView(view){
+ document.body.dataset.view=view;
+ document.querySelectorAll('.nav-item').forEach(button=>{
+  const active=button.dataset.view===view;
+  button.classList.toggle('active',active);
+  button.setAttribute('aria-current',active?'page':'false');
+ });
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('click',()=>setView(button.dataset.view)));
+document.body.dataset.view='home';
+
 })().catch(e=>{console.error(e);alert('Erreur de chargement des données. Ouvre le site via HTTPS dans un navigateur récent.')});
 </script>
 </body>
