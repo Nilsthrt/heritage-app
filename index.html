@@ -598,10 +598,12 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 
 </style>
   <link rel="stylesheet" href="./heritage-refresh.css?v=2">
-  <link rel="stylesheet" href="./heritage-ui-v3.css?v=1">
+  <link rel="stylesheet" href="./heritage-ui-v3.css?v=2">
 </head>
 <body>
 <header class="brand-header"><div class="logo">HÉRITAGE</div><div class="flag" aria-label="Bleu blanc rouge"><i></i><i></i><i></i></div><p>SI TU N’AS PAS TOUT DONNÉ,<br>C’EST QUE TU N’AS RIEN DONNÉ.</p></header>
+
+<section class="home-panel" id="homePanel"><div class="home-kicker">AUJOURD’HUI</div><button type="button" class="home-session" id="homeStart"><span class="home-session-icon">Ⅱ</span><span class="home-session-copy"><strong id="homeSessionName">Ta séance</strong><small id="homeSessionMeta">Séance du programme</small></span><span class="home-chevron">›</span></button><button type="button" class="home-cta" id="homeStartCta"><span>▶</span> COMMENCER</button><div class="home-stats"><div><span class="home-stat-icon">▣</span><strong id="homeSessions">0</strong><small>Séances</small></div><div><span class="home-stat-icon">▥</span><strong id="homeProgress">—</strong><small>Progression</small></div><div><span class="home-stat-icon">♜</span><strong id="homeRecords">0</strong><small>Records</small></div></div><button type="button" class="home-link" id="homeProgram"><span>▤</span> Mon programme <b>›</b></button><button type="button" class="home-link" id="homeProgressLink"><span>▥</span> Progression <b>›</b></button></section>
 
 <main>
 <section class="hero hero-compact"><div id="today" class="muted"></div><h1>Ma performance</h1><p class="muted">Ton entraînement, tes charges, ta progression.</p></section>
@@ -950,7 +952,10 @@ $('save').onclick=()=>{
 DATA.t.forEach(t=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent=t[0];const p=document.createElement('p');p.className='muted';p.textContent=[t[1],t[2],t[3]].filter(Boolean).join(' · ');div.append(h,p);$('techniques').append(div)});DATA.i.forEach((x,i)=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent='Règle '+(i+1);const p=document.createElement('p');p.className='muted';p.textContent=x;div.append(h,p);$('rules').append(div)});renderDays();renderWorkout();renderHistory();renderDashboard();
 
 /* Navigation principale HÉRITAGE */
-function setView(view,animate=true){
+function updateHomePanel(){const w=DATA.p[selected];$('homeSessionName').textContent=removeWeekdayLabels(w[0]);$('homeSessionMeta').textContent='Séance '+(names.indexOf(selected)+1)+' / '+names.length;$('homeSessions').textContent=history.length;$('homeRecords').textContent=$('personalRecords').children.length||0;$('homeProgress').textContent=history.length?'En cours':'—';}
+ $('homeStart').onclick=$('homeStartCta').onclick=()=>{setView('training');document.body.classList.add('session-selected');renderWorkout();};
+ $('homeProgram').onclick=()=>setView('training');$('homeProgressLink').onclick=()=>setView('progression');
+ function setView(view,animate=true){
  document.body.dataset.view=view;
  if(animate){
   const main=document.querySelector('main');
@@ -966,10 +971,10 @@ function setView(view,animate=true){
   button.classList.toggle('active',active);
   button.setAttribute('aria-current',active?'page':'false');
  });
- window.scrollTo({top:0,behavior:'smooth'});
+ if(view==='home')updateHomePanel();window.scrollTo({top:0,behavior:'smooth'});
 }
 document.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('click',()=>setView(button.dataset.view)));
-document.body.dataset.view='home';
+document.body.dataset.view='home';updateHomePanel();
 
 })().catch(e=>{console.error(e);alert('Erreur de chargement des données. Ouvre le site via HTTPS dans un navigateur récent.')});
 </script>
