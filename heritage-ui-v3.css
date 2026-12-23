@@ -547,3 +547,13 @@ body[data-view="history"] .app-nav{
   -webkit-text-fill-color:transparent!important;
   color:transparent!important;
 }
+\n
+/* Position finale de la barre : bord inférieur de l'écran, identique partout */
+.app-nav{
+  position:fixed!important;
+  top:auto!important;
+  bottom:0!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  margin:0!important;
+}
