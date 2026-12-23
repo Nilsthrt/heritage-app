@@ -202,13 +202,73 @@ body[data-view="history"] .hero h1,body[data-view="guide"] .hero h1{font-size:30
  @keyframes heritage-rise{from{opacity:.7;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 }
 
+
+/* Typographie éditoriale et lecture compacte */
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--font-display:"Barlow Condensed",Impact,"Arial Narrow",sans-serif;--font-body:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{font-family:var(--font-body);font-size:13px;line-height:1.45;letter-spacing:0}
+.logo,h1,h2,h3,#title,.stat-value,.day{font-family:var(--font-display)}
+.logo{font-size:clamp(38px,8vw,52px);font-weight:800;letter-spacing:.13em}
+header p{font-family:var(--font-body);font-size:8px;letter-spacing:.24em}
+.hero{margin-bottom:12px;padding-bottom:2px}
+.hero-kicker{font-size:8px;letter-spacing:.18em}
+.hero h1{font-size:clamp(35px,8vw,48px);font-weight:800;letter-spacing:-.02em;margin:8px 0 4px}
+#today{font-size:9px;letter-spacing:.12em}
+.hero .muted{font-size:11px;line-height:1.45;max-width:390px;margin:4px 0}
+.card{padding:15px;margin:11px 0;border-radius:15px}
+.card h2{font-family:var(--font-display);font-size:17px;font-weight:700;letter-spacing:.09em;margin-bottom:12px}
+h1{font-family:var(--font-display)}
+h3{font-family:var(--font-display);font-size:16px;letter-spacing:.04em}
+.stat{min-height:78px;padding:11px}
+.stat-label{font-size:8px;letter-spacing:.1em;line-height:1.25}
+.stat-value{font-size:28px;margin-top:5px}
+.dashboard-note{font-size:9px;line-height:1.4;margin:7px 0 0}
+.progress-wrap{margin-top:10px;padding:11px}
+.progress-wrap h3{font-size:15px;margin-bottom:5px}
+label{font-size:9px;margin:10px 0 5px}
+select,input,textarea{font-family:var(--font-body);font-size:12px;padding:10px}
+.day{font-family:var(--font-display);font-size:16px;min-height:59px;padding:10px;letter-spacing:.035em}
+.day small{font-family:var(--font-body);font-size:9px;line-height:1.25;margin-top:3px}
+#title{font-family:var(--font-display);font-size:25px;letter-spacing:.015em;margin-bottom:3px}
+.sub,.muted{font-size:11px;line-height:1.45}
+.exercise{padding:12px 0}
+.exercise strong{font-family:var(--font-body);font-size:12px;font-weight:800}
+.meta{gap:5px;margin:6px 0}
+.pill{font-size:9px;padding:4px 7px}
+.sets{font-size:10px;margin:6px 0}
+.sets th,.sets td{padding:7px 5px}
+.set-inputs{gap:6px;margin-top:6px}
+.set-inputs input{min-width:0;padding:9px 7px;font-size:11px}
+.check{margin-top:6px;font-size:10px}
+.coach-tip{padding:8px 10px;font-size:10px;line-height:1.4;margin-top:7px}
+.coach-tip strong{font-size:9px;letter-spacing:.08em}
+.primary,.secondary{min-height:42px;padding:10px;font-size:10px;margin-top:9px}
+.history{padding:10px 0}
+.history strong{font-size:11px}
+.history p{font-size:10px;line-height:1.4;margin:6px 0}
+.tech{padding:9px 0}
+.tech strong{font-size:12px}
+.tech p{font-size:10px;line-height:1.4;margin:5px 0}
+.record-item{padding:8px 9px;font-size:10px}
+.app-nav{max-width:470px}
+.nav-item{font-family:var(--font-body);font-size:9px}
+.foot{font-size:8px;margin:22px 0 5px}
+@media(max-width:420px){
+ main{padding-top:19px;padding-bottom:65px}
+ .card{padding:13px;margin:9px 0}
+ .dashboard-grid{gap:7px}
+ .stat{min-height:72px;padding:9px}
+ .stat-value{font-size:25px}
+ .hero h1{font-size:38px}
+}
+
 </style>
 </head>
 <body>
 <header><div class="logo">HÉRITAGE</div><div class="flag"><i></i><i></i><i></i></div><p>DISCIPLINE · FORCE · RÉGULARITÉ</p></header>
 <main>
-<section class="hero"><div class="hero-kicker">Training system · Programme personnel</div><div id="today" class="muted"></div><h1>Mon entraînement</h1>
-<p class="muted">Programme OVERREACHING — données issues de ton classeur, avec les colonnes de progression par phase.</p></section>
+<section class="hero"><div class="hero-kicker">TRAINING SYSTEM · PERFORMANCE</div><div id="today" class="muted"></div><h1>Ma performance</h1>
+<p class="muted">Programme OVERREACHING. Suis tes charges. Dépasse tes limites.</p></section>
 <section class="card" id="dashboard">
 <h2>Tableau de bord</h2>
 <div class="dashboard-grid">
@@ -217,28 +277,28 @@ body[data-view="history"] .hero h1,body[data-view="guide"] .hero h1{font-size:30
 <div class="stat"><div class="stat-label">Exercices terminés</div><div class="stat-value" id="statDone">0</div></div>
 <div class="stat"><div class="stat-label">Volume saisi</div><div class="stat-value" id="statVolume">0 <span class="stat-unit">kg</span></div></div>
 </div>
-<p class="dashboard-note">Les indicateurs sont calculés à partir des séances enregistrées sur cet appareil.</p>
+<p class="dashboard-note">Tes statistiques, calculées depuis tes séances.</p>
 <div class="progress-wrap">
 <h3>Progression des charges</h3>
 <label for="progressExercise">Exercice à analyser</label><select id="progressExercise"></select>
 <div id="progressChart"></div>
 <div id="progressList" class="progress-list"></div><h3 style="margin-top:18px">Records personnels</h3><div id="personalRecords" class="record-list"></div>
-<p class="dashboard-note">Le graphique utilise les charges que tu as saisies dans ton historique. Il ne crée aucune donnée manquante.</p>
+<p class="dashboard-note">Évolution basée sur tes charges enregistrées.</p>
 </div>
 </section>
-<section class="card" id="dayPicker"><h2>Choisir ma séance</h2><div id="days" class="days"></div></section>
+<section class="card" id="dayPicker"><h2>PROGRAMME</h2><div id="days" class="days"></div></section>
 <section class="card" id="workoutPanel">
 <h2 id="title">Séance</h2><div id="description" class="sub"></div>
-<label for="phase">Bloc de progression du classeur</label><select id="phase"></select>
+<label for="phase">PHASE</label><select id="phase"></select>
 <p id="phaseInfo" class="muted"></p>
-<label for="date">Date</label><input id="date" type="date">
+<label for="date">DATE</label><input id="date" type="date">
 <div id="exercises"></div>
-<label for="notes">Notes de séance</label><textarea id="notes" rows="3" placeholder="Sensations, difficulté, remarques..."></textarea>
-<button class="primary" id="save">ENREGISTRER LA SÉANCE</button>
+<label for="notes">NOTES</label><textarea id="notes" rows="3" placeholder="Sensations, énergie…"></textarea>
+<button class="primary" id="save">VALIDER LA SÉANCE</button>
 </section>
 <section class="card" id="historyPanel"><h2>Historique</h2><div id="history"></div></section>
-<section class="card" id="techniquesPanel"><h2>Techniques d’intensification</h2><div id="techniques"></div></section>
-<section class="card" id="rulesPanel"><h2>Règles du cycle</h2><div id="rules"></div></section>
+<section class="card" id="techniquesPanel"><h2>TECHNIQUES</h2><div id="techniques"></div></section>
+<section class="card" id="rulesPanel"><h2>RÈGLES DU CYCLE</h2><div id="rules"></div></section>
 <div class="foot">HÉRITAGE · BUILT THROUGH DISCIPLINE</div>
 </main>
 <nav class="app-nav" aria-label="Navigation principale">
@@ -266,17 +326,17 @@ function numericValue(v){const n=parseFloat(String(v??'').replace(',','.').repla
 function targetRepMax(v){const s=String(v??'');const range=s.match(/(\d+)\s*[-–à]\s*(\d+)/i);if(range)return Number(range[2]);const one=s.match(/\d+/);return one?Number(one[0]):NaN}
 function exerciseHistory(name){return history.flatMap(s=>(s.items||[]).filter(x=>x.name===name).map(x=>({date:s.date,load:numericValue(x.load),reps:numericValue(x.reps),done:!!x.done}))).filter(x=>Number.isFinite(x.load)).sort((a,b)=>a.date.localeCompare(b.date))}
 function progressionAdvice(ex){
- const entries=exerciseHistory(ex[0]);if(!entries.length)return 'Commence par saisir ta charge et tes répétitions pour établir ton point de départ.';
+ const entries=exerciseHistory(ex[0]);if(!entries.length)return 'Saisis une charge pour démarrer ton suivi.';
  const last=entries[entries.length-1],best=Math.max(...entries.map(x=>x.load)),maxReps=targetRepMax(ex[1]);
- let advice='Dernière charge saisie : '+last.load+' kg. Vise une exécution propre et essaie de gagner une répétition avant d’augmenter la charge.';
+ let advice='Base actuelle : '+last.load+' kg. Cherche une répétition de plus.';
  if(last.done&&Number.isFinite(last.reps)&&Number.isFinite(maxReps)&&last.reps>=maxReps){
    const next=Math.ceil((last.load*1.02)*2)/2;
-   advice='Objectif atteint sur la dernière séance ('+last.reps+' reps). Tu peux envisager '+next+' kg à la prochaine séance, si la technique reste maîtrisée.';
- }else if(!last.done){advice='Dernière série non marquée terminée : consolide '+last.load+' kg avant d’envisager une hausse.'}
- return advice+' Record de charge saisi : '+best+' kg.';
+   advice='Objectif atteint : '+last.reps+' reps. Prochaine cible possible : '+next+' kg, si la technique reste propre.';
+ }else if(!last.done){advice='Consolide '+last.load+' kg avant d’augmenter.'}
+ return advice+' Record : '+best+' kg.';
 }
 
-function renderWorkout(){const w=DATA.p[selected];$('title').textContent=w[0];$('description').textContent=w[2];const box=$('exercises');box.replaceChildren();w[3].forEach((ex,i)=>{const section=document.createElement('div');section.className='exercise';const title=document.createElement('strong');title.textContent=(i+1)+'. '+ex[0];section.append(title);const meta=document.createElement('div');meta.className='meta';[['REPS',ex[1]],['TEMPO / REPOS',ex[2]],['TECHNIQUE',ex[3]]].forEach(([k,v])=>{const s=document.createElement('span');s.className='pill';s.innerHTML='<b>'+esc(k)+'</b> '+esc(v||'—');meta.append(s)});section.append(meta);const rows=selectedRows(ex);if(rows.length){const table=document.createElement('table');table.className='sets';table.innerHTML='<thead><tr><th>Série</th><th>Charge (kg)</th><th>Reps réelles</th><th>Note</th></tr></thead>';const body=document.createElement('tbody');rows.forEach(row=>{const tr=document.createElement('tr');[row[1],row[2],row[3],row[4]].forEach(v=>{const td=document.createElement('td');td.textContent=v==null||v===''?'—':String(v);tr.append(td)});body.append(tr)});table.append(body);section.append(table)}else{const p=document.createElement('p');p.className='empty';p.textContent='Aucune charge prescrite renseignée dans le classeur pour ce bloc.';section.append(p)}const inputs=document.createElement('div');inputs.className='set-inputs';const load=document.createElement('input');load.placeholder='Charge réalisée (kg)';const reps=document.createElement('input');reps.placeholder='Répétitions réalisées';const note=document.createElement('input');note.placeholder='Note personnelle';inputs.append(load,reps,note);section.append(inputs);const check=document.createElement('label');check.className='check';const cb=document.createElement('input');cb.type='checkbox';check.append(cb,document.createTextNode('Exercice terminé'));section.append(check);const advice=document.createElement('div');advice.className='coach-tip';advice.innerHTML='<strong>CONSEIL DE PROGRESSION</strong><br>'+esc(progressionAdvice(ex));section.append(advice);box.append(section)});const first=DATA.p[selected][3][0]?.[4].find(x=>DATA.ph[x[0]]===phaseSelect.value);$('phaseInfo').textContent=first?'Affichage des séries et charges enregistrées dans le classeur pour ce bloc.':'Le classeur ne contient pas de valeurs pour ce bloc sur cette séance.'}
+function renderWorkout(){const w=DATA.p[selected];$('title').textContent=w[0];$('description').textContent=w[2];const box=$('exercises');box.replaceChildren();w[3].forEach((ex,i)=>{const section=document.createElement('div');section.className='exercise';const title=document.createElement('strong');title.textContent=(i+1)+'. '+ex[0];section.append(title);const meta=document.createElement('div');meta.className='meta';[['REPS',ex[1]],['TEMPO / REPOS',ex[2]],['TECHNIQUE',ex[3]]].forEach(([k,v])=>{const s=document.createElement('span');s.className='pill';s.innerHTML='<b>'+esc(k)+'</b> '+esc(v||'—');meta.append(s)});section.append(meta);const rows=selectedRows(ex);if(rows.length){const table=document.createElement('table');table.className='sets';table.innerHTML='<thead><tr><th>Série</th><th>Charge (kg)</th><th>Reps réelles</th><th>Note</th></tr></thead>';const body=document.createElement('tbody');rows.forEach(row=>{const tr=document.createElement('tr');[row[1],row[2],row[3],row[4]].forEach(v=>{const td=document.createElement('td');td.textContent=v==null||v===''?'—':String(v);tr.append(td)});body.append(tr)});table.append(body);section.append(table)}else{const p=document.createElement('p');p.className='empty';p.textContent='Aucune charge prescrite renseignée dans le classeur pour ce bloc.';section.append(p)}const inputs=document.createElement('div');inputs.className='set-inputs';const load=document.createElement('input');load.placeholder='Charge réalisée (kg)';const reps=document.createElement('input');reps.placeholder='Répétitions réalisées';const note=document.createElement('input');note.placeholder='Note personnelle';inputs.append(load,reps,note);section.append(inputs);const check=document.createElement('label');check.className='check';const cb=document.createElement('input');cb.type='checkbox';check.append(cb,document.createTextNode('Exercice terminé'));section.append(check);const advice=document.createElement('div');advice.className='coach-tip';advice.innerHTML='<strong>CONSEIL DE PROGRESSION</strong><br>'+esc(progressionAdvice(ex));section.append(advice);box.append(section)});const first=DATA.p[selected][3][0]?.[4].find(x=>DATA.ph[x[0]]===phaseSelect.value);$('phaseInfo').textContent=first?'Charges prescrites · phase sélectionnée.':'Aucune charge prescrite pour cette phase.'}
 phaseSelect.onchange=renderWorkout;
 function renderHistory(){const box=$('history');box.replaceChildren();if(!history.length){const p=document.createElement('p');p.className='empty';p.textContent='Aucune séance enregistrée.';box.append(p);renderDashboard();return}[...history].reverse().forEach((s,rev)=>{const div=document.createElement('div');div.className='history';const strong=document.createElement('strong');strong.textContent=s.title+' · '+s.date+' · '+s.phase;const p=document.createElement('p');p.textContent=s.items.map(x=>x.name+' — '+(x.load||'—')+' kg · '+(x.reps||'—')+' reps · '+(x.done?'terminé':'non terminé')+(x.note?' · '+x.note:'')).join('\n')+(s.notes?'\nNotes : '+s.notes:'');const del=document.createElement('button');del.className='secondary';del.textContent='Supprimer';del.onclick=()=>{if(confirm('Supprimer cette séance ?')){history.splice(history.length-1-rev,1);persist();renderHistory()}};div.append(strong,p,del);box.append(div)});renderDashboard()}
 function persist(){try{localStorage.setItem('heritage-overreaching-v2',JSON.stringify(history));return true}catch(e){alert('Enregistrement local impossible sur cet appareil.');return false}}
