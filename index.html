@@ -598,7 +598,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 
 </style>
   <link rel="stylesheet" href="./heritage-refresh.css?v=2">
-  <link rel="stylesheet" href="./heritage-ui-v3.css?v=27">
+  <link rel="stylesheet" href="./heritage-ui-v3.css?v=28">
 </head>
 <body data-view="home">
 <header class="brand-header"><div class="logo">HÉRITAGE</div><div class="flag" aria-label="Bleu blanc rouge"><i></i><i></i><i></i></div><p>SI TU N’AS PAS TOUT DONNÉ,<br>C’EST QUE TU N’AS RIEN DONNÉ.</p></header>
@@ -1037,10 +1037,21 @@ function getMonthDayPlan(value){
  return {session:'',running:false};
 }
 function saveMonthDayPlan(key,plan){
- if(!plan.session&&!plan.running)delete homeAssignments[key];
- else homeAssignments[key]={session:plan.session,running:plan.running};
- try{localStorage.setItem('heritage-month-plan-v1',JSON.stringify(homeAssignments));return true;}
- catch(e){alert('Impossible d’enregistrer le calendrier sur cet appareil.');return false;}
+ const next={...homeAssignments};
+ if(!plan.session&&!plan.running)delete next[key];
+ else next[key]={session:plan.session||'',running:plan.running===true};
+ try{
+  const serialized=JSON.stringify(next);
+  localStorage.setItem('heritage-month-plan-v1',serialized);
+  const verified=JSON.parse(localStorage.getItem('heritage-month-plan-v1')||'{}');
+  const saved=getMonthDayPlan(verified[key]);
+  if(saved.session!==(plan.session||'')||saved.running!==(plan.running===true))throw new Error('Vérification de sauvegarde impossible');
+  homeAssignments=verified;
+  return true;
+ }catch(e){
+  alert('La journée n’a pas pu être enregistrée. Vérifie le stockage du navigateur.');
+  return false;
+ }
 }
 function openMonthSessionPicker(key,date){
  closeMonthSessionPicker();
@@ -1060,7 +1071,7 @@ function openMonthSessionPicker(key,date){
  const grid=document.createElement('div');grid.className='month-session-options';
  const icons={PUSH:'↗',PULL:'↙',LEGS:'◆',UPPER:'◇',LOWER:'⬡',Repos:'○'};
  const descriptions={PUSH:'Pectoraux · épaules · triceps',PULL:'Dos · biceps',LEGS:'Jambes · fessiers',UPPER:'Haut du corps',LOWER:'Bas du corps',Repos:'Récupération'};
- names.forEach(value=>{
+ names.filter(value=>value!=='RUNNING').forEach(value=>{
   const button=document.createElement('button');button.type='button';button.className='month-session-option'+(current.session===value?' is-selected':'');
   const icon=document.createElement('span');icon.className='month-option-icon';icon.textContent=icons[value]||'＋';
   const info=document.createElement('span');info.className='month-option-copy';
@@ -1112,7 +1123,7 @@ function renderHomeMonth(){
   const num=document.createElement('strong');num.textContent=d.getDate();
   const label=document.createElement('span');label.textContent=assignment?monthSessionLabel(assignment):(plan.running?'Running':'＋ Ajouter');if(assignment==='Repos'){label.style.color='#e4c78e';label.style.webkitTextFillColor='#e4c78e';label.style.fontWeight='800';}
   cell.append(num,label);
-  if(plan.running&&assignment){const dot=document.createElement('span');dot.className='home-running-dot';dot.setAttribute('aria-label','Running effectué');dot.title='Running effectué';cell.append(dot);}
+  if(plan.running&&assignment){const dot=document.createElement('span');dot.className='home-running-dot';dot.textContent='●';dot.setAttribute('aria-label','Running effectué');dot.title='Running effectué';dot.style.cssText='display:block!important;width:8px;height:8px;min-height:8px;line-height:8px;font-size:8px;color:#ef4444!important;-webkit-text-fill-color:#ef4444!important;margin:1px auto 0';cell.append(dot);}
   else if(plan.running){label.classList.add('home-running-only');}
   cell.onclick=()=>openMonthSessionPicker(key,d);
   grid.append(cell);
