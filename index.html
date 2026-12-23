@@ -1089,7 +1089,7 @@ function renderHomeMonth(){
  const today=homeDateKey(new Date());
  for(let i=0;i<42;i++){
   const d=new Date(start);d.setDate(start.getDate()+i);const key=homeDateKey(d),assignment=homeAssignments[key]||'';
-  const cell=document.createElement('button');cell.type='button';cell.className='home-week-day home-month-day'+(d.getMonth()!==m?' is-outside':'')+(key===today?' is-today':'')+(assignment?' has-workout':'');
+  const cell=document.createElement('button');cell.type='button';cell.className='home-week-day home-month-day'+(d.getMonth()!==m?' is-outside':'')+(key===today?' is-today':'')+(assignment?' has-workout':'')+(assignment==='Repos'?' is-rest':'');
   const num=document.createElement('strong');num.textContent=d.getDate();
   const label=document.createElement('span');label.textContent=assignment?monthSessionLabel(assignment):'＋ Ajouter';
   cell.append(num,label);
