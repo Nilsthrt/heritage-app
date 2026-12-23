@@ -274,6 +274,19 @@ select,input,textarea{font-family:var(--font-body);font-size:12px;padding:10px}
  .hero h1{font-size:38px}
 }
 
+
+.calendar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.calendar-month{font-family:var(--font-display);font-size:21px;color:#ead8b4;text-transform:uppercase}
+.calendar-arrow{width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:#202630;color:#e8d6b2;font-size:20px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.calendar-weekday{text-align:center;color:#8f969f;font-size:9px;font-weight:800;padding:5px 0}
+.calendar-day{position:relative;min-height:42px;border:1px solid transparent;border-radius:9px;background:#171d25;color:#d9dce0;font:700 12px var(--font-body)}
+.calendar-day.outside{opacity:.25}.calendar-day.today{border-color:#8e7955}.calendar-day.selected{background:#493c27;border-color:var(--gold);color:#f4dfb8}
+.calendar-day.trained:after{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);position:absolute;bottom:3px;left:calc(50% - 2px)}
+.calendar-legend{font-size:10px;color:#9da2aa;margin:10px 0}
+.calendar-detail{padding:11px;border:1px solid rgba(208,176,120,.17);border-radius:10px;background:#0d1117;margin-top:8px}
+.calendar-detail strong{display:block;color:#e6d4af;font-size:12px;margin-bottom:6px}
+.calendar-session{font-size:11px;color:#c3c5c7;padding:5px 0;border-top:1px solid #282d34}
 </style>
 </head>
 <body>
@@ -298,7 +311,13 @@ select,input,textarea{font-family:var(--font-body);font-size:12px;padding:10px}
 <p class="dashboard-note">Évolution basée sur tes charges enregistrées.</p>
 </div>
 </section>
-<section class="card" id="dayPicker"><h2>PROGRAMME</h2><div id="days" class="days"></div></section>
+
+<section class="card" id="calendarPanel">
+<h2>Calendrier d'entraînement</h2>
+<div class="calendar-head"><button class="calendar-arrow" id="calendarPrev">‹</button><div class="calendar-month" id="calendarMonth"></div><button class="calendar-arrow" id="calendarNext">›</button></div>
+<div class="calendar-grid"><div class="calendar-weekday">LUN</div><div class="calendar-weekday">MAR</div><div class="calendar-weekday">MER</div><div class="calendar-weekday">JEU</div><div class="calendar-weekday">VEN</div><div class="calendar-weekday">SAM</div><div class="calendar-weekday">DIM</div></div>
+<div class="calendar-grid" id="calendarDays"></div><div class="calendar-legend">● Séance enregistrée</div>
+<div class="calendar-detail" id="calendarDetail"></div></section><section class="card" id="dayPicker"><h2>PROGRAMME</h2><div id="days" class="days"></div></section>
 <section class="card" id="workoutPanel">
 <h2 id="title">Séance</h2><div id="description" class="sub"></div>
 <label for="phase">PHASE</label><select id="phase"></select>
@@ -353,12 +372,37 @@ phaseSelect.onchange=renderWorkout;
 function renderHistory(){const box=$('history');box.replaceChildren();if(!history.length){const p=document.createElement('p');p.className='empty';p.textContent='Aucune séance enregistrée.';box.append(p);renderDashboard();return}[...history].reverse().forEach((s,rev)=>{const div=document.createElement('div');div.className='history';const strong=document.createElement('strong');strong.textContent=s.title+' · '+s.date+' · '+s.phase;const p=document.createElement('p');p.textContent=s.items.map(x=>x.name+' — '+(x.load||'—')+' kg · '+(x.reps||'—')+' reps · '+(x.done?'terminé':'non terminé')+(x.note?' · '+x.note:'')).join('\n')+(s.notes?'\nNotes : '+s.notes:'');const del=document.createElement('button');del.className='secondary';del.textContent='Supprimer';del.onclick=()=>{if(confirm('Supprimer cette séance ?')){history.splice(history.length-1-rev,1);persist();renderHistory()}};div.append(strong,p,del);box.append(div)});renderDashboard()}
 function persist(){try{localStorage.setItem('heritage-overreaching-v2',JSON.stringify(history));return true}catch(e){alert('Enregistrement local impossible sur cet appareil.');return false}}
 
+
+let calendarCursor=new Date();calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth(),1);
+let calendarSelected="";
+function calendarDateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function renderCalendar(){
+ const y=calendarCursor.getFullYear(),m=calendarCursor.getMonth();
+ $("calendarMonth").textContent=new Date(y,m,1).toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+ const days=$("calendarDays");days.replaceChildren();
+ const first=new Date(y,m,1),offset=(first.getDay()+6)%7,start=new Date(y,m,1-offset);
+ if(!calendarSelected)calendarSelected=todayISO();
+ for(let i=0;i<42;i++){
+  const d=new Date(start);d.setDate(start.getDate()+i);const key=calendarDateKey(d);
+  const sessions=history.filter(x=>x.date===key);
+  const b=document.createElement("button");b.type="button";b.className="calendar-day"+(d.getMonth()!==m?" outside":"")+(key===todayISO()?" today":"")+(key===calendarSelected?" selected":"")+(sessions.length?" trained":"");
+  b.textContent=d.getDate();b.onclick=()=>{calendarSelected=key;renderCalendar()};days.append(b);
+ }
+ const detail=$("calendarDetail");detail.replaceChildren();
+ const heading=document.createElement("strong");
+ heading.textContent=new Date(calendarSelected+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});detail.append(heading);
+ const chosen=history.filter(x=>x.date===calendarSelected);
+ if(!chosen.length){const p=document.createElement("span");p.className="muted";p.textContent="Aucune séance enregistrée ce jour-là.";detail.append(p)}
+ chosen.forEach(x=>{const row=document.createElement("div");row.className="calendar-session";row.textContent=x.title+(x.phase?" · "+x.phase:"");detail.append(row)});
+}
+$("calendarPrev").onclick=()=>{calendarCursor.setMonth(calendarCursor.getMonth()-1);renderCalendar()};
+$("calendarNext").onclick=()=>{calendarCursor.setMonth(calendarCursor.getMonth()+1);renderCalendar()};
 function renderDashboard(){
  const sessions=history.length, cutoff=new Date();cutoff.setDate(cutoff.getDate()-6);cutoff.setHours(0,0,0,0);
  const week=history.filter(s=>{const d=new Date((s.date||'')+'T00:00:00');return !isNaN(d)&&d>=cutoff}).length;
  const done=history.reduce((n,s)=>n+(s.items||[]).filter(x=>x.done).length,0);
  const volume=history.reduce((n,s)=>n+(s.items||[]).reduce((m,x)=>{const load=parseFloat(String(x.load||'').replace(',','.')),reps=parseFloat(String(x.reps||'').replace(',','.'));return m+(Number.isFinite(load)&&Number.isFinite(reps)?load*reps:0)},0),0);
- $('statSessions').textContent=sessions;$('statWeek').textContent=week;$('statDone').textContent=done;$('statVolume').innerHTML=Math.round(volume).toLocaleString('fr-FR')+' <span class="stat-unit">kg</span>';
+ $('statSessions').textContent=sessions;$('statWeek').textContent=week;$('statDone').textContent=done;renderCalendar();$('statVolume').innerHTML=Math.round(volume).toLocaleString('fr-FR')+' <span class="stat-unit">kg</span>';
  const selector=$('progressExercise');if(!selector.options.length){const exercises=[...new Set(Object.values(DATA.p).flatMap(w=>w[3].map(e=>e[0])))].sort((a,b)=>a.localeCompare(b,'fr'));exercises.forEach(name=>{const o=document.createElement('option');o.value=name;o.textContent=name;selector.append(o)})}
  const allNames=[...new Set(history.flatMap(s=>(s.items||[]).filter(x=>Number.isFinite(numericValue(x.load))).map(x=>x.name)))];const recBox=$('personalRecords');recBox.replaceChildren();const records=allNames.map(name=>({name,best:Math.max(...exerciseHistory(name).map(x=>x.load))})).sort((a,b)=>b.best-a.best).slice(0,5);if(!records.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='Tes records apparaîtront après tes premières séances enregistrées.';recBox.append(empty)}else records.forEach(r=>{const row=document.createElement('div');row.className='record-item';const nm=document.createElement('span');nm.textContent=r.name;const val=document.createElement('strong');val.textContent=r.best+' kg';row.append(nm,val);recBox.append(row)});const name=selector.value||selector.options[0]?.value;const entries=history.flatMap(s=>(s.items||[]).filter(x=>x.name===name&&String(x.load||'').trim()!=='').map(x=>({date:s.date,load:parseFloat(String(x.load).replace(',','.')),reps:x.reps||'—'}))).filter(x=>Number.isFinite(x.load)).sort((a,b)=>a.date.localeCompare(b.date));
  const chart=$('progressChart'),list=$('progressList');chart.replaceChildren();list.replaceChildren();
