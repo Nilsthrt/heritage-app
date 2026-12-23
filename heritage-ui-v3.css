@@ -779,4 +779,11 @@ body[data-view="home"] #homePanel #homeWeek .home-month-day > span:not(.home-run
  line-height:1.1!important;
  font-weight:750!important;
  letter-spacing:-.15px!important;
+}\n
+/* Calendrier mensuel : cases plus hautes pour séparer le numéro et le libellé */
+body[data-view="home"] #homePanel #homeWeek .home-month-day{
+ min-height:54px!important;
+ height:54px!important;
+ padding-top:3px!important;
+ padding-bottom:3px!important;
 }
