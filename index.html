@@ -430,12 +430,22 @@ select:focus,input:focus,textarea:focus{border-color:#d2b77d;box-shadow:0 0 0 3p
 .exercise-art:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.045) 50%,transparent 70%);pointer-events:none}
 .exercise-art span{position:relative;z-index:1;font-size:9px;letter-spacing:.2em;color:#e4d2ae}
 @media(min-width:650px){.exercise-art{height:190px}.exercise-nav{grid-column:2;grid-row:1}.exercise-progress-bar{grid-column:1/-1;grid-row:2}}
+/* Accueil : cycle actuel puis calendrier */
+.cycle-banner{position:relative;overflow:hidden;margin:5px 0 13px;padding:17px 18px 15px;border:1px solid rgba(158,180,207,.2);border-radius:15px;background:linear-gradient(112deg,#172b44 0%,#101b2a 64%,#271d27 100%);box-shadow:0 12px 30px rgba(0,0,0,.2)}
+.cycle-banner:after{content:"";position:absolute;right:-28px;top:-50px;width:145px;height:145px;border:1px solid rgba(210,183,125,.22);border-radius:50%;box-shadow:0 0 0 17px rgba(210,183,125,.035),0 0 0 35px rgba(210,183,125,.025);pointer-events:none}
+.cycle-kicker{font-size:8px;font-weight:800;letter-spacing:.22em;color:#c2cede}
+.cycle-name{font:800 clamp(30px,7vw,39px)/1 var(--font-display);letter-spacing:.055em;color:#f3e5c7;margin:7px 0 4px}
+.cycle-caption{font-size:10px;color:#b5c1cf;letter-spacing:.035em}
+.cycle-mark{display:block;margin-top:12px;font-size:7px;letter-spacing:.2em;color:#9eabc0}
+@media(min-width:700px){.cycle-banner{padding:20px 23px}}
 </style>
 </head>
 <body>
 
 <main>
 <section class="hero hero-compact"><div id="today" class="muted"></div><h1>Ma performance</h1><p class="muted">Ton entraînement, tes charges, ta progression.</p></section>
+<section class="cycle-banner" aria-label="Cycle actuel"><div class="cycle-kicker">CYCLE EN COURS</div><div class="cycle-name">OVERREACHING</div><div class="cycle-caption">Intensification · dépassement maîtrisé</div><span class="cycle-mark">HÉRITAGE TRAINING SYSTEM</span></section>
+
 <section class="card" id="dashboard">
 <h2>Tableau de bord</h2>
 <div class="dashboard-grid">
