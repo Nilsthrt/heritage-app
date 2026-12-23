@@ -853,6 +853,7 @@ function renderWorkout(){
  prev.onclick=()=>goTo(workoutSlideIndex-1);next.onclick=()=>goTo(workoutSlideIndex+1);
  let scrollFrame=false;track.addEventListener('scroll',()=>{if(scrollFrame)return;scrollFrame=true;requestAnimationFrame(()=>{const center=track.scrollLeft+track.clientWidth/2;let nearest=0,best=Infinity;slides.forEach((slide,i)=>{const d=Math.abs(slide.offsetLeft+slide.offsetWidth/2-center);if(d<best){best=d;nearest=i}});workoutSlideIndex=nearest;persistSessionPosition();updateNav();scrollFrame=false})},{passive:true});
  updateNav();
+ const resumeIndex=workoutSlideIndex;requestAnimationFrame(()=>goTo(resumeIndex));
  const first=DATA.p[selected][3][0]?.[4].find(x=>DATA.ph[x[0]]===phaseSelect.value);$('phaseInfo').textContent=first?'Charges prescrites · phase sélectionnée.':'Saisis directement tes performances, série par série.';
  restoreWorkoutDraft();
 }
