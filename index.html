@@ -666,7 +666,7 @@ function openHistoryEditor(index,container){
  const title=document.createElement('input');title.value=session.title||'';title.placeholder='Nom de la séance';
  const date=document.createElement('input');date.type='date';date.value=session.date||'';
  const phase=document.createElement('select');DATA.ph.forEach(value=>{const o=document.createElement('option');o.value=value;o.textContent=value;phase.append(o)});phase.value=session.phase||DATA.ph[0]||'';
- meta.append(title,date,phase);container.append(heading,meta);
+ meta.append(title,date,phase);container.append(heading,meta);if(session.kind==='running'){phase.style.display='none';phase.previousElementSibling.style.display='none';}
  const itemsBox=document.createElement('div');itemsBox.className='history-edit-items';const controls=[];let runningFields=null;
  if(session.kind==='running'){const running=session.running||{};runningFields={};[['Distance (km)','km','number'],['Temps','time','text'],['Allure moyenne (min/km)','pace','text']].forEach(([label,key,type])=>{const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.type=type;input.value=running[key]||'';if(type==='number'){input.min='0';input.step='0.01'}runningFields[key]=input;itemsBox.append(l,input)});}else (session.items||[]).forEach((item,itemIndex)=>{
   const wrap=document.createElement('div');wrap.className='history-edit-item';
@@ -684,7 +684,7 @@ function openHistoryEditor(index,container){
  const actions=document.createElement('div');actions.className='history-actions';
  const save=document.createElement('button');save.className='primary';save.textContent='ENREGISTRER LES MODIFICATIONS';
  save.onclick=()=>{
-  session.title=title.value.trim()||'Séance';session.date=date.value;session.phase=phase.value;session.notes=notes.value;
+  session.title=title.value.trim()||'Séance';session.date=date.value;session.phase=session.kind==='running'?'Course':phase.value;session.notes=notes.value;
   if(session.kind==='running'){session.running={km:runningFields.km.value.trim(),time:runningFields.time.value.trim(),pace:runningFields.pace.value.trim()};session.items=[{name:'Running',...session.running}]}else controls.forEach(c=>{const sets=[...c.body.children].map((row,i)=>({set:i+1,load:row._fields.load.value,reps:row._fields.reps.value,note:row._fields.note.value,done:row._fields.done.checked})).filter(x=>x.load!==''||x.reps!==''||x.note!==''||x.done);c.item.sets=sets;const last=[...sets].reverse().find(x=>x.load!==''||x.reps!=='')||{};c.item.load=last.load||'';c.item.reps=last.reps||'';c.item.note='';c.item.done=sets.length>0&&sets.every(x=>x.done)});
   if(persist()){renderHistory();renderDashboard();}
  };
