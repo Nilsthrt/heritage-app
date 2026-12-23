@@ -64,6 +64,22 @@ select:focus,input:focus,textarea:focus{border-color:#c6a66a;box-shadow:0 0 0 3p
 @media(min-width:650px){main{padding-top:34px}.card{padding:23px}.days{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:420px){header{padding:25px 18px 20px}.card{padding:15px;border-radius:14px}.sets{font-size:11px}.sets th,.sets td{padding:7px 4px}.day{padding:11px 9px}}
 
+
+/* Tableau de bord et progression */
+.dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.stat{padding:13px;border:1px solid #343943;border-radius:12px;background:linear-gradient(145deg,#202630,#151a21)}
+.stat-label{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#b5a27e}
+.stat-value{font-size:25px;font-weight:850;letter-spacing:-.04em;margin-top:5px;color:#f4f1e9;font-variant-numeric:tabular-nums}
+.stat-unit{font-size:11px;color:#9a9b9e;font-weight:500}
+.progress-wrap{margin-top:14px;padding:13px;border:1px solid #303139;border-radius:12px;background:#0d1015}
+.progress-chart{width:100%;height:auto;display:block;overflow:visible}
+.progress-list{display:grid;gap:8px;margin-top:12px}
+.progress-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #282c32;font-size:12px}
+.progress-row span:first-child{color:#aaa}
+.progress-row strong{color:#e8d8b8;font-variant-numeric:tabular-nums}
+.dashboard-note{font-size:11px;color:#92969c;line-height:1.5;margin:10px 0 0}
+@media(min-width:650px){.dashboard-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -71,6 +87,23 @@ select:focus,input:focus,textarea:focus{border-color:#c6a66a;box-shadow:0 0 0 3p
 <main>
 <div id="today" class="muted"></div><h1>Mon entraînement</h1>
 <p class="muted">Programme OVERREACHING — données issues de ton classeur, avec les colonnes de progression par phase.</p>
+<section class="card" id="dashboard">
+<h2>Tableau de bord</h2>
+<div class="dashboard-grid">
+<div class="stat"><div class="stat-label">Séances enregistrées</div><div class="stat-value" id="statSessions">0</div></div>
+<div class="stat"><div class="stat-label">Cette semaine</div><div class="stat-value" id="statWeek">0</div></div>
+<div class="stat"><div class="stat-label">Exercices terminés</div><div class="stat-value" id="statDone">0</div></div>
+<div class="stat"><div class="stat-label">Volume saisi</div><div class="stat-value" id="statVolume">0 <span class="stat-unit">kg</span></div></div>
+</div>
+<p class="dashboard-note">Les indicateurs sont calculés à partir des séances enregistrées sur cet appareil.</p>
+<div class="progress-wrap">
+<h3>Progression des charges</h3>
+<label for="progressExercise">Exercice à analyser</label><select id="progressExercise"></select>
+<div id="progressChart"></div>
+<div id="progressList" class="progress-list"></div>
+<p class="dashboard-note">Le graphique utilise les charges que tu as saisies dans ton historique. Il ne crée aucune donnée manquante.</p>
+</div>
+</section>
 <section class="card"><h2>Choisir ma séance</h2><div id="days" class="days"></div></section>
 <section class="card">
 <h2 id="title">Séance</h2><div id="description" class="sub"></div>
@@ -102,11 +135,31 @@ function renderDays(){const box=$('days');box.replaceChildren();names.forEach(n=
 function selectedRows(ex){return ex[4].filter(x=>DATA.ph[x[0]]===phaseSelect.value)}
 function renderWorkout(){const w=DATA.p[selected];$('title').textContent=w[0];$('description').textContent=w[2];const box=$('exercises');box.replaceChildren();w[3].forEach((ex,i)=>{const section=document.createElement('div');section.className='exercise';const title=document.createElement('strong');title.textContent=(i+1)+'. '+ex[0];section.append(title);const meta=document.createElement('div');meta.className='meta';[['REPS',ex[1]],['TEMPO / REPOS',ex[2]],['TECHNIQUE',ex[3]]].forEach(([k,v])=>{const s=document.createElement('span');s.className='pill';s.innerHTML='<b>'+esc(k)+'</b> '+esc(v||'—');meta.append(s)});section.append(meta);const rows=selectedRows(ex);if(rows.length){const table=document.createElement('table');table.className='sets';table.innerHTML='<thead><tr><th>Série</th><th>Charge (kg)</th><th>Reps réelles</th><th>Note</th></tr></thead>';const body=document.createElement('tbody');rows.forEach(row=>{const tr=document.createElement('tr');[row[1],row[2],row[3],row[4]].forEach(v=>{const td=document.createElement('td');td.textContent=v==null||v===''?'—':String(v);tr.append(td)});body.append(tr)});table.append(body);section.append(table)}else{const p=document.createElement('p');p.className='empty';p.textContent='Aucune charge prescrite renseignée dans le classeur pour ce bloc.';section.append(p)}const inputs=document.createElement('div');inputs.className='set-inputs';const load=document.createElement('input');load.placeholder='Charge réalisée (kg)';const reps=document.createElement('input');reps.placeholder='Répétitions réalisées';const note=document.createElement('input');note.placeholder='Note personnelle';inputs.append(load,reps,note);section.append(inputs);const check=document.createElement('label');check.className='check';const cb=document.createElement('input');cb.type='checkbox';check.append(cb,document.createTextNode('Exercice terminé'));section.append(check);box.append(section)});const first=DATA.p[selected][3][0]?.[4].find(x=>DATA.ph[x[0]]===phaseSelect.value);$('phaseInfo').textContent=first?'Affichage des séries et charges enregistrées dans le classeur pour ce bloc.':'Le classeur ne contient pas de valeurs pour ce bloc sur cette séance.'}
 phaseSelect.onchange=renderWorkout;
-function renderHistory(){const box=$('history');box.replaceChildren();if(!history.length){const p=document.createElement('p');p.className='empty';p.textContent='Aucune séance enregistrée.';box.append(p);return}[...history].reverse().forEach((s,rev)=>{const div=document.createElement('div');div.className='history';const strong=document.createElement('strong');strong.textContent=s.title+' · '+s.date+' · '+s.phase;const p=document.createElement('p');p.textContent=s.items.map(x=>x.name+' — '+(x.load||'—')+' kg · '+(x.reps||'—')+' reps · '+(x.done?'terminé':'non terminé')+(x.note?' · '+x.note:'')).join('\n')+(s.notes?'\nNotes : '+s.notes:'');const del=document.createElement('button');del.className='secondary';del.textContent='Supprimer';del.onclick=()=>{if(confirm('Supprimer cette séance ?')){history.splice(history.length-1-rev,1);persist();renderHistory()}};div.append(strong,p,del);box.append(div)})}
+function renderHistory(){const box=$('history');box.replaceChildren();if(!history.length){const p=document.createElement('p');p.className='empty';p.textContent='Aucune séance enregistrée.';box.append(p);renderDashboard();return}[...history].reverse().forEach((s,rev)=>{const div=document.createElement('div');div.className='history';const strong=document.createElement('strong');strong.textContent=s.title+' · '+s.date+' · '+s.phase;const p=document.createElement('p');p.textContent=s.items.map(x=>x.name+' — '+(x.load||'—')+' kg · '+(x.reps||'—')+' reps · '+(x.done?'terminé':'non terminé')+(x.note?' · '+x.note:'')).join('\n')+(s.notes?'\nNotes : '+s.notes:'');const del=document.createElement('button');del.className='secondary';del.textContent='Supprimer';del.onclick=()=>{if(confirm('Supprimer cette séance ?')){history.splice(history.length-1-rev,1);persist();renderHistory()}};div.append(strong,p,del);box.append(div)});renderDashboard()}
 function persist(){try{localStorage.setItem('heritage-overreaching-v2',JSON.stringify(history));return true}catch(e){alert('Enregistrement local impossible sur cet appareil.');return false}}
+
+function renderDashboard(){
+ const sessions=history.length, cutoff=new Date();cutoff.setDate(cutoff.getDate()-6);cutoff.setHours(0,0,0,0);
+ const week=history.filter(s=>{const d=new Date((s.date||'')+'T00:00:00');return !isNaN(d)&&d>=cutoff}).length;
+ const done=history.reduce((n,s)=>n+(s.items||[]).filter(x=>x.done).length,0);
+ const volume=history.reduce((n,s)=>n+(s.items||[]).reduce((m,x)=>{const load=parseFloat(String(x.load||'').replace(',','.')),reps=parseFloat(String(x.reps||'').replace(',','.'));return m+(Number.isFinite(load)&&Number.isFinite(reps)?load*reps:0)},0),0);
+ $('statSessions').textContent=sessions;$('statWeek').textContent=week;$('statDone').textContent=done;$('statVolume').innerHTML=Math.round(volume).toLocaleString('fr-FR')+' <span class="stat-unit">kg</span>';
+ const selector=$('progressExercise');if(!selector.options.length){const exercises=[...new Set(Object.values(DATA.p).flatMap(w=>w[3].map(e=>e[0])))].sort((a,b)=>a.localeCompare(b,'fr'));exercises.forEach(name=>{const o=document.createElement('option');o.value=name;o.textContent=name;selector.append(o)})}
+ const name=selector.value||selector.options[0]?.value;const entries=history.flatMap(s=>(s.items||[]).filter(x=>x.name===name&&String(x.load||'').trim()!=='').map(x=>({date:s.date,load:parseFloat(String(x.load).replace(',','.')),reps:x.reps||'—'}))).filter(x=>Number.isFinite(x.load)).sort((a,b)=>a.date.localeCompare(b.date));
+ const chart=$('progressChart'),list=$('progressList');chart.replaceChildren();list.replaceChildren();
+ if(!entries.length){const p=document.createElement('p');p.className='empty';p.textContent='Pas encore de charge enregistrée pour cet exercice. Renseigne tes charges pendant tes séances pour voir ta progression.';chart.append(p);return}
+ const vals=entries.map(x=>x.load),min=Math.min(...vals),max=Math.max(...vals),range=Math.max(1,max-min),W=320,H=150,pad=24;
+ const pts=entries.map((x,i)=>({x:pad+(entries.length===1?(W-2*pad)/2:i*(W-2*pad)/(entries.length-1)),y:H-pad-((x.load-min)/range)*(H-2*pad)}));
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('class','progress-chart');svg.setAttribute('role','img');svg.setAttribute('aria-label','Évolution des charges pour '+name);
+ const line=document.createElementNS(svg.namespaceURI,'polyline');line.setAttribute('points',pts.map(p=>p.x+','+p.y).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke','#c6a66a');line.setAttribute('stroke-width','3');line.setAttribute('stroke-linecap','round');line.setAttribute('stroke-linejoin','round');svg.append(line);
+ pts.forEach((p,i)=>{const dot=document.createElementNS(svg.namespaceURI,'circle');dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y);dot.setAttribute('r','4');dot.setAttribute('fill','#e7d2a6');svg.append(dot);if(entries.length<=8){const t=document.createElementNS(svg.namespaceURI,'text');t.setAttribute('x',p.x);t.setAttribute('y',Math.max(12,p.y-10));t.setAttribute('text-anchor','middle');t.setAttribute('font-size','9');t.setAttribute('fill','#e7d2a6');t.textContent=entries[i].load+' kg';svg.append(t)}});chart.append(svg);
+ [...entries].reverse().slice(0,6).forEach(x=>{const row=document.createElement('div');row.className='progress-row';const d=document.createElement('span');d.textContent=x.date+' · '+x.reps+' reps';const v=document.createElement('strong');v.textContent=x.load+' kg';row.append(d,v);list.append(row)});
+}
+$('progressExercise').onchange=renderDashboard;
+
 try{const raw=JSON.parse(localStorage.getItem('heritage-overreaching-v2')||'[]');if(Array.isArray(raw))history=raw}catch(e){}
 $('save').onclick=()=>{const items=[...$('exercises').children].map((el,i)=>{const f=el.querySelectorAll('.set-inputs input');return{name:DATA.p[selected][3][i][0],load:f[0].value,reps:f[1].value,note:f[2].value,done:el.querySelector('input[type=checkbox]').checked}});history.push({title:DATA.p[selected][0],date:$('date').value,phase:phaseSelect.value,items,notes:$('notes').value});if(persist()){renderHistory();$('notes').value='';alert('Séance enregistrée sur cet appareil.')}else history.pop()};
-DATA.t.forEach(t=>{const div=document.createElement('div');div.className='tech';const h=document.createElement('strong');h.textContent=t[0];const p=document.createElement('p');p.className='muted';p.textContent=t[1]+'\n'+t[2]+'\n'+t[3];div.append(h,p);$('techniques').append(div)});DATA.i.forEach(x=>{const p=document.createElement('p');p.className='muted';p.textContent=x;$('rules').append(p)});renderDays();renderWorkout();renderHistory();
+DATA.t.forEach(t=>{const div=document.createElement('div');div.className='tech';const h=document.createElement('strong');h.textContent=t[0];const p=document.createElement('p');p.className='muted';p.textContent=t[1]+'\n'+t[2]+'\n'+t[3];div.append(h,p);$('techniques').append(div)});DATA.i.forEach(x=>{const p=document.createElement('p');p.className='muted';p.textContent=x;$('rules').append(p)});renderDays();renderWorkout();renderHistory();renderDashboard();
 })().catch(e=>{console.error(e);alert('Erreur de chargement des données. Ouvre le site via HTTPS dans un navigateur récent.')});
 </script>
 </body>
