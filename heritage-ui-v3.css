@@ -474,3 +474,48 @@ body[data-view="home"]{
 body[data-view="home"] .app-nav{
   bottom:env(safe-area-inset-bottom, 0px)!important;
 }
+
+/* HÉRITAGE — verrouillage réel de l'accueil sur iOS */
+html:has(body[data-view="home"]){
+  width:100%!important;
+  height:100%!important;
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+}
+body[data-view="home"]{
+  position:fixed!important;
+  top:0!important;
+  right:0!important;
+  bottom:0!important;
+  left:0!important;
+  width:100%!important;
+  height:100vh!important;
+  height:100dvh!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+  touch-action:pan-x!important;
+}
+
+/* Les autres rubriques occupent la hauteur disponible et se centrent */
+body[data-view="training"] main,
+body[data-view="progression"] main,
+body[data-view="guide"] main,
+body[data-view="profile"] main,
+body[data-view="history"] main{
+  box-sizing:border-box!important;
+  min-height:calc(100vh - 76px - env(safe-area-inset-bottom))!important;
+  min-height:calc(100dvh - 76px - env(safe-area-inset-bottom))!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  padding-top:clamp(34px,7vh,76px)!important;
+  padding-bottom:calc(88px + env(safe-area-inset-bottom))!important;
+}
+body[data-view="training"] main > :not(#workoutPanel):not(#dayPicker),
+body[data-view="progression"] main > :not(#dashboard),
+body[data-view="guide"] main > :not(#techniquesPanel):not(#rulesPanel),
+body[data-view="profile"] main > :not(#profilePanel),
+body[data-view="history"] main > :not(#historyPanel){
+  flex:0 0 auto;
+}
