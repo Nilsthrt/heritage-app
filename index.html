@@ -656,6 +656,23 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <button class="nav-item" data-view="profile" aria-label="Profil"><span class="nav-icon">◎</span><span>Profil</span></button>
 </nav>
 <script>
+/* Navigation autonome : indépendante du script principal de l'application. */
+document.addEventListener('click', function(event) {
+  var button = event.target.closest && event.target.closest('.nav-item');
+  if (!button) return;
+  var view = button.getAttribute('data-view');
+  if (!view) return;
+  document.body.setAttribute('data-view', view);
+  document.querySelectorAll('.nav-item').forEach(function(item) {
+    var active = item === button;
+    item.classList.toggle('active', active);
+    if (active) item.setAttribute('aria-current', 'page');
+    else item.removeAttribute('aria-current');
+  });
+  window.scrollTo(0, 0);
+});
+</script>
+<script>
 'use strict';
 // Navigation de secours : reste active même si une erreur survient pendant l'initialisation.
 document.addEventListener('click',event=>{
