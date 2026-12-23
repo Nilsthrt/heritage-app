@@ -512,7 +512,7 @@ function renderHistory(){
  history.map((s,index)=>({s,index})).reverse().forEach(({s,index})=>{
   const div=document.createElement('div');div.className='history';
   const strong=document.createElement('strong');strong.textContent=(s.title||'Séance')+' · '+(s.date||'Date inconnue')+' · '+(s.phase||'Phase non précisée');
-  const p=document.createElement('p');p.textContent=(s.items||[]).map(x=>x.name+' — '+(x.load||'—')+' kg · '+(x.reps||'—')+' reps · '+(x.done?'terminé':'non terminé')+(x.note?' · '+x.note:'')).join('\n')+(s.notes?'\nNotes : '+s.notes:'');
+  const p=document.createElement('p');p.textContent=(s.items||[]).map(x=>x.name+' — '+(Array.isArray(x.sets)&&x.sets.length?x.sets.map((set,i)=>'S'+(i+1)+' '+(set.load||'—')+' kg × '+(set.reps||'—')+' reps').join(' | '):(x.load||'—')+' kg · '+(x.reps||'—')+' reps') ).join('\n')+(s.notes?'\nNotes : '+s.notes:'');
   const actions=document.createElement('div');actions.className='history-actions';
   const edit=document.createElement('button');edit.className='secondary';edit.textContent='Modifier cette séance';edit.onclick=()=>openHistoryEditor(index,div);
   const del=document.createElement('button');del.className='secondary';del.textContent='Supprimer';del.onclick=()=>{if(confirm('Supprimer définitivement cette séance ?')){history.splice(index,1);persist();renderHistory()}};
@@ -521,30 +521,34 @@ function renderHistory(){
  renderDashboard();
 }
 function openHistoryEditor(index,container){
- const session=history[index];if(!session)return;
- container.replaceChildren();
+ const session=history[index];if(!session)return;container.replaceChildren();
  const heading=document.createElement('strong');heading.textContent='MODIFIER LA SÉANCE';
  const meta=document.createElement('div');meta.className='history-edit-grid';
- const title=document.createElement('input');title.value=session.title||'';title.placeholder='Nom de la séance';title.setAttribute('aria-label','Nom de la séance');
- const date=document.createElement('input');date.type='date';date.value=session.date||'';date.setAttribute('aria-label','Date de la séance');
- const phase=document.createElement('select');DATA.ph.forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;phase.append(option)});phase.value=session.phase||DATA.ph[0]||'';
+ const title=document.createElement('input');title.value=session.title||'';title.placeholder='Nom de la séance';
+ const date=document.createElement('input');date.type='date';date.value=session.date||'';
+ const phase=document.createElement('select');DATA.ph.forEach(value=>{const o=document.createElement('option');o.value=value;o.textContent=value;phase.append(o)});phase.value=session.phase||DATA.ph[0]||'';
  meta.append(title,date,phase);container.append(heading,meta);
- const itemsBox=document.createElement('div');itemsBox.className='history-edit-items';const editControls=[];
+ const itemsBox=document.createElement('div');itemsBox.className='history-edit-items';const controls=[];
  (session.items||[]).forEach((item,itemIndex)=>{
-  const row=document.createElement('div');row.className='history-edit-item';
-  const name=document.createElement('strong');name.textContent=item.name||('Exercice '+(itemIndex+1));
-  const load=document.createElement('input');load.type='number';load.step='any';load.inputMode='decimal';load.placeholder='Charge (kg)';load.value=item.load??'';load.setAttribute('aria-label','Charge en kg');
-  const reps=document.createElement('input');reps.type='number';reps.step='1';reps.inputMode='numeric';reps.placeholder='Répétitions';reps.value=item.reps??'';reps.setAttribute('aria-label','Répétitions');
-  const note=document.createElement('input');note.placeholder='Note';note.value=item.note??'';note.setAttribute('aria-label','Note exercice');
-  const doneLabel=document.createElement('label');doneLabel.className='check';const done=document.createElement('input');done.type='checkbox';done.checked=!!item.done;doneLabel.append(done,document.createTextNode('Terminé'));
-  row.append(name,load,reps,note,doneLabel);itemsBox.append(row);
-  editControls.push({item,load,reps,note,done});
+  const wrap=document.createElement('div');wrap.className='history-edit-item';
+  const name=document.createElement('strong');name.textContent=item.name||('Exercice '+(itemIndex+1));wrap.append(name);
+  const table=document.createElement('table');table.className='sets entry-sets';
+  table.innerHTML='<thead><tr><th>Série</th><th>Charge</th><th>Reps</th><th>Note</th><th>✓</th></tr></thead>';
+  const body=document.createElement('tbody');const initial=Array.isArray(item.sets)&&item.sets.length?item.sets:[{load:item.load||'',reps:item.reps||'',note:item.note||'',done:item.done}];
+  initial.forEach((set,i)=>body.append(makeSetRow(i+1,set)));
+  table.append(body);wrap.append(table);
+  const add=document.createElement('button');add.type='button';add.className='secondary add-set';add.textContent='+ AJOUTER UNE SÉRIE';add.onclick=()=>body.append(makeSetRow(body.children.length+1,{}));wrap.append(add);
+  itemsBox.append(wrap);controls.push({item,body});
  });
  container.append(itemsBox);
  const notes=document.createElement('textarea');notes.rows=2;notes.placeholder='Notes de séance';notes.value=session.notes||'';container.append(notes);
  const actions=document.createElement('div');actions.className='history-actions';
  const save=document.createElement('button');save.className='primary';save.textContent='ENREGISTRER LES MODIFICATIONS';
- save.onclick=()=>{session.title=title.value.trim()||'Séance';session.date=date.value;session.phase=phase.value;session.notes=notes.value;editControls.forEach(c=>{c.item.load=c.load.value;c.item.reps=c.reps.value;c.item.note=c.note.value;c.item.done=c.done.checked});if(persist()){renderHistory();renderDashboard();}};
+ save.onclick=()=>{
+  session.title=title.value.trim()||'Séance';session.date=date.value;session.phase=phase.value;session.notes=notes.value;
+  controls.forEach(c=>{const sets=[...c.body.children].map((row,i)=>({set:i+1,load:row._fields.load.value,reps:row._fields.reps.value,note:row._fields.note.value,done:row._fields.done.checked})).filter(x=>x.load!==''||x.reps!==''||x.note!==''||x.done);c.item.sets=sets;const last=[...sets].reverse().find(x=>x.load!==''||x.reps!=='')||{};c.item.load=last.load||'';c.item.reps=last.reps||'';c.item.note='';c.item.done=sets.length>0&&sets.every(x=>x.done)});
+  if(persist()){renderHistory();renderDashboard();}
+ };
  const cancel=document.createElement('button');cancel.className='secondary';cancel.textContent='Annuler';cancel.onclick=renderHistory;
  actions.append(save,cancel);container.append(actions);
 }
