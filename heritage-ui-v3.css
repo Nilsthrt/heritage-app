@@ -681,3 +681,24 @@ html body .app-nav{position:fixed!important;top:auto!important;right:0!important
   z-index:2147483647!important;
  }
 }
+
+
+/* Recentrage vertical de toutes les rubriques HÉRITAGE */
+@media screen and (max-width:600px){
+ html body[data-view] main{
+  box-sizing:border-box!important;
+  min-height:calc(100dvh - 70px - env(safe-area-inset-bottom))!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  padding-top:clamp(105px,15vh,155px)!important;
+  padding-right:14px!important;
+  padding-bottom:calc(105px + env(safe-area-inset-bottom))!important;
+  padding-left:14px!important;
+ }
+ html body[data-view] main > section{
+  flex:0 0 auto!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+ }
+}
