@@ -1,4 +1,4 @@
-const CACHE_NAME = "heritage-pwa-v53";
+const CACHE_NAME = "heritage-pwa-v54";
 const APP_FILES = ["./", "./index.html", "./manifest.json", "./icon.svg", "./heritage-refresh.css", "./heritage-ui-v3.css"];
 
 self.addEventListener("install", event => {
@@ -14,16 +14,22 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET" || new URL(event.request.url).origin !== self.location.origin) return;
 
-  if (event.request.mode === "navigate") {
+  const requestUrl = new URL(event.request.url);
+  const isStylesheet = requestUrl.pathname.endsWith(".css");
+
+  if (event.request.mode === "navigate" || isStylesheet) {
     event.respondWith(
-      fetch(event.request).then(response => {
-        if (response.ok) {
+      fetch(new Request(event.request, { cache: "no-store" })).then(response => {
+        if (response.ok && event.request.mode === "navigate") {
           const copy = response.clone();
           caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy));
         }
         return response;
       }).catch(async () => {
-        return (await caches.match("./index.html")) || Response.error();
+        if (event.request.mode === "navigate") {
+          return (await caches.match("./index.html")) || Response.error();
+        }
+        return (await caches.match(event.request)) || Response.error();
       })
     );
     return;
