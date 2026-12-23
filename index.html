@@ -525,6 +525,50 @@ select,input,textarea{
  .day:active{transform:scale(.985)}
 }
 
+
+/* HÉRITAGE — bleu marine dominant, accents tricolores et laiton */
+:root{
+ --bg:#06101f;--panel:#101d30;--panel2:#172943;
+ --blue:#315f9f;--gold:#c6a66a;--line:rgba(128,158,196,.22);
+ --text:#f2f4f7;--muted:#a7b4c5;
+}
+body{
+ background:
+  radial-gradient(ellipse 95% 40% at 50% -8%,rgba(48,83,133,.34),transparent 72%),
+  radial-gradient(ellipse 55% 42% at 100% 48%,rgba(198,166,106,.075),transparent 75%),
+  radial-gradient(ellipse 60% 45% at 0% 82%,rgba(35,75,125,.2),transparent 72%),
+  linear-gradient(180deg,#0a1930 0%,#071326 48%,#050d19 100%);
+ background-attachment:fixed;
+}
+body:before{
+ background-image:linear-gradient(rgba(147,177,216,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(147,177,216,.025) 1px,transparent 1px);
+}
+header{
+ background:linear-gradient(115deg,rgba(19,39,67,.98),rgba(9,22,40,.97) 62%,rgba(35,43,57,.95));
+ border-bottom-color:rgba(111,151,205,.32);
+}
+header:after{border-color:rgba(133,166,208,.18);box-shadow:0 0 0 30px rgba(100,145,200,.035),0 0 0 62px rgba(100,145,200,.022),0 0 70px rgba(70,112,169,.08)}
+.card{
+ background:linear-gradient(145deg,rgba(22,39,62,.96),rgba(11,24,42,.97));
+ border-color:rgba(126,158,198,.22);
+}
+.stat,.record-item,.progress-wrap{
+ background:linear-gradient(145deg,rgba(31,52,79,.9),rgba(14,29,49,.96));
+ border-color:rgba(126,158,198,.2);
+}
+.day{background:linear-gradient(145deg,rgba(34,59,91,.97),rgba(17,35,58,.99));border-color:rgba(133,164,204,.24)}
+.day.active{background:linear-gradient(145deg,rgba(48,82,128,.98),rgba(25,48,79,.99));border-color:rgba(190,210,238,.72);box-shadow:inset 0 0 0 1px rgba(190,210,238,.12),0 8px 22px rgba(0,0,0,.22)}
+select,input,textarea{background:rgba(6,17,32,.92);border-color:rgba(126,158,198,.28)}
+select:focus,input:focus,textarea:focus{border-color:#83a9d8;box-shadow:0 0 0 3px rgba(74,119,177,.18)}
+.pill{background:rgba(35,55,80,.84);border-color:rgba(130,160,198,.18)}
+.app-nav{background:rgba(8,22,40,.92);border-color:rgba(126,158,198,.28)}
+.nav-item.active{color:#dce9fb;background:linear-gradient(145deg,rgba(65,105,158,.3),rgba(37,67,107,.16));box-shadow:inset 0 0 0 1px rgba(139,174,216,.18)}
+.nav-item.active .nav-icon{color:#a9c6ec}
+.primary{background:linear-gradient(135deg,#6f91bc,#3e6395);color:#f8fbff;box-shadow:0 9px 24px rgba(40,78,126,.25)}
+.secondary{background:linear-gradient(135deg,#233b5b,#172b45);border-color:#405a7a;color:#e4edf8}
+.card h2,.hero-kicker,#today{color:#b9cce5}
+.day small{color:#b0bfd2}
+
 </style>
 </head>
 <body>
