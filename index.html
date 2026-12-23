@@ -509,7 +509,7 @@ const phaseSelect=$('phase');DATA.ph.forEach(p=>{const o=document.createElement(
 function todayISO(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 $('today').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('date').value=todayISO();
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderDays(){const box=$('days');box.replaceChildren();names.forEach(n=>{const w=DATA.p[n],b=document.createElement('button');b.className='day'+(n===selected?' active':'');b.textContent=n.toUpperCase();const sm=document.createElement('small');sm.textContent=w[1];b.append(sm);b.onclick=()=>{selected=n;renderDays();renderWorkout()};box.append(b)})}
+function renderDays(){const box=$('days');box.replaceChildren();names.forEach(n=>{const w=DATA.p[n],b=document.createElement('button');b.className='day'+(n===selected?' active':'');b.textContent=n.toUpperCase();const sm=document.createElement('small');sm.textContent=w[1];b.append(sm);b.onclick=()=>{selected=n;renderDays();renderWorkout()};box.append(b)});const running=document.createElement('button');running.className='day'+(selected==='RUNNING'?' active':'');running.textContent='RUNNING';const hint=document.createElement('small');hint.textContent='Course · distance · temps · allure';running.append(hint);running.onclick=()=>{selected='RUNNING';renderDays();renderWorkout()};box.append(running)}
 function selectedRows(ex){return ex[4].filter(x=>DATA.ph[x[0]]===phaseSelect.value)}
 
 function numericValue(v){const n=parseFloat(String(v??'').replace(',','.').replace(/[^0-9.,-]/g,''));return Number.isFinite(n)?n:NaN}
@@ -608,8 +608,9 @@ function buildExerciseIllustration(name){
 
 let workoutSlideIndex=0;
 function renderWorkout(){
+ const box=$('exercises');box.replaceChildren();workoutSlideIndex=0;const phaseLabel=phaseSelect.previousElementSibling;
+ if(selected==='RUNNING'){$('title').textContent='RUNNING';$('description').textContent='Enregistre ta sortie course à pied.';if(phaseLabel)phaseLabel.style.display='none';phaseSelect.style.display='none';$('phaseInfo').style.display='none';const form=document.createElement('div');[['Distance parcourue (km)','runningKm','ex. 8,5','number'],['Temps réalisé','runningTime','ex. 00:42:30','text'],['Allure moyenne (min/km)','runningPace','ex. 5:00','text']].forEach(([label,id,placeholder,type])=>{const wrap=document.createElement('div');const l=document.createElement('label');l.htmlFor=id;l.textContent=label;const input=document.createElement('input');input.id=id;input.type=type;if(type==='number'){input.min='0';input.step='0.01'}input.placeholder=placeholder;wrap.append(l,input);form.append(wrap)});box.append(form);return;}if(phaseLabel)phaseLabel.style.display='';phaseSelect.style.display='';$('phaseInfo').style.display='';
  const w=DATA.p[selected];$('title').textContent=w[0];$('description').textContent=w[2];
- const box=$('exercises');box.replaceChildren();workoutSlideIndex=0;
  const track=document.createElement('div');track.className='exercise-track';track.id='exerciseTrack';
  const progress=document.createElement('div');progress.className='exercise-progress';
  const count=document.createElement('span');count.className='exercise-count';
@@ -650,7 +651,7 @@ function renderHistory(){
  history.map((s,index)=>({s,index})).reverse().forEach(({s,index})=>{
   const div=document.createElement('div');div.className='history';
   const strong=document.createElement('strong');strong.textContent=(s.title||'Séance')+' · '+(s.date||'Date inconnue')+' · '+(s.phase||'Phase non précisée');
-  const p=document.createElement('p');p.textContent=(s.items||[]).map(x=>x.name+' — '+(Array.isArray(x.sets)&&x.sets.length?x.sets.map((set,i)=>'S'+(i+1)+' '+(set.load||'—')+' kg × '+(set.reps||'—')+' reps').join(' | '):(x.load||'—')+' kg · '+(x.reps||'—')+' reps') ).join('\n')+(s.notes?'\nNotes : '+s.notes:'');
+  const p=document.createElement('p');p.textContent=s.kind==='running'?'Distance : '+(s.running?.km||'—')+' km · Temps : '+(s.running?.time||'—')+' · Allure moyenne : '+(s.running?.pace||'—')+' min/km'+(s.notes?'\nNotes : '+s.notes:''):(s.items||[]).map(x=>x.name+' — '+(Array.isArray(x.sets)&&x.sets.length?x.sets.map((set,i)=>'S'+(i+1)+' '+(set.load||'—')+' kg × '+(set.reps||'—')+' reps').join(' | '):(x.load||'—')+' kg · '+(x.reps||'—')+' reps') ).join('\n')+(s.notes?'\nNotes : '+s.notes:'');
   const actions=document.createElement('div');actions.className='history-actions';
   const edit=document.createElement('button');edit.className='secondary';edit.textContent='Modifier cette séance';edit.onclick=()=>openHistoryEditor(index,div);
   const del=document.createElement('button');del.className='secondary';del.textContent='Supprimer';del.onclick=()=>{if(confirm('Supprimer définitivement cette séance ?')){history.splice(index,1);persist();renderHistory()}};
@@ -666,8 +667,8 @@ function openHistoryEditor(index,container){
  const date=document.createElement('input');date.type='date';date.value=session.date||'';
  const phase=document.createElement('select');DATA.ph.forEach(value=>{const o=document.createElement('option');o.value=value;o.textContent=value;phase.append(o)});phase.value=session.phase||DATA.ph[0]||'';
  meta.append(title,date,phase);container.append(heading,meta);
- const itemsBox=document.createElement('div');itemsBox.className='history-edit-items';const controls=[];
- (session.items||[]).forEach((item,itemIndex)=>{
+ const itemsBox=document.createElement('div');itemsBox.className='history-edit-items';const controls=[];let runningFields=null;
+ if(session.kind==='running'){const running=session.running||{};runningFields={};[['Distance (km)','km','number'],['Temps','time','text'],['Allure moyenne (min/km)','pace','text']].forEach(([label,key,type])=>{const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.type=type;input.value=running[key]||'';if(type==='number'){input.min='0';input.step='0.01'}runningFields[key]=input;itemsBox.append(l,input)});}else (session.items||[]).forEach((item,itemIndex)=>{
   const wrap=document.createElement('div');wrap.className='history-edit-item';
   const name=document.createElement('strong');name.textContent=item.name||('Exercice '+(itemIndex+1));wrap.append(name);
   const table=document.createElement('table');table.className='sets entry-sets';
@@ -684,7 +685,7 @@ function openHistoryEditor(index,container){
  const save=document.createElement('button');save.className='primary';save.textContent='ENREGISTRER LES MODIFICATIONS';
  save.onclick=()=>{
   session.title=title.value.trim()||'Séance';session.date=date.value;session.phase=phase.value;session.notes=notes.value;
-  controls.forEach(c=>{const sets=[...c.body.children].map((row,i)=>({set:i+1,load:row._fields.load.value,reps:row._fields.reps.value,note:row._fields.note.value,done:row._fields.done.checked})).filter(x=>x.load!==''||x.reps!==''||x.note!==''||x.done);c.item.sets=sets;const last=[...sets].reverse().find(x=>x.load!==''||x.reps!=='')||{};c.item.load=last.load||'';c.item.reps=last.reps||'';c.item.note='';c.item.done=sets.length>0&&sets.every(x=>x.done)});
+  if(session.kind==='running'){session.running={km:runningFields.km.value.trim(),time:runningFields.time.value.trim(),pace:runningFields.pace.value.trim()};session.items=[{name:'Running',...session.running}]}else controls.forEach(c=>{const sets=[...c.body.children].map((row,i)=>({set:i+1,load:row._fields.load.value,reps:row._fields.reps.value,note:row._fields.note.value,done:row._fields.done.checked})).filter(x=>x.load!==''||x.reps!==''||x.note!==''||x.done);c.item.sets=sets;const last=[...sets].reverse().find(x=>x.load!==''||x.reps!=='')||{};c.item.load=last.load||'';c.item.reps=last.reps||'';c.item.note='';c.item.done=sets.length>0&&sets.every(x=>x.done)});
   if(persist()){renderHistory();renderDashboard();}
  };
  const cancel=document.createElement('button');cancel.className='secondary';cancel.textContent='Annuler';cancel.onclick=renderHistory;
@@ -738,6 +739,7 @@ $('progressExercise').onchange=renderDashboard;
 
 try{const raw=JSON.parse(localStorage.getItem('heritage-overreaching-v2')||'[]');if(Array.isArray(raw))history=raw;let migrated=false;history.forEach(session=>{if(session.phase===previousPhases[2]){session.phase=DATA.ph[2];migrated=true}else if(session.phase===previousPhases[3]){session.phase=DATA.ph[3];migrated=true}});if(migrated)persist()}catch(e){}
 $('save').onclick=()=>{
+ if(selected==='RUNNING'){const km=$('runningKm')?.value.trim()||'',time=$('runningTime')?.value.trim()||'',pace=$('runningPace')?.value.trim()||'';if(!km||!time||!pace){alert('Renseigne la distance, le temps et l’allure moyenne.');return;}history.push({title:'RUNNING',date:todayISO(),phase:'Course',kind:'running',running:{km,time,pace},items:[{name:'Running',km,time,pace}],notes:$('notes').value});if(persist()){renderHistory();$('notes').value='';alert('Sortie running enregistrée sur cet appareil.')}else history.pop();return;}
  const items=[...$('exercises').children].map((el,i)=>{
   const sets=[...el.querySelectorAll('.entry-set-row')].map((row,index)=>({set:index+1,load:row._fields.load.value,reps:row._fields.reps.value,note:row._fields.note.value,done:row._fields.done.checked}));
   const filled=sets.filter(x=>x.load!==''||x.reps!==''||x.note!==''||x.done);
