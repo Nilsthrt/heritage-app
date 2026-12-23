@@ -836,7 +836,7 @@ function renderWorkout(){
   const top=document.createElement('div');top.className='exercise-slide-top';
   const number=document.createElement('span');number.className='exercise-number';number.textContent='EXERCICE '+String(i+1).padStart(2,'0');
   const title=document.createElement('strong');title.className='exercise-title';title.textContent=ex[0];top.append(number,title);section.append(top);
-  const art=buildExerciseIllustration(ex[0]);section.append(art);
+
   const meta=document.createElement('div');meta.className='meta';
   [['OBJECTIF',ex[1]],['TEMPO / REPOS',ex[2]],['TECHNIQUE',ex[3]]].forEach(([k,v])=>{const pill=document.createElement('span');pill.className='pill';pill.innerHTML='<b>'+esc(k)+'</b> '+esc(v||'—');meta.append(pill)});section.append(meta);
   const restTimer=buildRestTimer(ex,section);
