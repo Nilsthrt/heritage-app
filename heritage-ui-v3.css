@@ -646,3 +646,11 @@ html body .app-nav{position:fixed!important;top:auto!important;right:0!important
   justify-content:center!important;
  }
 }
+
+
+/* Navigation : empêcher l'onglet actif de modifier la hauteur perçue */
+@media screen and (max-width:600px){
+ html body[data-view] nav.app-nav{height:70px!important;min-height:70px!important;max-height:70px!important;box-sizing:border-box!important;align-content:stretch!important;}
+ html body[data-view] nav.app-nav .nav-item,
+ html body[data-view] nav.app-nav .nav-item.active{height:58px!important;min-height:58px!important;max-height:58px!important;transform:none!important;align-self:stretch!important;}
+}
