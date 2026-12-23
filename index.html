@@ -615,7 +615,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <div class="calendar-grid"><div class="calendar-weekday">LUN</div><div class="calendar-weekday">MAR</div><div class="calendar-weekday">MER</div><div class="calendar-weekday">JEU</div><div class="calendar-weekday">VEN</div><div class="calendar-weekday">SAM</div><div class="calendar-weekday">DIM</div></div>
 <div class="calendar-grid" id="calendarDays"></div><div class="calendar-legend">● Séance enregistrée</div>
 <div class="calendar-detail" id="calendarDetail"></div></section><section class="card" id="dashboard">
-<h2>Tableau de bord</h2>
+<h2>Progression</h2><div class="progress-tabs" role="tablist" aria-label="Progression"><button type="button" class="progress-tab active" data-progress-tab="general">Général</button><button type="button" class="progress-tab" data-progress-tab="exercises">Exercices</button><button type="button" class="progress-tab" data-progress-tab="records">Records</button></div>
 <div class="dashboard-grid">
 <div class="stat"><div class="stat-label">Séances enregistrées</div><div class="stat-value" id="statSessions">0</div></div>
 <div class="stat"><div class="stat-label">Séances 7j</div><div class="stat-value" id="statWeek">0</div></div>
@@ -633,7 +633,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 </section>
 
 <section class="card" id="dayPicker"><h2>SÉANCE</h2><div id="days" class="days"></div></section>
-<section class="card" id="workoutPanel">
+<section class="card" id="workoutPanel"><div class="session-topbar"><button type="button" id="sessionBack" aria-label="Retour">‹</button><strong>Séance</strong><button type="button" class="session-more" aria-label="Options">•••</button></div>
 <details id="sessionDetails" class="session-details"><summary id="sessionSummary">DÉTAILS DE LA SÉANCE</summary><div class="session-details-content"><h2 id="title">Séance</h2><div id="description" class="sub"></div></div></details>
 <label for="phase">PHASE</label><select id="phase"></select>
 <p id="phaseInfo" class="muted"></p>
@@ -826,11 +826,11 @@ function renderWorkout(){
   const art=buildExerciseIllustration(ex[0]);section.append(art);
   const meta=document.createElement('div');meta.className='meta';
   [['OBJECTIF',ex[1]],['TEMPO / REPOS',ex[2]],['TECHNIQUE',ex[3]]].forEach(([k,v])=>{const pill=document.createElement('span');pill.className='pill';pill.innerHTML='<b>'+esc(k)+'</b> '+esc(v||'—');meta.append(pill)});section.append(meta);
-  section.append(buildRestTimer(ex,section));
+  const restTimer=buildRestTimer(ex,section);
   const table=document.createElement('table');table.className='sets entry-sets';table.innerHTML='<thead><tr><th>Série</th><th>Charge (kg)</th><th>Répétitions</th><th>Note</th><th>✓</th></tr></thead>';
   const body=document.createElement('tbody');const prescribed=selectedRows(ex);const rows=Math.max(3,prescribed.length);
   for(let n=1;n<=rows;n++)body.append(makeSetRow(n,{}));
-  table.append(body);section.append(table);
+  table.append(body);section.append(table,restTimer);
   const add=document.createElement('button');add.type='button';add.className='secondary add-set';add.textContent='+ AJOUTER UNE SÉRIE';add.onclick=()=>body.append(makeSetRow(body.children.length+1,{}));section.append(add);
   const advice=document.createElement('div');advice.className='coach-tip';advice.innerHTML='<strong>CONSEIL DE PROGRESSION</strong><br>'+esc(progressionAdvice(ex));section.append(advice);
   track.append(section);slides.push(section);
@@ -955,6 +955,10 @@ DATA.t.forEach(t=>{const div=document.createElement('details');div.className='te
 function updateHomePanel(){const w=DATA.p[selected];$('homeSessionName').textContent=removeWeekdayLabels(w[0]);$('homeSessionMeta').textContent='Séance '+(names.indexOf(selected)+1)+' / '+names.length;$('homeSessions').textContent=history.length;$('homeRecords').textContent=$('personalRecords').children.length||0;$('homeProgress').textContent=history.length?'En cours':'—';}
  $('homeStart').onclick=$('homeStartCta').onclick=()=>{setView('training');document.body.classList.add('session-selected');renderWorkout();};
  $('homeProgram').onclick=()=>setView('training');$('homeProgressLink').onclick=()=>setView('progression');
+ let progressTab='general';
+ document.querySelectorAll('.progress-tab').forEach(button=>button.addEventListener('click',()=>{progressTab=button.dataset.progressTab;document.body.dataset.progressTab=progressTab;document.querySelectorAll('.progress-tab').forEach(b=>b.classList.toggle('active',b===button));}));
+ document.body.dataset.progressTab='general';
+ $('sessionBack').onclick=()=>{document.body.classList.remove('session-selected');setView('training');};
  function setView(view,animate=true){
  document.body.dataset.view=view;
  if(animate){
