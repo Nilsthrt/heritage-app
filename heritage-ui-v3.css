@@ -661,3 +661,23 @@ html body .app-nav{position:fixed!important;top:auto!important;right:0!important
  html body[data-view="home"]{position:relative!important;inset:auto!important;width:100%!important;height:100dvh!important;overflow:hidden!important;}
  html body[data-view] nav.app-nav{position:fixed!important;}
 }
+
+
+/* Ancrage final du menu : enfant direct du body, hors des zones defilantes */
+@media screen and (max-width:600px){
+ html,html body{transform:none!important;filter:none!important;perspective:none!important;}
+ html body > nav.app-nav{
+  position:fixed!important;
+  top:auto!important;
+  right:12px!important;
+  bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+  left:12px!important;
+  width:auto!important;
+  height:70px!important;
+  min-height:70px!important;
+  max-height:70px!important;
+  margin:0!important;
+  transform:none!important;
+  z-index:2147483647!important;
+ }
+}
