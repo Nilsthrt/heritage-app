@@ -31,9 +31,9 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
-          name: heritage-pages
+          name: heritage-pages-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
         with:
-          artifact_name: heritage-pages
+          artifact_name: heritage-pages-${{ github.run_id }}-${{ github.run_attempt }}
