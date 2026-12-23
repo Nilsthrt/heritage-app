@@ -415,6 +415,17 @@ select:focus,input:focus,textarea:focus{border-color:#d2b77d;box-shadow:0 0 0 3p
 .rest-timer-controls span{font-size:10px;color:var(--muted);margin-right:auto}
 .rest-timer-controls button{width:auto;min-width:62px;padding:9px 10px;margin:0;font-size:9px}
 .rest-timer-controls button:disabled{opacity:.4}
+.session-details{margin:0 0 12px;border:1px solid rgba(198,166,106,.28);border-radius:12px;background:linear-gradient(110deg,rgba(27,43,62,.82),rgba(12,19,30,.9));overflow:hidden}
+.session-details>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;padding:11px 14px;color:#d9c49b;font-size:10px;font-weight:850;letter-spacing:.13em;list-style:none;cursor:pointer}
+.session-details>summary::-webkit-details-marker{display:none}
+.session-details>summary:after{content:"+";font-size:18px;line-height:1;color:#e5c98f}
+.session-details[open]>summary:after{content:"−"}
+.session-details-content{padding:0 14px 13px}
+.session-details-content h2{margin:3px 0 6px;font-size:19px}
+.session-details-content .sub{margin:0;color:#b7c2d0;font-size:12px;line-height:1.5}
+body[data-view="training"] #phaseInfo{display:none}
+body[data-view="training"] #workoutPanel>label[for="phase"]{display:inline-block;margin:3px 10px 10px 0;color:#d9c49b;font-size:10px;letter-spacing:.12em}
+body[data-view="training"] #phase{display:inline-block;width:auto;min-width:150px;max-width:100%;margin:0 0 10px}
 .exercise-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;gap:0;scrollbar-width:none;margin:0 -2px;padding:0 2px 8px}
 .exercise-track::-webkit-scrollbar{display:none}
 .exercise-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;box-sizing:border-box;padding:14px 2px 8px;border:0;overflow:visible}
@@ -479,7 +490,7 @@ select:focus,input:focus,textarea:focus{border-color:#d2b77d;box-shadow:0 0 0 3p
 
 <section class="card" id="dayPicker"><h2>SÉANCE</h2><div id="days" class="days"></div></section>
 <section class="card" id="workoutPanel">
-<h2 id="title">Séance</h2><div id="description" class="sub"></div>
+<details id="sessionDetails" class="session-details"><summary id="sessionSummary">DÉTAILS DE LA SÉANCE</summary><div class="session-details-content"><h2 id="title">Séance</h2><div id="description" class="sub"></div></div></details>
 <label for="phase">PHASE</label><select id="phase"></select>
 <p id="phaseInfo" class="muted"></p>
 <input id="date" type="hidden">
@@ -610,9 +621,10 @@ function buildExerciseIllustration(name){
 
 let workoutSlideIndex=0;
 function renderWorkout(){
+  const sessionDetails=$('sessionDetails');if(sessionDetails)sessionDetails.open=false;
  const box=$('exercises');box.replaceChildren();workoutSlideIndex=0;const phaseLabel=phaseSelect.previousElementSibling;
- if(selected==='RUNNING'){$('title').textContent='RUNNING';$('description').textContent='Enregistre ta sortie course à pied.';if(phaseLabel)phaseLabel.style.display='none';phaseSelect.style.display='none';$('phaseInfo').style.display='none';const form=document.createElement('div');[['Distance parcourue (km)','runningKm','ex. 8,5','number'],['Temps réalisé','runningTime','ex. 00:42:30','text'],['Allure moyenne (min/km)','runningPace','ex. 5:00','text']].forEach(([label,id,placeholder,type])=>{const wrap=document.createElement('div');const l=document.createElement('label');l.htmlFor=id;l.textContent=label;const input=document.createElement('input');input.id=id;input.type=type;if(type==='number'){input.min='0';input.step='0.01'}input.placeholder=placeholder;wrap.append(l,input);form.append(wrap)});box.append(form);return;}if(phaseLabel)phaseLabel.style.display='';phaseSelect.style.display='';$('phaseInfo').style.display='';
- const w=DATA.p[selected];$('title').textContent=w[0];$('description').textContent=w[2];
+ if(selected==='RUNNING'){$('title').textContent='RUNNING';$('description').textContent='Enregistre ta sortie course à pied.';$('sessionSummary').textContent='DÉTAILS DE RUNNING';if(phaseLabel)phaseLabel.style.display='none';phaseSelect.style.display='none';$('phaseInfo').style.display='none';const form=document.createElement('div');[['Distance parcourue (km)','runningKm','ex. 8,5','number'],['Temps réalisé','runningTime','ex. 00:42:30','text'],['Allure moyenne (min/km)','runningPace','ex. 5:00','text']].forEach(([label,id,placeholder,type])=>{const wrap=document.createElement('div');const l=document.createElement('label');l.htmlFor=id;l.textContent=label;const input=document.createElement('input');input.id=id;input.type=type;if(type==='number'){input.min='0';input.step='0.01'}input.placeholder=placeholder;wrap.append(l,input);form.append(wrap)});box.append(form);return;}if(phaseLabel)phaseLabel.style.display='';phaseSelect.style.display='';$('phaseInfo').style.display='';
+ const w=DATA.p[selected];$('title').textContent=w[0];$('description').textContent=w[2];$('sessionSummary').textContent='DÉTAILS DE '+w[0];
  const track=document.createElement('div');track.className='exercise-track';track.id='exerciseTrack';
  const progress=document.createElement('div');progress.className='exercise-progress';
  const count=document.createElement('span');count.className='exercise-count';
