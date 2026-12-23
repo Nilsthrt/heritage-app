@@ -774,7 +774,7 @@ body[data-view="home"] #homePanel #homeWeek .home-month-day > .home-running-dot{
 }
 
 /* Calendrier mensuel : libellés de séance plus lisibles */
-body[data-view="home"] #homePanel #homeWeek .home-month-day > span:not(.home-running-dot):not(.home-running-only){
+body[data-view="home"] #homePanel #homeWeek .home-month-day > span:not(.home-running-dot){
  font-size:10px!important;
  line-height:1.1!important;
  font-weight:750!important;
