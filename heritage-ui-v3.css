@@ -511,13 +511,14 @@ body[data-view="history"] .app-nav{
   bottom:env(safe-area-inset-bottom, 0px)!important;
 }
 
-/* Calendrier mensuel — seul le libellé Repos est arc-en-ciel */
+/* Calendrier mensuel — libellé Repos harmonisé avec les autres séances.
+   Le contour et le fond de la case restent inchangés. */
 .home-month-day.is-rest span{
-  background:linear-gradient(90deg,#ff5252 0%,#ffb52e 18%,#fff34d 35%,#45d66b 52%,#42b9ff 69%,#8b68ff 84%,#f05acb 100%)!important;
-  -webkit-background-clip:text!important;
-  background-clip:text!important;
-  -webkit-text-fill-color:transparent!important;
-  color:transparent!important;
+  background:none!important;
+  -webkit-background-clip:initial!important;
+  background-clip:initial!important;
+  -webkit-text-fill-color:inherit!important;
+  color:inherit!important;
 }
 \n
 /* Position finale de la barre : bord inférieur de l'écran, identique partout */
