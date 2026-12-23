@@ -598,18 +598,13 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 
 </style>
   <link rel="stylesheet" href="./heritage-refresh.css?v=2">
-  <link rel="stylesheet" href="./heritage-ui-v3.css?v=4">
+  <link rel="stylesheet" href="./heritage-ui-v3.css?v=5">
 </head>
 <body data-view="home">
 <header class="brand-header"><div class="logo">HÉRITAGE</div><div class="flag" aria-label="Bleu blanc rouge"><i></i><i></i><i></i></div><p>SI TU N’AS PAS TOUT DONNÉ,<br>C’EST QUE TU N’AS RIEN DONNÉ.</p></header>
 
 <section class="home-panel" id="homePanel">
-<section class="card" id="calendarPanel">
-<h2>Calendrier d'entraînement</h2>
-<div class="calendar-head"><button class="calendar-arrow" id="calendarPrev">‹</button><div class="calendar-month" id="calendarMonth"></div><button class="calendar-arrow" id="calendarNext">›</button></div>
-<div class="calendar-grid"><div class="calendar-weekday">LUN</div><div class="calendar-weekday">MAR</div><div class="calendar-weekday">MER</div><div class="calendar-weekday">JEU</div><div class="calendar-weekday">VEN</div><div class="calendar-weekday">SAM</div><div class="calendar-weekday">DIM</div></div>
-<div class="calendar-grid" id="calendarDays"></div><div class="calendar-legend">● Séance enregistrée</div>
-<div class="calendar-detail" id="calendarDetail"></div></section><div class="home-week" id="homeWeek"><div class="home-week-head"><strong>PROGRAMME DE LA SEMAINE</strong><span id="homeWeekRange"></span></div><div class="home-week-grid" id="homeWeekGrid"></div></div><div class="home-kicker">AUJOURD’HUI</div><button type="button" class="home-session" id="homeStart"><span class="home-session-icon">Ⅱ</span><span class="home-session-copy"><strong id="homeSessionName">Ta séance</strong><small id="homeSessionMeta">Séance du programme</small></span><span class="home-chevron">›</span></button><button type="button" class="home-cta" id="homeStartCta"><span>▶</span> COMMENCER</button><div class="home-stats"><div><span class="home-stat-icon">▣</span><strong id="homeSessions">0</strong><small>Séances</small></div><div><span class="home-stat-icon">▥</span><strong id="homeProgress">—</strong><small>Progression</small></div><div><span class="home-stat-icon">♜</span><strong id="homeRecords">0</strong><small>Records</small></div></div><button type="button" class="home-link" id="homeProgram"><span>▤</span> Mon programme <b>›</b></button><button type="button" class="home-link" id="homeProgressLink"><span>▥</span> Progression <b>›</b></button></section>
+<div class="home-week home-month" id="homeWeek"><div class="home-week-head"><strong>CALENDRIER DU MOIS</strong><div class="home-month-controls"><button type="button" id="homeMonthPrev" aria-label="Mois précédent">‹</button><span id="homeWeekRange"></span><button type="button" id="homeMonthNext" aria-label="Mois suivant">›</button></div></div><div class="home-month-weekdays"><span>LUN</span><span>MAR</span><span>MER</span><span>JEU</span><span>VEN</span><span>SAM</span><span>DIM</span></div><div class="home-week-grid" id="homeWeekGrid"></div><p class="home-month-hint">Appuie sur une date pour choisir toi-même ton entraînement.</p></div><div class="home-kicker">AUJOURD’HUI</div><button type="button" class="home-session" id="homeStart"><span class="home-session-icon">Ⅱ</span><span class="home-session-copy"><strong id="homeSessionName">Ta séance</strong><small id="homeSessionMeta">Séance du programme</small></span><span class="home-chevron">›</span></button><button type="button" class="home-cta" id="homeStartCta"><span>▶</span> COMMENCER</button><div class="home-stats"><div><span class="home-stat-icon">▣</span><strong id="homeSessions">0</strong><small>Séances</small></div><div><span class="home-stat-icon">▥</span><strong id="homeProgress">—</strong><small>Progression</small></div><div><span class="home-stat-icon">♜</span><strong id="homeRecords">0</strong><small>Records</small></div></div><button type="button" class="home-link" id="homeProgram"><span>▤</span> Mon programme <b>›</b></button><button type="button" class="home-link" id="homeProgressLink"><span>▥</span> Progression <b>›</b></button></section>
 
 <main>
 <section class="hero hero-compact"><div id="today" class="muted"></div><h1>Ma performance</h1><p class="muted">Ton entraînement, tes charges, ta progression.</p></section>
@@ -1048,33 +1043,39 @@ $('save').onclick=()=>{
 DATA.t.forEach(t=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent=t[0];const p=document.createElement('p');p.className='muted';p.textContent=[t[1],t[2],t[3]].filter(Boolean).join(' · ');div.append(h,p);$('techniques').append(div)});DATA.i.forEach((x,i)=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent='Règle '+(i+1);const p=document.createElement('p');p.className='muted';p.textContent=x;div.append(h,p);$('rules').append(div)});renderDays();renderWorkout();renderHistory();renderDashboard();renderCalendar();
 
 /* Navigation principale HÉRITAGE */
-function updateHomePanel(){
- const weekGrid=$('homeWeekGrid');
- if(weekGrid){
-  weekGrid.replaceChildren();
-  const today=new Date();const monday=new Date(today);monday.setHours(0,0,0,0);monday.setDate(today.getDate()-((today.getDay()+6)%7));
-  const sunday=new Date(monday);sunday.setDate(monday.getDate()+6);
-  $('homeWeekRange').textContent=monday.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' — '+sunday.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
-  const weekdays=['LUNDI','MARDI','MERCREDI','JEUDI','VENDREDI','SAMEDI','DIMANCHE'];
-  const shortDays=['LUN','MAR','MER','JEU','VEN','SAM','DIM'];
-  const types=weekdays.map(day=>{
-   const match=Object.entries(DATA.p).find(([key,w])=>new RegExp('\\b'+day+'\\b','i').test(String(w[0]||key)));
-   if(match){const name=match[0];return {name,label:removeWeekdayLabels(match[1][0])||name};}
-   const run=Object.keys(DATA.p).find(k=>/RUNNING/i.test(k));
-   return run&&day==='DIMANCHE'?{name:run,label:'RUNNING'}:null;
-  });
-  weekdays.forEach((day,i)=>{
-   const date=new Date(monday);date.setDate(monday.getDate()+i);
-   const cell=document.createElement('button');cell.type='button';cell.className='home-week-day'+(date.toDateString()===today.toDateString()?' is-today':'')+(types[i]?' has-workout':'');
-   const d=document.createElement('small');d.textContent=shortDays[i];
-   const n=document.createElement('strong');n.textContent=date.getDate();
-   const t=document.createElement('span');t.textContent=types[i]?.label||'Repos';
-   cell.append(d,n,t);
-   if(types[i])cell.onclick=()=>{selected=types[i].name;sessionInProgress=false;document.body.classList.remove('session-selected');setView('training');renderDays();};
-   else cell.disabled=true;
-   weekGrid.append(cell);
-  });
+let homeMonthCursor=new Date();homeMonthCursor=new Date(homeMonthCursor.getFullYear(),homeMonthCursor.getMonth(),1);
+let homeAssignments={};try{homeAssignments=JSON.parse(localStorage.getItem('heritage-month-plan-v1')||'{}')||{}}catch(e){}
+function homeDateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function renderHomeMonth(){
+ const grid=$('homeWeekGrid');if(!grid)return;grid.replaceChildren();
+ const y=homeMonthCursor.getFullYear(),m=homeMonthCursor.getMonth();
+ $('homeWeekRange').textContent=new Date(y,m,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+ const first=new Date(y,m,1),offset=(first.getDay()+6)%7,start=new Date(y,m,1-offset);
+ const today=homeDateKey(new Date());
+ for(let i=0;i<42;i++){
+  const d=new Date(start);d.setDate(start.getDate()+i);const key=homeDateKey(d),assignment=homeAssignments[key]||'';
+  const cell=document.createElement('button');cell.type='button';cell.className='home-week-day home-month-day'+(d.getMonth()!==m?' is-outside':'')+(key===today?' is-today':'')+(assignment?' has-workout':'');
+  const num=document.createElement('strong');num.textContent=d.getDate();
+  const label=document.createElement('span');label.textContent=assignment?assignment:'＋ Ajouter';
+  cell.append(num,label);
+  cell.onclick=()=>{
+   const choices=['PPL','UPPER','LOWER','RUNNING','Repos','Effacer'];
+   const current=homeAssignments[key]||'';
+   const answer=window.prompt('Choisis la séance pour le '+d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+'.\\n'+choices.map((v,i)=>(i+1)+'. '+v).join('\\n')+'\\n\\nLaisse vide pour annuler.',current?String(choices.indexOf(current)+1):'');
+   if(answer===null||!answer.trim())return;
+   const n=Number(answer.trim());
+   if(!Number.isInteger(n)||n<1||n>choices.length){alert('Choix invalide. Aucun changement effectué.');return;}
+   if(choices[n-1]==='Effacer')delete homeAssignments[key];else homeAssignments[key]=choices[n-1];
+   try{localStorage.setItem('heritage-month-plan-v1',JSON.stringify(homeAssignments))}catch(e){alert('Impossible d’enregistrer le calendrier sur cet appareil.');}
+   renderHomeMonth();
+  };
+  grid.append(cell);
  }
+}
+$('homeMonthPrev').onclick=()=>{homeMonthCursor.setMonth(homeMonthCursor.getMonth()-1);renderHomeMonth()};
+$('homeMonthNext').onclick=()=>{homeMonthCursor.setMonth(homeMonthCursor.getMonth()+1);renderHomeMonth()};
+function updateHomePanel(){
+ renderHomeMonth();
  const w=DATA.p[selected];$('homeSessionName').textContent=removeWeekdayLabels(w[0]);$('homeSessionMeta').textContent='Séance '+(names.indexOf(selected)+1)+' / '+names.length;$('homeSessions').textContent=history.length;$('homeRecords').textContent=$('personalRecords').children.length||0;const homeChanges=[...new Set(history.flatMap(s=>(s.items||[]).map(x=>x.name)))].map(name=>{const entries=exerciseHistory(name).filter(x=>Number.isFinite(x.load));return entries.length>1&&entries[0].load>0?((entries[entries.length-1].load-entries[0].load)/entries[0].load)*100:null}).filter(x=>x!==null);const homeAvg=homeChanges.length?homeChanges.reduce((a,b)=>a+b,0)/homeChanges.length:0;$('homeProgress').textContent=homeChanges.length?(homeAvg>=0?'+':'')+Math.round(homeAvg)+' %':'—';}
  $('homeStart').onclick=$('homeStartCta').onclick=()=>{sessionInProgress=true;workoutSlideIndex=0;persistSessionPosition();setView('training');document.body.classList.add('session-selected');renderWorkout();};
  $('homeProgram').onclick=()=>setView('training');$('homeProgressLink').onclick=()=>setView('progression');
