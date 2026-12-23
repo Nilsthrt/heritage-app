@@ -144,7 +144,7 @@ function renderDays(){const box=$('days');box.replaceChildren();names.forEach(n=
 function selectedRows(ex){return ex[4].filter(x=>DATA.ph[x[0]]===phaseSelect.value)}
 
 function numericValue(v){const n=parseFloat(String(v??'').replace(',','.').replace(/[^0-9.,-]/g,''));return Number.isFinite(n)?n:NaN}
-function targetRepMax(v){const s=String(v??'');const range=s.match(/(\\d+)\\s*[-–à]\\s*(\\d+)/i);if(range)return Number(range[2]);const one=s.match(/\\d+/);return one?Number(one[0]):NaN}
+function targetRepMax(v){const s=String(v??'');const range=s.match(/(\d+)\\s*[-–à]\\s*(\d+)/i);if(range)return Number(range[2]);const one=s.match(/\d+/);return one?Number(one[0]):NaN}
 function exerciseHistory(name){return history.flatMap(s=>(s.items||[]).filter(x=>x.name===name).map(x=>({date:s.date,load:numericValue(x.load),reps:numericValue(x.reps),done:!!x.done}))).filter(x=>Number.isFinite(x.load)).sort((a,b)=>a.date.localeCompare(b.date))}
 function progressionAdvice(ex){
  const entries=exerciseHistory(ex[0]);if(!entries.length)return 'Commence par saisir ta charge et tes répétitions pour établir ton point de départ.';
