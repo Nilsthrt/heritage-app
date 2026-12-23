@@ -438,6 +438,11 @@ select:focus,input:focus,textarea:focus{border-color:#d2b77d;box-shadow:0 0 0 3p
 .cycle-caption{font-size:10px;color:#b5c1cf;letter-spacing:.035em}
 .cycle-mark{display:block;margin-top:12px;font-size:7px;letter-spacing:.2em;color:#9eabc0}
 @media(min-width:700px){.cycle-banner{padding:20px 23px}}
+\n/* Repos chronométrés — réglage minutes / secondes */
+.rest-time-field{display:flex;align-items:center;gap:5px;margin:0;color:#b9a477;font-size:9px;font-weight:800;letter-spacing:.08em}
+.rest-time-field input{width:58px;min-width:0;text-align:center;font-size:14px;font-weight:800;padding:10px 5px}
+.rest-timer-controls{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+@media(max-width:420px){.rest-time-field input{width:52px}.rest-timer-controls button{flex:1;min-width:78px}}
 </style>
 </head>
 <body>
@@ -544,22 +549,27 @@ function buildRestTimer(ex,section){
  const label=document.createElement('strong');label.textContent='CHRONOMÈTRE DE REPOS';
  const time=document.createElement('strong');time.className='rest-timer-display';
  const controls=document.createElement('div');controls.className='rest-timer-controls';
- const duration=document.createElement('input');duration.type='number';duration.min='1';duration.max='3600';duration.step='1';duration.inputMode='numeric';duration.value=restSecondsFrom(ex[2]);duration.setAttribute('aria-label','Durée du repos en secondes');
- const unit=document.createElement('span');unit.textContent='secondes';
+ const initialSeconds=restSecondsFrom(ex[2]);
+ const minutes=document.createElement('input');minutes.type='number';minutes.min='0';minutes.max='60';minutes.step='1';minutes.inputMode='numeric';minutes.value=Math.floor(initialSeconds/60);minutes.setAttribute('aria-label','Minutes de repos');
+ const seconds=document.createElement('input');seconds.type='number';seconds.min='0';seconds.max='59';seconds.step='1';seconds.inputMode='numeric';seconds.value=initialSeconds%60;seconds.setAttribute('aria-label','Secondes de repos');
+ const minuteGroup=document.createElement('label');minuteGroup.className='rest-time-field';minuteGroup.append(minutes,document.createTextNode('MIN'));
+ const secondGroup=document.createElement('label');secondGroup.className='rest-time-field';secondGroup.append(seconds,document.createTextNode('SEC'));
  const start=document.createElement('button');start.type='button';start.className='secondary';start.textContent='DÉMARRER';
  const pause=document.createElement('button');pause.type='button';pause.className='secondary';pause.textContent='PAUSE';
  const reset=document.createElement('button');reset.type='button';reset.className='secondary';reset.textContent='RESET';
- const state={remaining:Number(duration.value),endAt:0,interval:null,running:false};
+ const selectedDuration=()=>Math.max(1,Math.min(3600,(Number(minutes.value)||0)*60+(Number(seconds.value)||0)));
+ const syncDuration=()=>{let m=Math.max(0,Math.min(60,Math.floor(Number(minutes.value)||0)));let sec=Math.max(0,Math.min(59,Math.floor(Number(seconds.value)||0)));minutes.value=m;seconds.value=sec;return m*60+sec;};
+ const state={remaining:initialSeconds,endAt:0,interval:null,running:false};
  const render=()=>{time.textContent=formatTimer(state.remaining);start.textContent=state.running?'EN COURS':'DÉMARRER';start.disabled=state.running;pause.disabled=!state.running;};
  const stop=()=>{if(state.interval)clearInterval(state.interval);state.interval=null;state.running=false;};
  const tick=()=>{state.remaining=Math.max(0,(state.endAt-Date.now())/1000);if(state.remaining<=0){state.remaining=0;stop();time.classList.add('finished');if(navigator.vibrate)navigator.vibrate([180,100,180]);}render();};
- duration.onchange=()=>{const n=Math.max(1,Math.min(3600,Number(duration.value)||60));duration.value=n;state.remaining=n;stop();time.classList.remove('finished');render();};
- start.onclick=()=>{if(state.running)return;if(state.remaining<=0)state.remaining=Number(duration.value)||60;state.endAt=Date.now()+state.remaining*1000;state.running=true;time.classList.remove('finished');state.interval=setInterval(tick,200);render();};
+ const changeDuration=()=>{const n=syncDuration();state.remaining=n||60;stop();time.classList.remove('finished');render();};
+ minutes.onchange=changeDuration;seconds.onchange=changeDuration;
+ start.onclick=()=>{if(state.running)return;if(state.remaining<=0)state.remaining=selectedDuration();state.endAt=Date.now()+state.remaining*1000;state.running=true;time.classList.remove('finished');state.interval=setInterval(tick,200);render();};
  pause.onclick=()=>{if(!state.running)return;tick();stop();render();};
- reset.onclick=()=>{stop();state.remaining=Number(duration.value)||60;time.classList.remove('finished');render();};
- top.append(label,time);controls.append(duration,unit,start,pause,reset);wrap.append(top,controls);render();return wrap;
+ reset.onclick=()=>{stop();state.remaining=selectedDuration();time.classList.remove('finished');render();};
+ top.append(label,time);controls.append(minuteGroup,secondGroup,start,pause,reset);wrap.append(top,controls);render();return wrap;
 }
-
 function buildExerciseIllustration(name){
  const n=String(name||'').toLocaleLowerCase('fr');
  let kind='generic',label='MOUVEMENT';
