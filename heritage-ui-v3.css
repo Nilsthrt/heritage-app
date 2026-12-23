@@ -609,3 +609,40 @@ html body .app-nav{position:fixed!important;top:auto!important;right:0!important
   justify-content:center!important;
  }
 }
+
+
+/* HÉRITAGE — règle unique prioritaire pour la navigation iPhone */
+@media screen and (max-width:600px){
+ html body[data-view] nav.app-nav{
+  position:fixed!important;
+  inset:auto 12px calc(8px + env(safe-area-inset-bottom)) 12px!important;
+  width:auto!important;
+  height:70px!important;
+  min-height:70px!important;
+  max-height:70px!important;
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  gap:3px!important;
+  padding:5px!important;
+  box-sizing:border-box!important;
+  border:1px solid rgba(177,199,226,.30)!important;
+  border-radius:22px!important;
+  overflow:hidden!important;
+  transform:none!important;
+  margin:0!important;
+  z-index:2147483000!important;
+ }
+ html body[data-view] nav.app-nav .nav-item{
+  height:58px!important;
+  min-height:58px!important;
+  max-height:58px!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:4px 1px!important;
+  box-sizing:border-box!important;
+  border-radius:16px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+ }
+}
