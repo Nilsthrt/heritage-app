@@ -305,3 +305,6 @@ body[data-view="home"] #homePanel #homeWeek .home-week-day{display:flex!importan
 @media(min-width:620px){.month-picker-overlay{align-items:center}.month-picker-sheet{padding:25px 22px 18px}.month-session-options{gap:11px}.month-session-option{min-height:76px;padding:12px}}
 @media(max-width:360px){.month-picker-sheet{padding:18px 12px 12px}.month-session-options{gap:7px}.month-session-option{gap:7px;padding:8px;min-height:64px}.month-option-icon{flex-basis:28px;width:28px;height:28px}.month-option-copy strong{font-size:14px}.month-option-copy small{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.month-picker-overlay,.month-picker-sheet{animation:none}.month-session-option{transition:none}}
+
+/* Empêcher le zoom tactile sans bloquer le scroll à un doigt */
+html,body{touch-action:pan-x pan-y; -ms-touch-action:pan-x pan-y;}
