@@ -662,7 +662,7 @@ function todayISO(){const d=new Date();return new Date(d.getTime()-d.getTimezone
 $('today').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('date').value=todayISO();
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
  function removeWeekdayLabels(value){return String(value??'').replace(/\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/gi,' ').replace(/\s*([·|–—-])\s*/g,' ').replace(/\s{2,}/g,' ').replace(/^\s+|\s+$/g,'').replace(/^[,;:]+\s*|\s*[,;:]+$/g,'')}
-function renderDays(){const box=$('days');box.replaceChildren();names.forEach(n=>{const b=document.createElement('button');b.className='day'+(n===selected?' active':'');b.textContent=n.toUpperCase();b.onclick=()=>{selected=n;document.body.classList.add("session-selected");renderDays();renderWorkout()};box.append(b)});const running=document.createElement('button');running.className='day'+(selected==='RUNNING'?' active':'');running.textContent='RUNNING';const hint=document.createElement('small');hint.textContent='Course · distance · temps · allure';running.append(hint);running.onclick=()=>{selected='RUNNING';document.body.classList.add('session-selected');renderDays();renderWorkout()};box.append(running)}
+function renderDays(){const box=$('days');box.replaceChildren();names.forEach(n=>{const b=document.createElement('button');b.className='day'+(n===selected?' active':'');b.textContent=n.toUpperCase();b.onclick=()=>{saveWorkoutDraft();selected=n;document.body.classList.add("session-selected");renderDays();renderWorkout()};box.append(b)});const running=document.createElement('button');running.className='day'+(selected==='RUNNING'?' active':'');running.textContent='RUNNING';const hint=document.createElement('small');hint.textContent='Course · distance · temps · allure';running.append(hint);running.onclick=()=>{saveWorkoutDraft();selected='RUNNING';document.body.classList.add('session-selected');renderDays();renderWorkout()};box.append(running)}
 function selectedRows(ex){return ex[4].filter(x=>DATA.ph[x[0]]===phaseSelect.value)}
 
 function numericValue(v){const n=parseFloat(String(v??'').replace(',','.').replace(/[^0-9.,-]/g,''));return Number.isFinite(n)?n:NaN}
@@ -760,6 +760,41 @@ function buildExerciseIllustration(name){
 }
 
 let workoutSlideIndex=0;
+const DRAFT_KEY='heritage-workout-draft-v1';
+function draftId(){return selected+'|'+(selected==='RUNNING'?'Course':phaseSelect.value)}
+function saveWorkoutDraft(){
+ try{
+  const all=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}');
+  const draft={selected,phase:phaseSelect.value,notes:$('notes')?.value||'',items:{}};
+  if(selected==='RUNNING'){
+   draft.running={km:$('runningKm')?.value||'',time:$('runningTime')?.value||'',pace:$('runningPace')?.value||''};
+  }else{
+   [...$('exercises').querySelectorAll('.exercise-slide')].forEach((slide,i)=>{
+    const rows=[...slide.querySelectorAll('.entry-set-row')].map(row=>({load:row._fields.load.value,reps:row._fields.reps.value,note:row._fields.note.value,done:row._fields.done.checked}));
+    draft.items[DATA.p[selected][3][i][0]]=rows;
+   });
+  }
+  all[draftId()]=draft;localStorage.setItem(DRAFT_KEY,JSON.stringify(all));
+ }catch(e){console.warn('Brouillon HÉRITAGE non sauvegardé',e)}
+}
+function restoreWorkoutDraft(){
+ try{
+  const all=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}'),d=all[draftId()];if(!d)return;
+  if($('notes'))$('notes').value=d.notes||'';
+  if(selected==='RUNNING'){
+   [['runningKm','km'],['runningTime','time'],['runningPace','pace']].forEach(([id,k])=>{if($(id)&&d.running)$(id).value=d.running[k]||''});
+  }else{
+   [...$('exercises').querySelectorAll('.exercise-slide')].forEach((slide,i)=>{
+    const name=DATA.p[selected][3][i][0],rows=d.items?.[name]||[],body=slide.querySelector('tbody');
+    while(body.children.length<rows.length)body.append(makeSetRow(body.children.length+1,{}));
+    [...body.children].forEach((row,j)=>{const v=rows[j];if(v){row._fields.load.value=v.load||'';row._fields.reps.value=v.reps||'';row._fields.note.value=v.note||'';row._fields.done.checked=!!v.done}});
+   });
+  }
+ }catch(e){console.warn('Brouillon HÉRITAGE illisible',e)}
+}
+$('exercises').addEventListener('input',saveWorkoutDraft);
+$('exercises').addEventListener('change',saveWorkoutDraft);
+$('notes').addEventListener('input',saveWorkoutDraft);
 function renderWorkout(){
   const sessionDetails=$('sessionDetails');if(sessionDetails)sessionDetails.open=false;
  const box=$('exercises');box.replaceChildren();workoutSlideIndex=0;const phaseLabel=phaseSelect.previousElementSibling;
@@ -798,7 +833,7 @@ function renderWorkout(){
  updateNav();
  const first=DATA.p[selected][3][0]?.[4].find(x=>DATA.ph[x[0]]===phaseSelect.value);$('phaseInfo').textContent=first?'Charges prescrites · phase sélectionnée.':'Saisis directement tes performances, série par série.';
 }
-phaseSelect.onchange=renderWorkout;
+phaseSelect.onchange=()=>{saveWorkoutDraft();renderWorkout()};
 function renderHistory(){
  const box=$('history');box.replaceChildren();
  if(!history.length){const p=document.createElement('p');p.className='empty';p.textContent='Aucune séance enregistrée.';box.append(p);renderDashboard();return}
@@ -902,6 +937,7 @@ $('save').onclick=()=>{
  });
  history.push({title:removeWeekdayLabels(DATA.p[selected][0]),date:todayISO(),phase:phaseSelect.value,items,notes:$('notes').value});
  if(persist()){renderHistory();$('notes').value='';alert('Séance enregistrée sur cet appareil.')}else history.pop();
+ try{const drafts=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}');delete drafts[draftId()];localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts))}catch(e){}
 };
 DATA.t.forEach(t=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent=t[0];const p=document.createElement('p');p.className='muted';p.textContent=[t[1],t[2],t[3]].filter(Boolean).join(' · ');div.append(h,p);$('techniques').append(div)});DATA.i.forEach((x,i)=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent='Règle '+(i+1);const p=document.createElement('p');p.className='muted';p.textContent=x;div.append(h,p);$('rules').append(div)});renderDays();renderWorkout();renderHistory();renderDashboard();
 
