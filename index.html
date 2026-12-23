@@ -1028,9 +1028,9 @@ function monthSessionLabel(value){
  const shortLabels={PUSH:'Push',PULL:'Pull',LEGS:'Legs',UPPER:'Upper',LOWER:'Lower'};
  const raw=DATA.p[value]?removeWeekdayLabels(DATA.p[value][0]):String(value??'');
  const normalized=raw
-  .replace(/\s*\(\s*quadriceps\s*\)/gi,'')
-  .replace(/\s*\(\s*postérieur\s*\)/gi,'')
-  .replace(/\s+postérieur\b/gi,'')
+  .replace(/\bquadriceps\b/gi,'')
+  .replace(/\bpostérieur(?:e|s|es)?\b/gi,'')
+  .replace(/[·|–—-]+/g,' ')
   .replace(/\s{2,}/g,' ').trim();
  const key=String(value??'').toUpperCase().replace(/\s*\(.*?\)\s*/g,'').trim();
  if(shortLabels[key])return shortLabels[key];
