@@ -287,6 +287,90 @@ select,input,textarea{font-family:var(--font-body);font-size:12px;padding:10px}
 .calendar-detail{padding:11px;border:1px solid rgba(208,176,120,.17);border-radius:10px;background:#0d1117;margin-top:8px}
 .calendar-detail strong{display:block;color:#e6d4af;font-size:12px;margin-bottom:6px}
 .calendar-session{font-size:11px;color:#c3c5c7;padding:5px 0;border-top:1px solid #282d34}
+
+/* HÉRITAGE — identité tricolore, sportive et premium */
+:root{
+ --bg:#080d15;--panel:#111a27;--panel2:#1a2636;
+ --gold:#d2b77d;--line:rgba(189,205,224,.16);
+ --muted:#a2adbb;--text:#f4f3ef;
+ --navy:#10223b;--blue:#294d78;--red:#b63b45;
+}
+body{
+ background:
+ radial-gradient(ellipse at 90% -8%,rgba(42,77,119,.28),transparent 34rem),
+ radial-gradient(ellipse at 0% 36%,rgba(173,53,65,.10),transparent 28rem),
+ #080d15;
+ color:var(--text)
+}
+header{
+ background:linear-gradient(112deg,#101d30 0%,#0d1725 58%,#1c2029 100%);
+ border-bottom:1px solid rgba(196,208,224,.19);
+}
+header:before{
+ content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+ background:linear-gradient(90deg,#244c82 0 33.33%,#f0eee8 33.33% 66.66%,#b53a45 66.66%);
+ opacity:.95
+}
+header:after{border-color:rgba(210,183,125,.12);box-shadow:0 0 0 32px rgba(42,77,119,.035),0 0 0 64px rgba(182,59,69,.025)}
+.logo{letter-spacing:.15em;text-shadow:0 3px 22px rgba(0,0,0,.55)}
+.flag{height:4px;width:126px;margin-top:15px;box-shadow:0 0 14px rgba(255,255,255,.08)}
+header p{color:#c0cad7;letter-spacing:.28em}
+.hero-kicker{color:#d4bb88}
+.hero-kicker:before{background:linear-gradient(90deg,#315c91,#f0eee8 55%,#b63b45)}
+.hero:after{background:linear-gradient(90deg,#315c91 0 33%,#eeeae2 33% 66%,#b63b45 66%)}
+#today{color:#c3d0df}
+.card{
+ background:linear-gradient(145deg,rgba(20,31,46,.98),rgba(13,21,32,.99));
+ border-color:rgba(158,180,207,.17);
+ box-shadow:0 18px 44px rgba(0,0,0,.25)
+}
+.card h2{color:#e0d4bb}
+.card h2:before{background:linear-gradient(180deg,#315c91 0 33%,#eeeae2 33% 66%,#b63b45 66%)}
+.stat{background:linear-gradient(145deg,#1d2b3e,#141e2c);border-color:rgba(154,177,205,.17)}
+.stat-label{color:#b9c9dc}
+.stat-value{color:#f5f2eb}
+.progress-wrap{background:rgba(7,13,21,.68);border-color:rgba(154,177,205,.15)}
+.progress-wrap h3{color:#e0e7ef}
+.day{background:linear-gradient(145deg,#1d2b3e,#141e2c);border-color:#34465c}
+.day.active{border-color:#d2b77d;background:linear-gradient(145deg,#263c58,#1c2b3f);box-shadow:inset 0 0 0 1px rgba(210,183,125,.13)}
+.day small{color:#aebdce}
+select,input,textarea{background:#0b1420;border-color:#344357}
+select:focus,input:focus,textarea:focus{border-color:#d2b77d;box-shadow:0 0 0 3px rgba(210,183,125,.11)}
+.pill{background:#202d3e;border-color:#344357;color:#e5e9ed}
+.pill b{color:#d2b77d}
+.sets{border-color:#344357}
+.sets th{background:#1b2a3d;color:#c4d0df}
+.sets th,.sets td{border-bottom-color:#2c3a4c}
+.primary{background:linear-gradient(110deg,#315c91 0%,#24446c 58%,#9e3944 100%);color:#fff;box-shadow:0 9px 24px rgba(36,68,108,.25);letter-spacing:.13em}
+.secondary{background:linear-gradient(135deg,#202d3e,#172333);border-color:#3b4c62;color:#e9edf2}
+.coach-tip{background:linear-gradient(110deg,rgba(49,92,145,.15),rgba(182,59,69,.07));border-color:rgba(142,168,201,.23);border-left-color:#b63b45}
+.coach-tip strong{color:#e4c98e}
+.record-item{background:linear-gradient(120deg,#1c2a3c,#141e2c);border-color:#344357}
+.record-item strong{color:#e0c48b}
+.history{border-bottom-color:#2c3a4c}
+.history strong{color:#e7eaf0}
+.tech{border-top-color:#2c3a4c}
+.tech summary{color:#dce5ef}
+.tech summary:after{color:#d2b77d}
+.calendar-month{color:#e0d1b2}
+.calendar-day{background:#172538;color:#e5eaf0}
+.calendar-day.selected{background:#293e59;border-color:#d2b77d;color:#fff}
+.calendar-day.trained:after{background:#c34b55}
+.calendar-day.today{border-color:#5478a5}
+.calendar-detail{background:#0d1724;border-color:rgba(158,180,207,.2)}
+.calendar-detail strong{color:#e2c994}
+.calendar-session{border-top-color:#2c3a4c;color:#d1d9e2}
+.calendar-legend{color:#b2bdcb}
+.app-nav{background:rgba(12,20,31,.94);border-color:rgba(158,180,207,.24)}
+.nav-item{color:#a0adbd}
+.nav-icon{color:#b6c1ce}
+.nav-item.active{color:#f1d9a5;background:linear-gradient(120deg,rgba(49,92,145,.27),rgba(182,59,69,.12));box-shadow:inset 0 0 0 1px rgba(210,183,125,.17)}
+.nav-item.active .nav-icon{color:#e0c48b}
+.foot{color:#9caec3;border-top-color:rgba(158,180,207,.17)}
+@media(prefers-reduced-motion:no-preference){
+ .card{animation:heritage-rise .38s ease both}
+}
+
 </style>
 </head>
 <body>
