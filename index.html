@@ -1032,12 +1032,13 @@ function renderHomeMonth(){
   const d=new Date(start);d.setDate(start.getDate()+i);const key=homeDateKey(d),assignment=homeAssignments[key]||'';
   const cell=document.createElement('button');cell.type='button';cell.className='home-week-day home-month-day'+(d.getMonth()!==m?' is-outside':'')+(key===today?' is-today':'')+(assignment?' has-workout':'');
   const num=document.createElement('strong');num.textContent=d.getDate();
-  const label=document.createElement('span');label.textContent=assignment?assignment:'＋ Ajouter';
+  const label=document.createElement('span');label.textContent=assignment?(assignment==='RUNNING'||assignment==='Repos'?assignment:labelFor(assignment)):'＋ Ajouter';
   cell.append(num,label);
   cell.onclick=()=>{
-   const choices=['PPL','UPPER','LOWER','RUNNING','Repos','Effacer'];
+   const choices=[...names,'RUNNING','Repos','Effacer'];
+   const labelFor=v=>v==='RUNNING'?'RUNNING':v==='Repos'?'Repos':v==='Effacer'?'Effacer':(DATA.p[v]?removeWeekdayLabels(DATA.p[v][0]):v);
    const current=homeAssignments[key]||'';
-   const answer=window.prompt('Choisis la séance pour le '+d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+'.\\n'+choices.map((v,i)=>(i+1)+'. '+v).join('\\n')+'\\n\\nLaisse vide pour annuler.',current?String(choices.indexOf(current)+1):'');
+   const answer=window.prompt('Choisis la séance pour le '+d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+'.\\n'+choices.map((v,i)=>(i+1)+'. '+labelFor(v)).join('\\n')+'\\n\\nLaisse vide pour annuler.',current?String(choices.indexOf(current)+1):'');
    if(answer===null||!answer.trim())return;
    const n=Number(answer.trim());
    if(!Number.isInteger(n)||n<1||n>choices.length){alert('Choix invalide. Aucun changement effectué.');return;}
