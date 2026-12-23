@@ -371,10 +371,15 @@ select:focus,input:focus,textarea:focus{border-color:#d2b77d;box-shadow:0 0 0 3p
  .card{animation:heritage-rise .38s ease both}
 }
 
+/* Logo H officiel — modèle 1 */
+.brand-header{min-height:0;display:flex;align-items:center;justify-content:center;padding:18px 20px;background:#050d2b;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand-header:before,.brand-header:after{display:none}
+.brand-mark{display:block;width:88px;height:88px;object-fit:contain;filter:drop-shadow(0 5px 16px rgba(0,0,0,.22))}
+@media(min-width:650px){.brand-header{padding:20px}.brand-mark{width:96px;height:96px}}
 </style>
 </head>
 <body>
-<header><div class="logo">HÉRITAGE</div><div class="flag"><i></i><i></i><i></i></div><p>DISCIPLINE · FORCE · RÉGULARITÉ</p></header>
+<header class="brand-header"><img class="brand-mark" src="./icon.svg" alt="H" width="112" height="112"></header>
 <main>
 <section class="hero"><div class="hero-kicker">TRAINING SYSTEM · PERFORMANCE</div><div id="today" class="muted"></div><h1>Ma performance</h1>
 <p class="muted">Programme OVERREACHING. Suis tes charges. Dépasse tes limites.</p></section>
