@@ -434,3 +434,29 @@ body[data-view="home"] #homeWeek{
     padding:42px 16px 20px!important;
   }
 }
+
+/* Accueil — correction ferme du cadrage et suppression des blocs sous calendrier */
+body[data-view="home"] .brand-header{
+  height:245px!important;
+  min-height:245px!important;
+  padding:54px 16px 22px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  overflow:hidden!important;
+  background-position:center 48%!important;
+  background-size:cover!important;
+}
+body[data-view="home"] .brand-header .logo{margin-top:0!important;line-height:1.12!important}
+body[data-view="home"] .brand-header p{margin-top:13px!important}
+body[data-view="home"] #homePanel .home-kicker,
+body[data-view="home"] #homePanel .home-session,
+body[data-view="home"] #homePanel .home-cta,
+body[data-view="home"] #homePanel .home-stats,
+body[data-view="home"] #homePanel .home-link{display:none!important}
+body[data-view="home"] #homePanel{margin:0 auto!important;padding:12px 13px calc(90px + env(safe-area-inset-bottom))!important}
+body[data-view="home"] #homePanel #homeWeek{display:block!important;margin:0!important}
+@media(max-width:600px){
+ body[data-view="home"] .brand-header{height:245px!important;min-height:245px!important;padding:54px 16px 22px!important}
+}
