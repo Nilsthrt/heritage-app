@@ -603,18 +603,19 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <body data-view="home">
 <header class="brand-header"><div class="logo">HÉRITAGE</div><div class="flag" aria-label="Bleu blanc rouge"><i></i><i></i><i></i></div><p>SI TU N’AS PAS TOUT DONNÉ,<br>C’EST QUE TU N’AS RIEN DONNÉ.</p></header>
 
-<section class="home-panel" id="homePanel"><div class="home-week" id="homeWeek"><div class="home-week-head"><strong>PROGRAMME DE LA SEMAINE</strong><span id="homeWeekRange"></span></div><div class="home-week-grid" id="homeWeekGrid"></div></div><div class="home-kicker">AUJOURD’HUI</div><button type="button" class="home-session" id="homeStart"><span class="home-session-icon">Ⅱ</span><span class="home-session-copy"><strong id="homeSessionName">Ta séance</strong><small id="homeSessionMeta">Séance du programme</small></span><span class="home-chevron">›</span></button><button type="button" class="home-cta" id="homeStartCta"><span>▶</span> COMMENCER</button><div class="home-stats"><div><span class="home-stat-icon">▣</span><strong id="homeSessions">0</strong><small>Séances</small></div><div><span class="home-stat-icon">▥</span><strong id="homeProgress">—</strong><small>Progression</small></div><div><span class="home-stat-icon">♜</span><strong id="homeRecords">0</strong><small>Records</small></div></div><button type="button" class="home-link" id="homeProgram"><span>▤</span> Mon programme <b>›</b></button><button type="button" class="home-link" id="homeProgressLink"><span>▥</span> Progression <b>›</b></button></section>
-
-<main>
-<section class="hero hero-compact"><div id="today" class="muted"></div><h1>Ma performance</h1><p class="muted">Ton entraînement, tes charges, ta progression.</p></section>
-<section class="cycle-banner" aria-label="Cycle actuel"><div class="cycle-kicker">CYCLE EN COURS</div><div class="cycle-name">OVERREACHING</div><div class="cycle-caption">Intensification · dépassement maîtrisé</div><span class="cycle-mark">HÉRITAGE TRAINING SYSTEM</span></section>
-
+<section class="home-panel" id="homePanel">
 <section class="card" id="calendarPanel">
 <h2>Calendrier d'entraînement</h2>
 <div class="calendar-head"><button class="calendar-arrow" id="calendarPrev">‹</button><div class="calendar-month" id="calendarMonth"></div><button class="calendar-arrow" id="calendarNext">›</button></div>
 <div class="calendar-grid"><div class="calendar-weekday">LUN</div><div class="calendar-weekday">MAR</div><div class="calendar-weekday">MER</div><div class="calendar-weekday">JEU</div><div class="calendar-weekday">VEN</div><div class="calendar-weekday">SAM</div><div class="calendar-weekday">DIM</div></div>
 <div class="calendar-grid" id="calendarDays"></div><div class="calendar-legend">● Séance enregistrée</div>
-<div class="calendar-detail" id="calendarDetail"></div></section><section class="card" id="dashboard">
+<div class="calendar-detail" id="calendarDetail"></div></section><div class="home-week" id="homeWeek"><div class="home-week-head"><strong>PROGRAMME DE LA SEMAINE</strong><span id="homeWeekRange"></span></div><div class="home-week-grid" id="homeWeekGrid"></div></div><div class="home-kicker">AUJOURD’HUI</div><button type="button" class="home-session" id="homeStart"><span class="home-session-icon">Ⅱ</span><span class="home-session-copy"><strong id="homeSessionName">Ta séance</strong><small id="homeSessionMeta">Séance du programme</small></span><span class="home-chevron">›</span></button><button type="button" class="home-cta" id="homeStartCta"><span>▶</span> COMMENCER</button><div class="home-stats"><div><span class="home-stat-icon">▣</span><strong id="homeSessions">0</strong><small>Séances</small></div><div><span class="home-stat-icon">▥</span><strong id="homeProgress">—</strong><small>Progression</small></div><div><span class="home-stat-icon">♜</span><strong id="homeRecords">0</strong><small>Records</small></div></div><button type="button" class="home-link" id="homeProgram"><span>▤</span> Mon programme <b>›</b></button><button type="button" class="home-link" id="homeProgressLink"><span>▥</span> Progression <b>›</b></button></section>
+
+<main>
+<section class="hero hero-compact"><div id="today" class="muted"></div><h1>Ma performance</h1><p class="muted">Ton entraînement, tes charges, ta progression.</p></section>
+<section class="cycle-banner" aria-label="Cycle actuel"><div class="cycle-kicker">CYCLE EN COURS</div><div class="cycle-name">OVERREACHING</div><div class="cycle-caption">Intensification · dépassement maîtrisé</div><span class="cycle-mark">HÉRITAGE TRAINING SYSTEM</span></section>
+
+<section class="card" id="dashboard">
 <h2>Progression</h2><div class="progress-tabs" role="tablist" aria-label="Progression"><button type="button" class="progress-tab active" data-progress-tab="general">Général</button><button type="button" class="progress-tab" data-progress-tab="exercises">Exercices</button><button type="button" class="progress-tab" data-progress-tab="records">Records</button></div>
 <div class="dashboard-grid">
 <div class="stat"><div class="stat-label">Séances enregistrées</div><div class="stat-value" id="statSessions">0</div></div>
@@ -1044,7 +1045,7 @@ $('save').onclick=()=>{
  if(persist()){renderHistory();$('notes').value='';alert('Séance enregistrée sur cet appareil.')}else history.pop();
  try{const drafts=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}');delete drafts[draftId()];localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts))}catch(e){}
 };
-DATA.t.forEach(t=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent=t[0];const p=document.createElement('p');p.className='muted';p.textContent=[t[1],t[2],t[3]].filter(Boolean).join(' · ');div.append(h,p);$('techniques').append(div)});DATA.i.forEach((x,i)=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent='Règle '+(i+1);const p=document.createElement('p');p.className='muted';p.textContent=x;div.append(h,p);$('rules').append(div)});renderDays();renderWorkout();renderHistory();renderDashboard();
+DATA.t.forEach(t=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent=t[0];const p=document.createElement('p');p.className='muted';p.textContent=[t[1],t[2],t[3]].filter(Boolean).join(' · ');div.append(h,p);$('techniques').append(div)});DATA.i.forEach((x,i)=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent='Règle '+(i+1);const p=document.createElement('p');p.className='muted';p.textContent=x;div.append(h,p);$('rules').append(div)});renderDays();renderWorkout();renderHistory();renderDashboard();renderCalendar();
 
 /* Navigation principale HÉRITAGE */
 function updateHomePanel(){
