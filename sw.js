@@ -1,4 +1,4 @@
-const CACHE_NAME = "heritage-pwa-v2";
+const CACHE_NAME = "heritage-pwa-v3";
 const APP_FILES = ["./", "./index.html", "./manifest.json", "./icon.svg", "./heritage-atmosphere.css"];
 
 async function decoratePage(response) {
