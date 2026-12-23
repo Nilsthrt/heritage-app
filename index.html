@@ -984,36 +984,12 @@ function openHistoryEditor(index,container){
 function persist(){try{localStorage.setItem('heritage-overreaching-v2',JSON.stringify(history));return true}catch(e){alert('Enregistrement local impossible sur cet appareil.');return false}}
 
 
-let calendarCursor=new Date();calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth(),1);
-let calendarSelected="";
-function calendarDateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function renderCalendar(){
- const y=calendarCursor.getFullYear(),m=calendarCursor.getMonth();
- $("calendarMonth").textContent=new Date(y,m,1).toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
- const days=$("calendarDays");days.replaceChildren();
- const first=new Date(y,m,1),offset=(first.getDay()+6)%7,start=new Date(y,m,1-offset);
- if(!calendarSelected)calendarSelected=todayISO();
- for(let i=0;i<42;i++){
-  const d=new Date(start);d.setDate(start.getDate()+i);const key=calendarDateKey(d);
-  const sessions=history.filter(x=>x.date===key);
-  const b=document.createElement("button");b.type="button";b.className="calendar-day"+(d.getMonth()!==m?" outside":"")+(key===todayISO()?" today":"")+(key===calendarSelected?" selected":"")+(sessions.length?" trained":"");
-  b.textContent=d.getDate();b.onclick=()=>{calendarSelected=key;renderCalendar()};days.append(b);
- }
- const detail=$("calendarDetail");detail.replaceChildren();
- const heading=document.createElement("strong");
- heading.textContent=new Date(calendarSelected+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});detail.append(heading);
- const chosen=history.filter(x=>x.date===calendarSelected);
- if(!chosen.length){const p=document.createElement("span");p.className="muted";p.textContent="Aucune séance enregistrée ce jour-là.";detail.append(p)}
- chosen.forEach(x=>{const index=history.indexOf(x);const row=document.createElement("button");row.type="button";row.className="calendar-session calendar-session-button";row.textContent=x.title+(x.phase?" · "+x.phase:"")+" — Modifier";row.onclick=()=>{setView("history");const target=[...document.querySelectorAll(".history")].find(el=>el.querySelector("strong")?.textContent.startsWith((x.title||"Séance")+" · "+(x.date||"")));if(target)openHistoryEditor(index,target);};detail.append(row)});
-}
-$("calendarPrev").onclick=()=>{calendarCursor.setMonth(calendarCursor.getMonth()-1);renderCalendar()};
-$("calendarNext").onclick=()=>{calendarCursor.setMonth(calendarCursor.getMonth()+1);renderCalendar()};
 function renderDashboard(){
  const sessions=history.length, cutoff=new Date();cutoff.setDate(cutoff.getDate()-6);cutoff.setHours(0,0,0,0);
  const week=history.filter(s=>{const d=new Date((s.date||'')+'T00:00:00');return !isNaN(d)&&d>=cutoff}).length;
  const done=history.reduce((n,s)=>n+(s.items||[]).filter(x=>x.done).length,0);
  const volume=history.reduce((n,s)=>n+(s.items||[]).reduce((m,x)=>m+(Array.isArray(x.sets)&&x.sets.length?x.sets.reduce((z,set)=>{const load=numericValue(set.load),reps=numericValue(set.reps);return z+(Number.isFinite(load)&&Number.isFinite(reps)?load*reps:0)},0):(()=>{const load=numericValue(x.load),reps=numericValue(x.reps);return Number.isFinite(load)&&Number.isFinite(reps)?load*reps:0})()),0),0);
- $('statSessions').textContent=sessions;const loadChanges=[...new Set(history.flatMap(s=>(s.items||[]).map(x=>x.name)))].map(name=>{const entries=exerciseHistory(name).filter(x=>Number.isFinite(x.load));return entries.length>1&&entries[0].load>0?((entries[entries.length-1].load-entries[0].load)/entries[0].load)*100:null}).filter(x=>x!==null);const avgChange=loadChanges.length?loadChanges.reduce((a,b)=>a+b,0)/loadChanges.length:0;$('statWeek').textContent=(avgChange>=0?'+':'')+Math.round(avgChange)+' %';$('statDone').textContent=done;renderCalendar();$('statVolume').innerHTML=Math.round(volume).toLocaleString('fr-FR')+' <span class="stat-unit">kg</span>';
+ $('statSessions').textContent=sessions;const loadChanges=[...new Set(history.flatMap(s=>(s.items||[]).map(x=>x.name)))].map(name=>{const entries=exerciseHistory(name).filter(x=>Number.isFinite(x.load));return entries.length>1&&entries[0].load>0?((entries[entries.length-1].load-entries[0].load)/entries[0].load)*100:null}).filter(x=>x!==null);const avgChange=loadChanges.length?loadChanges.reduce((a,b)=>a+b,0)/loadChanges.length:0;$('statWeek').textContent=(avgChange>=0?'+':'')+Math.round(avgChange)+' %';$('statDone').textContent=done;$('statVolume').innerHTML=Math.round(volume).toLocaleString('fr-FR')+' <span class="stat-unit">kg</span>';
  const selector=$('progressExercise');if(!selector.options.length){const exercises=[...new Set(Object.values(DATA.p).flatMap(w=>w[3].map(e=>e[0])))].sort((a,b)=>a.localeCompare(b,'fr'));exercises.forEach(name=>{const o=document.createElement('option');o.value=name;o.textContent=name;selector.append(o)})}
  const allNames=[...new Set(history.flatMap(s=>(s.items||[]).filter(x=>Number.isFinite(numericValue(x.load))).map(x=>x.name)))];const recBox=$('personalRecords');recBox.replaceChildren();const records=allNames.map(name=>({name,best:Math.max(...exerciseHistory(name).map(x=>x.load))})).sort((a,b)=>b.best-a.best).slice(0,5);if(!records.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='Tes records apparaîtront après tes premières séances enregistrées.';recBox.append(empty)}else records.forEach(r=>{const row=document.createElement('div');row.className='record-item';const nm=document.createElement('span');nm.textContent=r.name;const val=document.createElement('strong');val.textContent=r.best+' kg';row.append(nm,val);recBox.append(row)});$('statDone').textContent=records.length;const name=selector.value||selector.options[0]?.value;const entries=history.flatMap(s=>(s.items||[]).filter(x=>x.name===name&&String(x.load||'').trim()!=='').map(x=>({date:s.date,load:parseFloat(String(x.load).replace(',','.')),reps:x.reps||'—'}))).filter(x=>Number.isFinite(x.load)).sort((a,b)=>a.date.localeCompare(b.date));
  const chart=$('progressChart'),list=$('progressList');chart.replaceChildren();list.replaceChildren();
@@ -1040,7 +1016,7 @@ $('save').onclick=()=>{
  if(persist()){renderHistory();$('notes').value='';alert('Séance enregistrée sur cet appareil.')}else history.pop();
  try{const drafts=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}');delete drafts[draftId()];localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts))}catch(e){}
 };
-DATA.t.forEach(t=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent=t[0];const p=document.createElement('p');p.className='muted';p.textContent=[t[1],t[2],t[3]].filter(Boolean).join(' · ');div.append(h,p);$('techniques').append(div)});DATA.i.forEach((x,i)=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent='Règle '+(i+1);const p=document.createElement('p');p.className='muted';p.textContent=x;div.append(h,p);$('rules').append(div)});renderDays();renderWorkout();renderHistory();renderDashboard();renderCalendar();
+DATA.t.forEach(t=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent=t[0];const p=document.createElement('p');p.className='muted';p.textContent=[t[1],t[2],t[3]].filter(Boolean).join(' · ');div.append(h,p);$('techniques').append(div)});DATA.i.forEach((x,i)=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent='Règle '+(i+1);const p=document.createElement('p');p.className='muted';p.textContent=x;div.append(h,p);$('rules').append(div)});renderDays();renderWorkout();renderHistory();renderDashboard();
 
 /* Navigation principale HÉRITAGE */
 let homeMonthCursor=new Date();homeMonthCursor=new Date(homeMonthCursor.getFullYear(),homeMonthCursor.getMonth(),1);
