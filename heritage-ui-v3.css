@@ -263,3 +263,17 @@ body[data-view="progression"] .stat:nth-child(2) .stat-value{white-space:nowrap}
 body[data-view="home"] #homePanel #homeWeek{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:20!important;width:100%!important;min-height:120px!important;margin:0 0 22px!important;}
 body[data-view="home"] #homePanel #homeWeek .home-week-grid{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;}
 body[data-view="home"] #homePanel #homeWeek .home-week-day{display:flex!important;visibility:visible!important;}
+
+/* Calendrier mensuel HÉRITAGE — mêmes cartes que le programme hebdomadaire */
+.home-month .home-month-controls{display:flex;align-items:center;gap:8px}
+.home-month-controls button{width:27px;height:27px;border:1px solid rgba(177,199,226,.25);border-radius:8px;background:rgba(3,14,28,.55);color:#f5f7fb;font-size:19px;line-height:1}
+.home-month-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:5px}
+.home-month-weekdays span{text-align:center;color:#aebdd0;font-size:8px;font-weight:800;letter-spacing:.04em;padding:3px 0}
+.home-month .home-week-grid{grid-template-columns:repeat(7,minmax(0,1fr))}
+.home-month .home-month-day{min-height:66px;justify-content:center;gap:6px;padding:5px 1px}
+.home-month .home-month-day strong{font-size:17px}
+.home-month .home-month-day span{font-size:8px;line-height:1.15}
+.home-month .home-month-day.is-outside{opacity:.28}
+.home-month .home-month-day:not(.has-workout) span{color:#9eacc0;font-weight:500}
+.home-month-hint{margin:10px 2px 0;color:#aebdd0;font-size:9px;text-align:center}
+@media(max-width:380px){.home-month .home-month-day{min-height:57px}.home-month .home-month-day strong{font-size:15px}.home-month .home-month-day span{font-size:7px}}
