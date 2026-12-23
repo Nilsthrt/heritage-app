@@ -258,3 +258,8 @@ body[data-view="progression"] .stat:nth-child(2) .stat-value{white-space:nowrap}
 .home-week-day.is-today{outline:2px solid #f5f7fb;outline-offset:1px}
 .home-week-day:disabled{opacity:.62}
 @media(max-width:380px){.home-week{padding:12px 8px}.home-week-grid{gap:3px}.home-week-day{min-height:85px}.home-week-day small{font-size:7px}.home-week-day span{font-size:7px}}
+
+/* Affichage prioritaire du calendrier hebdomadaire sur l'accueil */
+body[data-view="home"] #homePanel #homeWeek{display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:20!important;width:100%!important;min-height:120px!important;margin:0 0 22px!important;}
+body[data-view="home"] #homePanel #homeWeek .home-week-grid{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;}
+body[data-view="home"] #homePanel #homeWeek .home-week-day{display:flex!important;visibility:visible!important;}
