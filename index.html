@@ -393,6 +393,15 @@ select:focus,input:focus,textarea:focus{border-color:#d2b77d;box-shadow:0 0 0 3p
 .history-edit-item .check{grid-column:1/-1;margin:2px 0}
 .history-edit-item .check input{width:auto}
 @media(min-width:650px){.history-edit-grid{grid-template-columns:2fr 1fr 1fr}.history-edit-item{grid-template-columns:1.5fr 1fr 1fr 1.5fr auto;align-items:center}.history-edit-item strong{grid-column:auto}.history-edit-item .check{grid-column:auto}}
+.entry-sets{table-layout:fixed;min-width:440px}
+.entry-sets th,.entry-sets td{padding:5px 4px}
+.entry-sets th:first-child,.entry-sets td:first-child{width:42px}
+.entry-sets input{width:100%;min-width:0;padding:10px 5px;text-align:center;font-size:14px;border-radius:7px;background:#0b1420;border:1px solid #43536a}
+.entry-sets input:focus{outline:2px solid #c6a66a;border-color:#c6a66a}
+.entry-sets td:last-child{text-align:center}
+.entry-sets td:last-child input{width:18px;height:18px}
+.add-set{width:100%;margin-top:7px;min-height:38px}
+.exercise{overflow-x:auto}
 </style>
 </head>
 <body>
@@ -472,8 +481,31 @@ function progressionAdvice(ex){
  return advice+' Record : '+best+' kg.';
 }
 
-function renderWorkout(){const w=DATA.p[selected];$('title').textContent=w[0];$('description').textContent=w[2];const box=$('exercises');box.replaceChildren();w[3].forEach((ex,i)=>{const section=document.createElement('div');section.className='exercise';const title=document.createElement('strong');title.textContent=(i+1)+'. '+ex[0];section.append(title);const meta=document.createElement('div');meta.className='meta';[['REPS',ex[1]],['TEMPO / REPOS',ex[2]],['TECHNIQUE',ex[3]]].forEach(([k,v])=>{const s=document.createElement('span');s.className='pill';s.innerHTML='<b>'+esc(k)+'</b> '+esc(v||'—');meta.append(s)});section.append(meta);const rows=selectedRows(ex);if(rows.length){const table=document.createElement('table');table.className='sets';table.innerHTML='<thead><tr><th>Série</th><th>Charge (kg)</th><th>Reps réelles</th><th>Note</th></tr></thead>';const body=document.createElement('tbody');rows.forEach(row=>{const tr=document.createElement('tr');[row[1],row[2],row[3],row[4]].forEach(v=>{const td=document.createElement('td');td.textContent=v==null||v===''?'—':String(v);tr.append(td)});body.append(tr)});table.append(body);section.append(table)}else{const p=document.createElement('p');p.className='empty';p.textContent='Aucune charge prescrite renseignée dans le classeur pour ce bloc.';section.append(p)}const inputs=document.createElement('div');inputs.className='set-inputs';const load=document.createElement('input');load.placeholder='Charge réalisée (kg)';const reps=document.createElement('input');reps.placeholder='Répétitions réalisées';const note=document.createElement('input');note.placeholder='Note personnelle';inputs.append(load,reps,note);section.append(inputs);const check=document.createElement('label');check.className='check';const cb=document.createElement('input');cb.type='checkbox';check.append(cb,document.createTextNode('Exercice terminé'));section.append(check);const advice=document.createElement('div');advice.className='coach-tip';advice.innerHTML='<strong>CONSEIL DE PROGRESSION</strong><br>'+esc(progressionAdvice(ex));section.append(advice);box.append(section)});const first=DATA.p[selected][3][0]?.[4].find(x=>DATA.ph[x[0]]===phaseSelect.value);$('phaseInfo').textContent=first?'Charges prescrites · phase sélectionnée.':'Aucune charge prescrite pour cette phase.'}
-phaseSelect.onchange=renderWorkout;
+function makeSetRow(number,initial){
+ const tr=document.createElement('tr');tr.className='entry-set-row';
+ const no=document.createElement('td');no.textContent=number;
+ const loadCell=document.createElement('td');const load=document.createElement('input');load.type='number';load.step='any';load.inputMode='decimal';load.placeholder='kg';load.value=initial?.load??'';load.setAttribute('aria-label','Charge série '+number);loadCell.append(load);
+ const repsCell=document.createElement('td');const reps=document.createElement('input');reps.type='number';reps.step='1';reps.inputMode='numeric';reps.placeholder='reps';reps.value=initial?.reps??'';reps.setAttribute('aria-label','Répétitions série '+number);repsCell.append(reps);
+ const noteCell=document.createElement('td');const note=document.createElement('input');note.placeholder='Note';note.value=initial?.note??'';note.setAttribute('aria-label','Note série '+number);noteCell.append(note);
+ const doneCell=document.createElement('td');const done=document.createElement('input');done.type='checkbox';done.checked=!!initial?.done;done.setAttribute('aria-label','Série '+number+' terminée');doneCell.append(done);
+ tr.append(no,loadCell,repsCell,noteCell,doneCell);tr._fields={load,reps,note,done};return tr;
+}
+function renderWorkout(){
+ const w=DATA.p[selected];$('title').textContent=w[0];$('description').textContent=w[2];const box=$('exercises');box.replaceChildren();
+ w[3].forEach((ex,i)=>{
+  const section=document.createElement('div');section.className='exercise';
+  const title=document.createElement('strong');title.textContent=(i+1)+'. '+ex[0];section.append(title);
+  const meta=document.createElement('div');meta.className='meta';
+  [['OBJECTIF',ex[1]],['TEMPO / REPOS',ex[2]],['TECHNIQUE',ex[3]]].forEach(([k,v])=>{const pill=document.createElement('span');pill.className='pill';pill.innerHTML='<b>'+esc(k)+'</b> '+esc(v||'—');meta.append(pill)});section.append(meta);
+  const table=document.createElement('table');table.className='sets entry-sets';table.innerHTML='<thead><tr><th>Série</th><th>Charge (kg)</th><th>Répétitions</th><th>Note</th><th>✓</th></tr></thead>';
+  const body=document.createElement('tbody');const prescribed=selectedRows(ex);const count=Math.max(3,prescribed.length);
+  for(let n=1;n<=count;n++)body.append(makeSetRow(n,{}));
+  table.append(body);section.append(table);
+  const add=document.createElement('button');add.type='button';add.className='secondary add-set';add.textContent='+ AJOUTER UNE SÉRIE';add.onclick=()=>body.append(makeSetRow(body.children.length+1,{}));section.append(add);
+  const advice=document.createElement('div');advice.className='coach-tip';advice.innerHTML='<strong>CONSEIL DE PROGRESSION</strong><br>'+esc(progressionAdvice(ex));section.append(advice);box.append(section);
+ });
+ const first=DATA.p[selected][3][0]?.[4].find(x=>DATA.ph[x[0]]===phaseSelect.value);$('phaseInfo').textContent=first?'Charges prescrites · phase sélectionnée.':'Saisis directement tes performances, série par série.';
+}phaseSelect.onchange=renderWorkout;
 function renderHistory(){
  const box=$('history');box.replaceChildren();
  if(!history.length){const p=document.createElement('p');p.className='empty';p.textContent='Aucune séance enregistrée.';box.append(p);renderDashboard();return}
@@ -563,7 +595,16 @@ function renderDashboard(){
 $('progressExercise').onchange=renderDashboard;
 
 try{const raw=JSON.parse(localStorage.getItem('heritage-overreaching-v2')||'[]');if(Array.isArray(raw))history=raw}catch(e){}
-$('save').onclick=()=>{const items=[...$('exercises').children].map((el,i)=>{const f=el.querySelectorAll('.set-inputs input');return{name:DATA.p[selected][3][i][0],load:f[0].value,reps:f[1].value,note:f[2].value,done:el.querySelector('input[type=checkbox]').checked}});history.push({title:DATA.p[selected][0],date:$('date').value,phase:phaseSelect.value,items,notes:$('notes').value});if(persist()){renderHistory();$('notes').value='';alert('Séance enregistrée sur cet appareil.')}else history.pop()};
+$('save').onclick=()=>{
+ const items=[...$('exercises').children].map((el,i)=>{
+  const sets=[...el.querySelectorAll('.entry-set-row')].map((row,index)=>({set:index+1,load:row._fields.load.value,reps:row._fields.reps.value,note:row._fields.note.value,done:row._fields.done.checked}));
+  const filled=sets.filter(x=>x.load!==''||x.reps!==''||x.note!==''||x.done);
+  const best=[...filled].reverse().find(x=>x.load!==''||x.reps!=='')||{};
+  return {name:DATA.p[selected][3][i][0],load:best.load||'',reps:best.reps||'',note:'',done:filled.length>0&&filled.every(x=>x.done),sets:filled};
+ });
+ history.push({title:DATA.p[selected][0],date:$('date').value,phase:phaseSelect.value,items,notes:$('notes').value});
+ if(persist()){renderHistory();$('notes').value='';alert('Séance enregistrée sur cet appareil.')}else history.pop();
+};
 DATA.t.forEach(t=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent=t[0];const p=document.createElement('p');p.className='muted';p.textContent=[t[1],t[2],t[3]].filter(Boolean).join(' · ');div.append(h,p);$('techniques').append(div)});DATA.i.forEach((x,i)=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent='Règle '+(i+1);const p=document.createElement('p');p.className='muted';p.textContent=x;div.append(h,p);$('rules').append(div)});renderDays();renderWorkout();renderHistory();renderDashboard();
 
 /* Navigation principale HÉRITAGE */
