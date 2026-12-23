@@ -221,3 +221,20 @@ body[data-view="training"].session-selected .rest-timer-controls button:nth-of-t
 body[data-view="training"].session-selected .exercise-nav{margin:14px 0 0!important;display:flex!important}
 body[data-view="training"].session-selected .exercise-nav button{min-height:46px!important;font-size:12px!important}
 body[data-view="progression"] .stat:nth-child(2) .stat-value{white-space:nowrap}
+
+/* Aperçu des séances avant lancement */
+#sessionPreview[hidden]{display:none!important}
+.session-preview-list{display:grid;gap:0;margin:16px 0 8px}
+.session-preview-item{display:flex;align-items:center;gap:13px;padding:10px 0;border-bottom:1px solid rgba(208,176,120,.14);min-width:0}
+.session-preview-thumb{width:76px;height:62px;flex:0 0 76px;overflow:hidden;border-radius:9px;background:#172333;border:1px solid rgba(208,176,120,.22);display:flex;align-items:center;justify-content:center;color:#d9c49b;font:800 12px var(--font-display)}
+.session-preview-art{height:62px!important;width:76px!important;margin:0!important;padding:0!important;border-radius:9px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+.session-preview-art svg{width:100%!important;height:100%!important;object-fit:cover}
+.session-preview-art span{display:none!important}
+.session-preview-info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.session-preview-info small,.preview-heading>span{font-size:8px;letter-spacing:.16em;color:#c6a66a;font-weight:800}
+.session-preview-info strong{font-size:12px;line-height:1.35;color:#f4f1e9}
+.preview-back{border:0;background:transparent;color:#c6a66a;font-size:10px;font-weight:800;letter-spacing:.1em;padding:8px 0}
+.preview-heading{padding:16px 0 4px}
+.preview-heading h3{font-size:27px;margin:6px 0 2px;color:#f4f1e9}
+.preview-heading p{font-size:11px;color:#a6a9ad;margin:0}
+.preview-start{margin-top:16px}
