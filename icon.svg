@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#090b0f"/><rect x="34" y="34" width="444" height="444" rx="88" fill="#141920" stroke="#c6a66a" stroke-width="8"/><path d="M142 112h54v116h120V112h54v288h-54V280H196v120h-54z" fill="#e2c58d"/><path d="M142 430h228" stroke="#244caa" stroke-width="12"/><path d="M142 450h228" stroke="#f4f1e9" stroke-width="12"/><path d="M142 470h228" stroke="#ed4646" stroke-width="12"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="H">
+<rect width="512" height="512" fill="#050d2b"/>
+<text x="256" y="355" text-anchor="middle" font-family="Bodoni 72, Didot, 'Bodoni MT', 'Times New Roman', serif" font-size="340" font-weight="400" fill="#f7f5ef">H</text>
+<path d="M112 402 H205 L216 394 H296 L307 402 H400" fill="none" stroke="#1746a2" stroke-width="7" stroke-linecap="butt"/>
+<path d="M112 402 H205 L216 394 H296 L307 402 H400" fill="none" stroke="#f7f5ef" stroke-width="7" stroke-dasharray="0 94 94 94 94 0"/>
+<path d="M307 402 H400" fill="none" stroke="#ed2939" stroke-width="7"/>
+</svg>
