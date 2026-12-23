@@ -457,6 +457,74 @@ body[data-view="training"] #phase{display:inline-block;width:auto;min-width:150p
 .rest-time-field input{width:58px;min-width:0;text-align:center;font-size:14px;font-weight:800;padding:10px 5px}
 .rest-timer-controls{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
 @media(max-width:420px){.rest-time-field input{width:52px}.rest-timer-controls button{flex:1;min-width:78px}}
+
+/* HÉRITAGE — ambiance visuelle globale : profondeur, matière et contraste */
+:root{
+ --bg:#070b12;--panel:#111923;--panel2:#1a2633;
+ --line:rgba(181,157,111,.2);--gold:#d0b078;--gold-soft:#a88d5d;
+ --text:#f4f1e9;--muted:#a5adba;
+}
+html{background:#070b12}
+body{
+ position:relative;isolation:isolate;
+ background:
+  radial-gradient(ellipse 95% 38% at 50% -8%,rgba(73,91,119,.30),transparent 72%),
+  radial-gradient(ellipse 55% 42% at 100% 48%,rgba(113,87,49,.12),transparent 75%),
+  radial-gradient(ellipse 60% 45% at 0% 82%,rgba(35,67,91,.16),transparent 72%),
+  linear-gradient(180deg,#0b111a 0%,#080d14 48%,#070a10 100%);
+ background-attachment:fixed;
+}
+body:before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.22;
+ background-image:linear-gradient(rgba(210,190,150,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(210,190,150,.025) 1px,transparent 1px);
+ background-size:42px 42px;
+ mask-image:linear-gradient(to bottom,black,transparent 82%);
+}
+header{
+ background:linear-gradient(115deg,rgba(19,29,42,.97),rgba(10,16,25,.96) 58%,rgba(43,35,25,.94));
+ border-bottom:1px solid rgba(208,176,120,.3);
+ box-shadow:0 16px 42px rgba(0,0,0,.24);
+}
+header:after{
+ border-color:rgba(208,176,120,.2);
+ box-shadow:0 0 0 30px rgba(208,176,120,.035),0 0 0 62px rgba(208,176,120,.022),0 0 70px rgba(208,176,120,.06);
+}
+main{position:relative}
+.card{
+ background:linear-gradient(145deg,rgba(24,34,47,.94),rgba(13,20,29,.96));
+ border-color:rgba(179,157,119,.2);
+ box-shadow:0 18px 48px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.025);
+ backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.stat,.record-item,.progress-wrap{
+ background:linear-gradient(145deg,rgba(34,46,61,.88),rgba(17,25,35,.94));
+ border-color:rgba(179,157,119,.18);
+}
+.day{
+ background:linear-gradient(145deg,rgba(37,51,68,.96),rgba(19,29,41,.98));
+ border-color:rgba(157,171,190,.2);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 7px 18px rgba(0,0,0,.12);
+}
+.day.active{
+ background:linear-gradient(145deg,rgba(91,72,43,.96),rgba(42,36,29,.98));
+ border-color:rgba(224,194,139,.8);
+}
+select,input,textarea{
+ background:rgba(8,14,22,.88);
+ border-color:rgba(160,173,190,.25);
+}
+.pill{background:rgba(43,54,68,.78);border-color:rgba(173,184,199,.14)}
+.app-nav{
+ background:rgba(12,19,28,.88);
+ border-color:rgba(208,176,120,.28);
+ box-shadow:0 18px 52px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.045);
+}
+.exercise-art{filter:drop-shadow(0 10px 18px rgba(0,0,0,.24))}
+@media(prefers-reduced-motion:no-preference){
+ .day,.card,.nav-item{transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s ease}
+ .day:active{transform:scale(.985)}
+}
+
 </style>
 </head>
 <body>
