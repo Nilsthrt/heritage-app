@@ -446,7 +446,12 @@ select:focus,input:focus,textarea:focus{border-color:#d2b77d;box-shadow:0 0 0 3p
 <section class="hero hero-compact"><div id="today" class="muted"></div><h1>Ma performance</h1><p class="muted">Ton entraînement, tes charges, ta progression.</p></section>
 <section class="cycle-banner" aria-label="Cycle actuel"><div class="cycle-kicker">CYCLE EN COURS</div><div class="cycle-name">OVERREACHING</div><div class="cycle-caption">Intensification · dépassement maîtrisé</div><span class="cycle-mark">HÉRITAGE TRAINING SYSTEM</span></section>
 
-<section class="card" id="dashboard">
+<section class="card" id="calendarPanel">
+<h2>Calendrier d'entraînement</h2>
+<div class="calendar-head"><button class="calendar-arrow" id="calendarPrev">‹</button><div class="calendar-month" id="calendarMonth"></div><button class="calendar-arrow" id="calendarNext">›</button></div>
+<div class="calendar-grid"><div class="calendar-weekday">LUN</div><div class="calendar-weekday">MAR</div><div class="calendar-weekday">MER</div><div class="calendar-weekday">JEU</div><div class="calendar-weekday">VEN</div><div class="calendar-weekday">SAM</div><div class="calendar-weekday">DIM</div></div>
+<div class="calendar-grid" id="calendarDays"></div><div class="calendar-legend">● Séance enregistrée</div>
+<div class="calendar-detail" id="calendarDetail"></div></section><section class="card" id="dashboard">
 <h2>Tableau de bord</h2>
 <div class="dashboard-grid">
 <div class="stat"><div class="stat-label">Séances enregistrées</div><div class="stat-value" id="statSessions">0</div></div>
@@ -464,12 +469,7 @@ select:focus,input:focus,textarea:focus{border-color:#d2b77d;box-shadow:0 0 0 3p
 </div>
 </section>
 
-<section class="card" id="calendarPanel">
-<h2>Calendrier d'entraînement</h2>
-<div class="calendar-head"><button class="calendar-arrow" id="calendarPrev">‹</button><div class="calendar-month" id="calendarMonth"></div><button class="calendar-arrow" id="calendarNext">›</button></div>
-<div class="calendar-grid"><div class="calendar-weekday">LUN</div><div class="calendar-weekday">MAR</div><div class="calendar-weekday">MER</div><div class="calendar-weekday">JEU</div><div class="calendar-weekday">VEN</div><div class="calendar-weekday">SAM</div><div class="calendar-weekday">DIM</div></div>
-<div class="calendar-grid" id="calendarDays"></div><div class="calendar-legend">● Séance enregistrée</div>
-<div class="calendar-detail" id="calendarDetail"></div></section><section class="card" id="dayPicker"><h2>PROGRAMME</h2><div id="days" class="days"></div></section>
+<section class="card" id="dayPicker"><h2>PROGRAMME</h2><div id="days" class="days"></div></section>
 <section class="card" id="workoutPanel">
 <h2 id="title">Séance</h2><div id="description" class="sub"></div>
 <label for="phase">PHASE</label><select id="phase"></select>
