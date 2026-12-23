@@ -669,8 +669,44 @@ function todayISO(){const d=new Date();return new Date(d.getTime()-d.getTimezone
 $('today').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('date').value=todayISO();
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
  function removeWeekdayLabels(value){return String(value??'').replace(/\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/gi,' ').replace(/\s*([·|–—-])\s*/g,' ').replace(/\s{2,}/g,' ').replace(/^\s+|\s+$/g,'').replace(/^[,;:]+\s*|\s*[,;:]+$/g,'')}
-function renderDays(){const box=$('days');box.replaceChildren();names.forEach(n=>{const b=document.createElement('button');b.className='day'+(n===selected?' active':'');b.textContent=n.toUpperCase();b.onclick=()=>{saveWorkoutDraft();selected=n;sessionInProgress=true;workoutSlideIndex=0;persistSessionPosition();document.body.classList.add("session-selected");renderDays();renderWorkout()};box.append(b)});const running=document.createElement('button');running.className='day'+(selected==='RUNNING'?' active':'');running.textContent='RUNNING';const hint=document.createElement('small');hint.textContent='Course · distance · temps · allure';running.append(hint);running.onclick=()=>{saveWorkoutDraft();selected='RUNNING';sessionInProgress=true;workoutSlideIndex=0;persistSessionPosition();document.body.classList.add('session-selected');renderDays();renderWorkout()};box.append(running)}
-function selectedRows(ex){return ex[4].filter(x=>DATA.ph[x[0]]===phaseSelect.value)}
+function renderDays(){
+ const box=$('days'),panel=$('dayPicker');
+ box.replaceChildren();
+ let preview=panel.querySelector('#sessionPreview');
+ if(!preview){preview=document.createElement('div');preview.id='sessionPreview';preview.hidden=true;panel.append(preview);}
+ function showPreview(name){
+  saveWorkoutDraft();selected=name;
+  const running=name==='RUNNING',workout=running?null:DATA.p[name],exercises=running?[]:(workout?.[3]||[]);
+  box.hidden=true;preview.hidden=false;preview.replaceChildren();
+  const back=document.createElement('button');back.type='button';back.className='preview-back';back.textContent='← TOUTES LES SÉANCES';back.onclick=()=>{preview.hidden=true;box.hidden=false;};
+  const heading=document.createElement('div');heading.className='preview-heading';
+  const eyebrow=document.createElement('span');eyebrow.textContent='APERÇU DE LA SÉANCE';
+  const title=document.createElement('h3');title.textContent=running?'RUNNING':removeWeekdayLabels(workout[0]);
+  const count=document.createElement('p');count.textContent=running?'Suivi de ta sortie de course':exercises.length+' exercices au programme';
+  heading.append(eyebrow,title,count);
+  const list=document.createElement('div');list.className='session-preview-list';
+  if(running){
+   const item=document.createElement('div');item.className='session-preview-item';
+   const thumb=document.createElement('div');thumb.className='session-preview-thumb';thumb.textContent='RUN';
+   const info=document.createElement('div');info.innerHTML='<strong>Course à pied</strong><span>Distance · temps · allure</span>';item.append(thumb,info);list.append(item);
+  }else{
+   exercises.forEach((ex,i)=>{
+    const item=document.createElement('div');item.className='session-preview-item';
+    const thumb=buildExerciseIllustration(ex[0]);thumb.classList.add('session-preview-art');thumb.setAttribute('aria-hidden','true');
+    const info=document.createElement('div');info.className='session-preview-info';
+    const number=document.createElement('small');number.textContent='EXERCICE '+String(i+1).padStart(2,'0');
+    const name=document.createElement('strong');name.textContent=ex[0];
+    info.append(number,name);item.append(thumb,info);list.append(item);
+   });
+  }
+  const start=document.createElement('button');start.type='button';start.className='primary preview-start';start.textContent='COMMENCER LA SÉANCE';
+  start.onclick=()=>{sessionInProgress=true;workoutSlideIndex=0;persistSessionPosition();document.body.classList.add('session-selected');renderWorkout();};
+  preview.append(back,heading,list,start);
+ }
+ names.forEach(n=>{const b=document.createElement('button');b.className='day'+(n===selected?' active':'');b.textContent=n.toUpperCase();b.onclick=()=>showPreview(n);box.append(b)});
+ const running=document.createElement('button');running.className='day'+(selected==='RUNNING'?' active':'');running.textContent='RUNNING';const hint=document.createElement('small');hint.textContent='Course · distance · temps · allure';running.append(hint);running.onclick=()=>showPreview('RUNNING');box.append(running);
+ if(sessionInProgress){box.hidden=false;preview.hidden=true;}
+}(ex){return ex[4].filter(x=>DATA.ph[x[0]]===phaseSelect.value)}
 
 function numericValue(v){const n=parseFloat(String(v??'').replace(',','.').replace(/[^0-9.,-]/g,''));return Number.isFinite(n)?n:NaN}
 function targetRepMax(v){const s=String(v??'');const range=s.match(/(\d+)\s*[-–à]\s*(\d+)/i);if(range)return Number(range[2]);const one=s.match(/\d+/);return one?Number(one[0]):NaN}
