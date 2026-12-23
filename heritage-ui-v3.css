@@ -654,3 +654,10 @@ html body .app-nav{position:fixed!important;top:auto!important;right:0!important
  html body[data-view] nav.app-nav .nav-item,
  html body[data-view] nav.app-nav .nav-item.active{height:58px!important;min-height:58px!important;max-height:58px!important;transform:none!important;align-self:stretch!important;}
 }
+
+
+/* Accueil : conserver l'ecran fixe sans creer un repere fixe different pour la navigation */
+@media screen and (max-width:600px){
+ html body[data-view="home"]{position:relative!important;inset:auto!important;width:100%!important;height:100dvh!important;overflow:hidden!important;}
+ html body[data-view] nav.app-nav{position:fixed!important;}
+}
