@@ -325,7 +325,7 @@ header p{color:#c0cad7;letter-spacing:.28em}
  box-shadow:0 18px 44px rgba(0,0,0,.25)
 }
 .card h2{color:#e0d4bb}
-.card h2:before{background:linear-gradient(180deg,#315c91 0 33%,#eeeae2 33% 66%,#b63b45 66%)}
+.card h2:before{width:30px;height:3px;flex:0 0 30px;border-radius:2px;background:linear-gradient(90deg,#315c91 0 33%,#eeeae2 33% 66%,#b63b45 66%)}
 .stat{background:linear-gradient(145deg,#1d2b3e,#141e2c);border-color:rgba(154,177,205,.17)}
 .stat-label{color:#b9c9dc}
 .stat-value{color:#f5f2eb}
@@ -376,6 +376,9 @@ select:focus,input:focus,textarea:focus{border-color:#d2b77d;box-shadow:0 0 0 3p
 .brand-header:before,.brand-header:after{display:none}
 .brand-mark{display:block;width:88px;height:88px;object-fit:contain;filter:drop-shadow(0 5px 16px rgba(0,0,0,.22))}
 @media(min-width:650px){.brand-header{padding:20px}.brand-mark{width:96px;height:96px}}
+/* Repères de titres : tricolore horizontal */
+.card h2{gap:11px}
+.card h2:before{width:30px;height:3px;flex:0 0 30px;border-radius:2px;background:linear-gradient(90deg,#315c91 0 33%,#eeeae2 33% 66%,#b63b45 66%)}
 </style>
 </head>
 <body>
