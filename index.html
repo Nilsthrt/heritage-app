@@ -669,7 +669,7 @@ function todayISO(){const d=new Date();return new Date(d.getTime()-d.getTimezone
 $('today').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('date').value=todayISO();
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
  function removeWeekdayLabels(value){return String(value??'').replace(/\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/gi,' ').replace(/\s*([·|–—-])\s*/g,' ').replace(/\s{2,}/g,' ').replace(/^\s+|\s+$/g,'').replace(/^[,;:]+\s*|\s*[,;:]+$/g,'')}
-function renderDays(){const box=$('days');box.replaceChildren();names.forEach(n=>{const b=document.createElement('button');b.className='day'+(n===selected?' active':'');b.textContent=n.toUpperCase();b.onclick=()=>{saveWorkoutDraft();selected=n;sessionInProgress=true;document.body.classList.add("session-selected");renderDays();renderWorkout()};box.append(b)});const running=document.createElement('button');running.className='day'+(selected==='RUNNING'?' active':'');running.textContent='RUNNING';const hint=document.createElement('small');hint.textContent='Course · distance · temps · allure';running.append(hint);running.onclick=()=>{saveWorkoutDraft();selected='RUNNING';sessionInProgress=true;document.body.classList.add('session-selected');renderDays();renderWorkout()};box.append(running)}
+function renderDays(){const box=$('days');box.replaceChildren();names.forEach(n=>{const b=document.createElement('button');b.className='day'+(n===selected?' active':'');b.textContent=n.toUpperCase();b.onclick=()=>{saveWorkoutDraft();selected=n;sessionInProgress=true;workoutSlideIndex=0;persistSessionPosition();document.body.classList.add("session-selected");renderDays();renderWorkout()};box.append(b)});const running=document.createElement('button');running.className='day'+(selected==='RUNNING'?' active':'');running.textContent='RUNNING';const hint=document.createElement('small');hint.textContent='Course · distance · temps · allure';running.append(hint);running.onclick=()=>{saveWorkoutDraft();selected='RUNNING';sessionInProgress=true;workoutSlideIndex=0;persistSessionPosition();document.body.classList.add('session-selected');renderDays();renderWorkout()};box.append(running)}
 function selectedRows(ex){return ex[4].filter(x=>DATA.ph[x[0]]===phaseSelect.value)}
 
 function numericValue(v){const n=parseFloat(String(v??'').replace(',','.').replace(/[^0-9.,-]/g,''));return Number.isFinite(n)?n:NaN}
@@ -767,7 +767,19 @@ function buildExerciseIllustration(name){
 }
 
 let workoutSlideIndex=0;
+ const SESSION_STATE_KEY='heritage-active-session-v2';
  let sessionInProgress=false;
+ try{
+  const saved=JSON.parse(localStorage.getItem(SESSION_STATE_KEY)||'null');
+  if(saved&&saved.active&&((names.includes(saved.selected))||saved.selected==='RUNNING')){
+   selected=saved.selected;
+   sessionInProgress=true;
+   workoutSlideIndex=Math.max(0,Number(saved.exerciseIndex)||0);
+  }
+ }catch(e){}
+ function persistSessionPosition(){
+  try{localStorage.setItem(SESSION_STATE_KEY,JSON.stringify({active:sessionInProgress,selected,exerciseIndex:workoutSlideIndex,phase:phaseSelect.value,updatedAt:Date.now()}));}catch(e){}
+ }
 const DRAFT_KEY='heritage-workout-draft-v1';
 function draftId(){return selected+'|'+(selected==='RUNNING'?'Course':phaseSelect.value)}
 function saveWorkoutDraft(){
@@ -807,7 +819,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pagehide',saveWorkoutDraft);
 function renderWorkout(){
   const sessionDetails=$('sessionDetails');if(sessionDetails)sessionDetails.open=true;
- const box=$('exercises');box.replaceChildren();workoutSlideIndex=0;const phaseLabel=phaseSelect.previousElementSibling;
+ const box=$('exercises');box.replaceChildren();workoutSlideIndex=Math.max(0,Number((()=>{try{return JSON.parse(localStorage.getItem(SESSION_STATE_KEY)||'{}').exerciseIndex}catch(e){return 0}})())||0);const phaseLabel=phaseSelect.previousElementSibling;
  if(selected==='RUNNING'){$('title').textContent='RUNNING';$('description').textContent='Enregistre ta sortie course à pied.';$('sessionSummary').textContent='DÉTAILS DE RUNNING';if(phaseLabel)phaseLabel.style.display='none';phaseSelect.style.display='none';$('phaseInfo').style.display='none';const form=document.createElement('div');[['Distance parcourue (km)','runningKm','ex. 8,5','number'],['Temps réalisé','runningTime','ex. 00:42:30','text'],['Allure moyenne (min/km)','runningPace','ex. 5:00','text']].forEach(([label,id,placeholder,type])=>{const wrap=document.createElement('div');const l=document.createElement('label');l.htmlFor=id;l.textContent=label;const input=document.createElement('input');input.id=id;input.type=type;if(type==='number'){input.min='0';input.step='0.01'}input.placeholder=placeholder;wrap.append(l,input);form.append(wrap)});box.append(form);restoreWorkoutDraft();return;}if(phaseLabel)phaseLabel.style.display='';phaseSelect.style.display='';$('phaseInfo').style.display='';
  const w=DATA.p[selected];$('title').textContent=removeWeekdayLabels(w[0]);$('description').textContent='Séance '+(names.indexOf(selected)+1)+' / '+names.length;$('sessionSummary').textContent='DÉTAILS DE '+removeWeekdayLabels(w[0]);
  const track=document.createElement('div');track.className='exercise-track';track.id='exerciseTrack';
@@ -836,10 +848,10 @@ function renderWorkout(){
   const advice=document.createElement('div');advice.className='coach-tip';advice.innerHTML='<strong>CONSEIL DE PROGRESSION</strong><br>'+esc(progressionAdvice(ex));section.append(advice);
   track.append(section);slides.push(section);
  });
- function goTo(index){workoutSlideIndex=Math.max(0,Math.min(slides.length-1,index));track.scrollTo({left:slides[workoutSlideIndex].offsetLeft-track.offsetLeft,behavior:'smooth'});updateNav()}
+ function goTo(index){workoutSlideIndex=Math.max(0,Math.min(slides.length-1,index));persistSessionPosition();track.scrollTo({left:slides[workoutSlideIndex].offsetLeft-track.offsetLeft,behavior:'smooth'});updateNav()}
  function updateNav(){count.textContent=(workoutSlideIndex+1)+' / '+slides.length+' exercices';fill.style.width=((workoutSlideIndex+1)/slides.length*100)+'%';prev.disabled=workoutSlideIndex===0;next.textContent=workoutSlideIndex===slides.length-1?'FIN DE SÉANCE':'SUIVANT →';next.disabled=workoutSlideIndex===slides.length-1}
  prev.onclick=()=>goTo(workoutSlideIndex-1);next.onclick=()=>goTo(workoutSlideIndex+1);
- let scrollFrame=false;track.addEventListener('scroll',()=>{if(scrollFrame)return;scrollFrame=true;requestAnimationFrame(()=>{const center=track.scrollLeft+track.clientWidth/2;let nearest=0,best=Infinity;slides.forEach((slide,i)=>{const d=Math.abs(slide.offsetLeft+slide.offsetWidth/2-center);if(d<best){best=d;nearest=i}});workoutSlideIndex=nearest;updateNav();scrollFrame=false})},{passive:true});
+ let scrollFrame=false;track.addEventListener('scroll',()=>{if(scrollFrame)return;scrollFrame=true;requestAnimationFrame(()=>{const center=track.scrollLeft+track.clientWidth/2;let nearest=0,best=Infinity;slides.forEach((slide,i)=>{const d=Math.abs(slide.offsetLeft+slide.offsetWidth/2-center);if(d<best){best=d;nearest=i}});workoutSlideIndex=nearest;persistSessionPosition();updateNav();scrollFrame=false})},{passive:true});
  updateNav();
  const first=DATA.p[selected][3][0]?.[4].find(x=>DATA.ph[x[0]]===phaseSelect.value);$('phaseInfo').textContent=first?'Charges prescrites · phase sélectionnée.':'Saisis directement tes performances, série par série.';
  restoreWorkoutDraft();
@@ -954,12 +966,12 @@ DATA.t.forEach(t=>{const div=document.createElement('details');div.className='te
 
 /* Navigation principale HÉRITAGE */
 function updateHomePanel(){const w=DATA.p[selected];$('homeSessionName').textContent=removeWeekdayLabels(w[0]);$('homeSessionMeta').textContent='Séance '+(names.indexOf(selected)+1)+' / '+names.length;$('homeSessions').textContent=history.length;$('homeRecords').textContent=$('personalRecords').children.length||0;const homeChanges=[...new Set(history.flatMap(s=>(s.items||[]).map(x=>x.name)))].map(name=>{const entries=exerciseHistory(name).filter(x=>Number.isFinite(x.load));return entries.length>1&&entries[0].load>0?((entries[entries.length-1].load-entries[0].load)/entries[0].load)*100:null}).filter(x=>x!==null);const homeAvg=homeChanges.length?homeChanges.reduce((a,b)=>a+b,0)/homeChanges.length:0;$('homeProgress').textContent=homeChanges.length?(homeAvg>=0?'+':'')+Math.round(homeAvg)+' %':'—';}
- $('homeStart').onclick=$('homeStartCta').onclick=()=>{sessionInProgress=true;setView('training');document.body.classList.add('session-selected');renderWorkout();};
+ $('homeStart').onclick=$('homeStartCta').onclick=()=>{sessionInProgress=true;workoutSlideIndex=0;persistSessionPosition();setView('training');document.body.classList.add('session-selected');renderWorkout();};
  $('homeProgram').onclick=()=>setView('training');$('homeProgressLink').onclick=()=>setView('progression');
  let progressTab='general';
  document.querySelectorAll('.progress-tab').forEach(button=>button.addEventListener('click',()=>{progressTab=button.dataset.progressTab;document.body.dataset.progressTab=progressTab;document.querySelectorAll('.progress-tab').forEach(b=>b.classList.toggle('active',b===button));}));
  document.body.dataset.progressTab='general';
- $('sessionBack').onclick=()=>{sessionInProgress=false;document.body.classList.remove('session-selected');setView('training');};
+ $('sessionBack').onclick=()=>{sessionInProgress=false;workoutSlideIndex=0;try{localStorage.removeItem(SESSION_STATE_KEY)}catch(e){}document.body.classList.remove('session-selected');setView('training');};
  function setView(view,animate=true){
  document.body.dataset.view=view;
  if(animate){
@@ -981,7 +993,7 @@ function updateHomePanel(){const w=DATA.p[selected];$('homeSessionName').textCon
   button.classList.toggle('active',active);
   button.setAttribute('aria-current',active?'page':'false');
  });
- if(view==='home')updateHomePanel();window.scrollTo({top:0,behavior:'smooth'});
+ if(sessionInProgress)persistSessionPosition();if(view==='home')updateHomePanel();window.scrollTo({top:0,behavior:'smooth'});
 }
 document.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('click',()=>setView(button.dataset.view)));
 document.body.dataset.view='home';updateHomePanel();
