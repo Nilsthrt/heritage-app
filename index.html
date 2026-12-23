@@ -1025,7 +1025,10 @@ function homeDateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padSta
 function monthSessionLabel(value){
  if(value==='RUNNING')return 'Running';
  if(value==='Repos')return 'Repos';
- return DATA.p[value]?removeWeekdayLabels(DATA.p[value][0]):value;
+ const shortLabels={PUSH:'Push',PULL:'Pull',LEGS:'Legs',UPPER:'Upper',LOWER:'Lower'};
+ if(shortLabels[value])return shortLabels[value];
+ const raw=DATA.p[value]?removeWeekdayLabels(DATA.p[value][0]):value;
+ return raw.replace(/\s*\(\s*quadriceps\s*\)/i,'').replace(/\s*postérieur\s*/i,' ').replace(/\s{2,}/g,' ').trim();
 }
 let monthPickerOverlay=null;
 function closeMonthSessionPicker(){
