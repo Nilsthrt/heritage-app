@@ -721,13 +721,13 @@ html body .app-nav{position:fixed!important;top:auto!important;right:0!important
 .month-running-option.is-selected{border-color:rgba(239,68,68,.7)!important}
 
 /* Alignement fixe des chiffres du calendrier, avec ou sans pastille Running */
-.home-month .home-month-day{
+.home-month-day{
  display:grid!important;
  grid-template-rows:18px minmax(0,1fr) 8px!important;
  align-content:stretch!important;
  justify-items:center!important;
  gap:2px!important;
 }
-.home-month .home-month-day > strong{grid-row:1!important;align-self:center!important;margin:0!important;}
-.home-month .home-month-day > span:not(.home-running-dot){grid-row:2!important;align-self:center!important;}
-.home-month .home-month-day > .home-running-dot{grid-row:3!important;align-self:center!important;justify-self:center!important;}
+.home-month-day > strong{grid-row:1!important;align-self:center!important;margin:0!important;}
+.home-month-day > span:not(.home-running-dot){grid-row:2!important;align-self:center!important;}
+.home-month-day > .home-running-dot{grid-row:3!important;align-self:center!important;justify-self:center!important;}
