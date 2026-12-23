@@ -220,5 +220,4 @@ body[data-view="training"].session-selected .rest-timer-controls button:first-of
 body[data-view="training"].session-selected .rest-timer-controls button:nth-of-type(2){display:none!important}body[data-view="training"].session-selected .rest-timer-controls button:last-of-type{background:#1b304a!important;color:#fff!important;border:0!important;border-radius:50%!important;width:42px!important;height:42px!important}
 body[data-view="training"].session-selected .exercise-nav{margin:14px 0 0!important;display:flex!important}
 body[data-view="training"].session-selected .exercise-nav button{min-height:46px!important;font-size:12px!important}
-body[data-view="training"].session-selected #save{display:none!important}
 body[data-view="progression"] .stat:nth-child(2) .stat-value{white-space:nowrap}
