@@ -795,10 +795,12 @@ function restoreWorkoutDraft(){
 $('exercises').addEventListener('input',saveWorkoutDraft);
 $('exercises').addEventListener('change',saveWorkoutDraft);
 $('notes').addEventListener('input',saveWorkoutDraft);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveWorkoutDraft()});
+window.addEventListener('pagehide',saveWorkoutDraft);
 function renderWorkout(){
   const sessionDetails=$('sessionDetails');if(sessionDetails)sessionDetails.open=false;
  const box=$('exercises');box.replaceChildren();workoutSlideIndex=0;const phaseLabel=phaseSelect.previousElementSibling;
- if(selected==='RUNNING'){$('title').textContent='RUNNING';$('description').textContent='Enregistre ta sortie course à pied.';$('sessionSummary').textContent='DÉTAILS DE RUNNING';if(phaseLabel)phaseLabel.style.display='none';phaseSelect.style.display='none';$('phaseInfo').style.display='none';const form=document.createElement('div');[['Distance parcourue (km)','runningKm','ex. 8,5','number'],['Temps réalisé','runningTime','ex. 00:42:30','text'],['Allure moyenne (min/km)','runningPace','ex. 5:00','text']].forEach(([label,id,placeholder,type])=>{const wrap=document.createElement('div');const l=document.createElement('label');l.htmlFor=id;l.textContent=label;const input=document.createElement('input');input.id=id;input.type=type;if(type==='number'){input.min='0';input.step='0.01'}input.placeholder=placeholder;wrap.append(l,input);form.append(wrap)});box.append(form);return;}if(phaseLabel)phaseLabel.style.display='';phaseSelect.style.display='';$('phaseInfo').style.display='';
+ if(selected==='RUNNING'){$('title').textContent='RUNNING';$('description').textContent='Enregistre ta sortie course à pied.';$('sessionSummary').textContent='DÉTAILS DE RUNNING';if(phaseLabel)phaseLabel.style.display='none';phaseSelect.style.display='none';$('phaseInfo').style.display='none';const form=document.createElement('div');[['Distance parcourue (km)','runningKm','ex. 8,5','number'],['Temps réalisé','runningTime','ex. 00:42:30','text'],['Allure moyenne (min/km)','runningPace','ex. 5:00','text']].forEach(([label,id,placeholder,type])=>{const wrap=document.createElement('div');const l=document.createElement('label');l.htmlFor=id;l.textContent=label;const input=document.createElement('input');input.id=id;input.type=type;if(type==='number'){input.min='0';input.step='0.01'}input.placeholder=placeholder;wrap.append(l,input);form.append(wrap)});box.append(form);restoreWorkoutDraft();return;}if(phaseLabel)phaseLabel.style.display='';phaseSelect.style.display='';$('phaseInfo').style.display='';
  const w=DATA.p[selected];$('title').textContent=removeWeekdayLabels(w[0]);$('description').textContent=removeWeekdayLabels(w[2]);$('sessionSummary').textContent='DÉTAILS DE '+removeWeekdayLabels(w[0]);
  const track=document.createElement('div');track.className='exercise-track';track.id='exerciseTrack';
  const progress=document.createElement('div');progress.className='exercise-progress';
@@ -832,6 +834,7 @@ function renderWorkout(){
  let scrollFrame=false;track.addEventListener('scroll',()=>{if(scrollFrame)return;scrollFrame=true;requestAnimationFrame(()=>{const center=track.scrollLeft+track.clientWidth/2;let nearest=0,best=Infinity;slides.forEach((slide,i)=>{const d=Math.abs(slide.offsetLeft+slide.offsetWidth/2-center);if(d<best){best=d;nearest=i}});workoutSlideIndex=nearest;updateNav();scrollFrame=false})},{passive:true});
  updateNav();
  const first=DATA.p[selected][3][0]?.[4].find(x=>DATA.ph[x[0]]===phaseSelect.value);$('phaseInfo').textContent=first?'Charges prescrites · phase sélectionnée.':'Saisis directement tes performances, série par série.';
+ restoreWorkoutDraft();
 }
 phaseSelect.onchange=()=>{saveWorkoutDraft();renderWorkout()};
 function renderHistory(){
