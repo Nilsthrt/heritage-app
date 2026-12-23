@@ -1057,7 +1057,7 @@ function updateHomePanel(){
   const weekdays=['LUNDI','MARDI','MERCREDI','JEUDI','VENDREDI','SAMEDI','DIMANCHE'];
   const shortDays=['LUN','MAR','MER','JEU','VEN','SAM','DIM'];
   const types=weekdays.map(day=>{
-   const match=Object.entries(DATA.p).find(([key,w])=>new RegExp('\\\\b'+day+'\\\\b','i').test(String(w[0]||key)));
+   const match=Object.entries(DATA.p).find(([key,w])=>new RegExp('\\b'+day+'\\b','i').test(String(w[0]||key)));
    if(match){const name=match[0];return {name,label:removeWeekdayLabels(match[1][0])||name};}
    const run=Object.keys(DATA.p).find(k=>/RUNNING/i.test(k));
    return run&&day==='DIMANCHE'?{name:run,label:'RUNNING'}:null;
