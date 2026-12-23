@@ -189,6 +189,7 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 .nav-item.active .nav-icon{color:#e1c28a}
 .nav-item:active{transform:scale(.97)}
 body[data-view="training"] #calendarPanel,body[data-view="history"] #calendarPanel,body[data-view="guide"] #calendarPanel{display:none}
+body[data-view="training"]:not(.session-selected) #workoutPanel{display:none}
 body[data-view="training"] .hero,body[data-view="training"] .cycle-banner{display:none}
 body[data-view="training"].session-selected #dayPicker{display:none}\nbody[data-view="home"] #workoutPanel,body[data-view="home"] #historyPanel,body[data-view="home"] #techniquesPanel,body[data-view="home"] #rulesPanel{display:none}
 body[data-view="home"] #dayPicker,body[data-view="home"] .foot{display:none}
