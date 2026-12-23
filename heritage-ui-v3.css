@@ -519,3 +519,22 @@ body[data-view="profile"] main > :not(#profilePanel),
 body[data-view="history"] main > :not(#historyPanel){
   flex:0 0 auto;
 }
+
+/* Navigation HÉRITAGE — position basse identique sur toutes les rubriques */
+.app-nav{
+  position:fixed!important;
+  top:auto!important;
+  bottom:env(safe-area-inset-bottom, 0px)!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  margin:0!important;
+  z-index:99999!important;
+}
+body[data-view="home"] .app-nav,
+body[data-view="training"] .app-nav,
+body[data-view="progression"] .app-nav,
+body[data-view="guide"] .app-nav,
+body[data-view="profile"] .app-nav,
+body[data-view="history"] .app-nav{
+  bottom:env(safe-area-inset-bottom, 0px)!important;
+}
