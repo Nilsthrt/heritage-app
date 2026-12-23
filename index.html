@@ -412,6 +412,24 @@ select:focus,input:focus,textarea:focus{border-color:#d2b77d;box-shadow:0 0 0 3p
 .rest-timer-controls span{font-size:10px;color:var(--muted);margin-right:auto}
 .rest-timer-controls button{width:auto;min-width:62px;padding:9px 10px;margin:0;font-size:9px}
 .rest-timer-controls button:disabled{opacity:.4}
+.exercise-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;gap:0;scrollbar-width:none;margin:0 -2px;padding:0 2px 8px}
+.exercise-track::-webkit-scrollbar{display:none}
+.exercise-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;box-sizing:border-box;padding:14px 2px 8px;border:0;overflow:visible}
+.exercise-progress{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;margin:12px 0 4px}
+.exercise-count{font-size:10px;letter-spacing:.13em;color:#dfc58f;font-weight:800}
+.exercise-progress-bar{height:4px;border-radius:9px;background:#293343;overflow:hidden;grid-column:1/-1;grid-row:2}
+.exercise-progress-bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#315c91,#c6a66a,#b63b45);transition:width .2s}
+.exercise-nav{display:flex;gap:6px;grid-column:1/-1;grid-row:3}
+.exercise-nav button{flex:1;width:auto;margin:0;padding:10px 8px;font-size:10px}
+.exercise-nav button:disabled{opacity:.35}
+.exercise-slide-top{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.exercise-number{font-size:9px;letter-spacing:.18em;color:#c6a66a;font-weight:800}
+.exercise-title{font-size:21px;line-height:1.2}
+.exercise-art{height:142px;border-radius:13px;margin:10px 0 12px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:12px;background:radial-gradient(ellipse at 70% 20%,rgba(198,166,106,.24),transparent 45%),linear-gradient(130deg,#1c2d43,#0b111a 65%,#3a2029);border:1px solid rgba(198,166,106,.22)}
+.exercise-art:before{content:"";position:absolute;width:125px;height:125px;border:1px solid rgba(226,201,148,.32);border-radius:50%;right:16%;top:5px;box-shadow:0 0 0 16px rgba(226,201,148,.035),0 0 0 34px rgba(226,201,148,.025)}
+.exercise-art:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.045) 50%,transparent 70%);pointer-events:none}
+.exercise-art span{position:relative;z-index:1;font-size:9px;letter-spacing:.2em;color:#e4d2ae}
+@media(min-width:650px){.exercise-art{height:190px}.exercise-nav{grid-column:2;grid-row:1}.exercise-progress-bar{grid-column:1/-1;grid-row:2}}
 </style>
 </head>
 <body>
@@ -531,23 +549,45 @@ function buildRestTimer(ex,section){
  reset.onclick=()=>{stop();state.remaining=Number(duration.value)||60;time.classList.remove('finished');render();};
  top.append(label,time);controls.append(duration,unit,start,pause,reset);wrap.append(top,controls);render();return wrap;
 }
+let workoutSlideIndex=0;
 function renderWorkout(){
- const w=DATA.p[selected];$('title').textContent=w[0];$('description').textContent=w[2];const box=$('exercises');box.replaceChildren();
+ const w=DATA.p[selected];$('title').textContent=w[0];$('description').textContent=w[2];
+ const box=$('exercises');box.replaceChildren();workoutSlideIndex=0;
+ const track=document.createElement('div');track.className='exercise-track';track.id='exerciseTrack';
+ const progress=document.createElement('div');progress.className='exercise-progress';
+ const count=document.createElement('span');count.className='exercise-count';
+ const bar=document.createElement('div');bar.className='exercise-progress-bar';const fill=document.createElement('span');bar.append(fill);
+ const nav=document.createElement('div');nav.className='exercise-nav';
+ const prev=document.createElement('button');prev.type='button';prev.className='secondary';prev.textContent='← PRÉCÉDENT';
+ const next=document.createElement('button');next.type='button';next.className='primary';next.textContent='SUIVANT →';
+ nav.append(prev,next);progress.append(count,bar,nav);box.append(progress,track);
+ const slides=[];
  w[3].forEach((ex,i)=>{
-  const section=document.createElement('div');section.className='exercise';
-  const title=document.createElement('strong');title.textContent=(i+1)+'. '+ex[0];section.append(title);
+  const section=document.createElement('article');section.className='exercise exercise-slide';
+  const top=document.createElement('div');top.className='exercise-slide-top';
+  const number=document.createElement('span');number.className='exercise-number';number.textContent='EXERCICE '+String(i+1).padStart(2,'0');
+  const title=document.createElement('strong');title.className='exercise-title';title.textContent=ex[0];top.append(number,title);section.append(top);
+  const art=document.createElement('div');art.className='exercise-art';art.setAttribute('role','img');art.setAttribute('aria-label','Illustration de '+ex[0]);
+  const artLabel=document.createElement('span');artLabel.textContent='HÉRITAGE · TRAINING';art.append(artLabel);section.append(art);
   const meta=document.createElement('div');meta.className='meta';
   [['OBJECTIF',ex[1]],['TEMPO / REPOS',ex[2]],['TECHNIQUE',ex[3]]].forEach(([k,v])=>{const pill=document.createElement('span');pill.className='pill';pill.innerHTML='<b>'+esc(k)+'</b> '+esc(v||'—');meta.append(pill)});section.append(meta);
   section.append(buildRestTimer(ex,section));
   const table=document.createElement('table');table.className='sets entry-sets';table.innerHTML='<thead><tr><th>Série</th><th>Charge (kg)</th><th>Répétitions</th><th>Note</th><th>✓</th></tr></thead>';
-  const body=document.createElement('tbody');const prescribed=selectedRows(ex);const count=Math.max(3,prescribed.length);
-  for(let n=1;n<=count;n++)body.append(makeSetRow(n,{}));
+  const body=document.createElement('tbody');const prescribed=selectedRows(ex);const rows=Math.max(3,prescribed.length);
+  for(let n=1;n<=rows;n++)body.append(makeSetRow(n,{}));
   table.append(body);section.append(table);
   const add=document.createElement('button');add.type='button';add.className='secondary add-set';add.textContent='+ AJOUTER UNE SÉRIE';add.onclick=()=>body.append(makeSetRow(body.children.length+1,{}));section.append(add);
-  const advice=document.createElement('div');advice.className='coach-tip';advice.innerHTML='<strong>CONSEIL DE PROGRESSION</strong><br>'+esc(progressionAdvice(ex));section.append(advice);box.append(section);
+  const advice=document.createElement('div');advice.className='coach-tip';advice.innerHTML='<strong>CONSEIL DE PROGRESSION</strong><br>'+esc(progressionAdvice(ex));section.append(advice);
+  track.append(section);slides.push(section);
  });
+ function goTo(index){workoutSlideIndex=Math.max(0,Math.min(slides.length-1,index));track.scrollTo({left:slides[workoutSlideIndex].offsetLeft-track.offsetLeft,behavior:'smooth'});updateNav()}
+ function updateNav(){count.textContent='EXERCICE '+(workoutSlideIndex+1)+' / '+slides.length;fill.style.width=((workoutSlideIndex+1)/slides.length*100)+'%';prev.disabled=workoutSlideIndex===0;next.textContent=workoutSlideIndex===slides.length-1?'FIN DE SÉANCE':'SUIVANT →';next.disabled=workoutSlideIndex===slides.length-1}
+ prev.onclick=()=>goTo(workoutSlideIndex-1);next.onclick=()=>goTo(workoutSlideIndex+1);
+ let scrollFrame=false;track.addEventListener('scroll',()=>{if(scrollFrame)return;scrollFrame=true;requestAnimationFrame(()=>{const center=track.scrollLeft+track.clientWidth/2;let nearest=0,best=Infinity;slides.forEach((slide,i)=>{const d=Math.abs(slide.offsetLeft+slide.offsetWidth/2-center);if(d<best){best=d;nearest=i}});workoutSlideIndex=nearest;updateNav();scrollFrame=false})},{passive:true});
+ updateNav();
  const first=DATA.p[selected][3][0]?.[4].find(x=>DATA.ph[x[0]]===phaseSelect.value);$('phaseInfo').textContent=first?'Charges prescrites · phase sélectionnée.':'Saisis directement tes performances, série par série.';
-}phaseSelect.onchange=renderWorkout;
+}
+phaseSelect.onchange=renderWorkout;
 function renderHistory(){
  const box=$('history');box.replaceChildren();
  if(!history.length){const p=document.createElement('p');p.className='empty';p.textContent='Aucune séance enregistrée.';box.append(p);renderDashboard();return}
