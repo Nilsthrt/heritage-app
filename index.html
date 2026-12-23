@@ -1085,7 +1085,7 @@ function openMonthSessionPicker(key,date){
  const grid=document.createElement('div');grid.className='month-session-options';
  const icons={PUSH:'↗',PULL:'↙',LEGS:'◆',UPPER:'◇',LOWER:'⬡',Repos:'○'};
  const descriptions={PUSH:'Pectoraux · épaules · triceps',PULL:'Dos · biceps',LEGS:'Jambes · fessiers',UPPER:'Haut du corps',LOWER:'Bas du corps',Repos:'Récupération'};
- names.filter(value=>value!=='RUNNING').forEach(value=>{
+ ['Repos',...names.filter(value=>value!=='RUNNING'&&value!=='Repos')].forEach(value=>{
   const button=document.createElement('button');button.type='button';button.className='month-session-option'+(current.session===value?' is-selected':'');
   const icon=document.createElement('span');icon.className='month-option-icon';icon.textContent=icons[value]||'＋';
   const info=document.createElement('span');info.className='month-option-copy';
