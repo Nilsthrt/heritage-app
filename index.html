@@ -1,1 +1,324 @@
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101a2c">
+<title>HÉRITAGE</title>
+<style>
+:root{--bg:#0b1220;--panel:#142238;--blue:#244d89;--red:#bd3947;--muted:#9eacc0;--line:#293c58}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f5f6fa;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+header{background:#142744;padding:22px 18px;border-bottom:3px solid var(--red)}
+.logo{font-size:28px;font-weight:900;letter-spacing:4px}
+.flag{display:flex;height:4px;margin-top:10px}
+.flag span{flex:1}.flag span:nth-child(1){background:#244d89}.flag span:nth-child(2){background:white}.flag span:nth-child(3){background:#bd3947}
+header p{color:#c4cede;font-size:11px;letter-spacing:2px}
+main{padding:18px 16px 110px;max-width:700px;margin:auto}
+h1{font-size:27px}h2{font-size:21px}
+p{color:var(--muted)}
+.card,.exercise{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px;margin:13px 0}
+button{background:var(--blue);color:white;border:0;border-radius:10px;padding:13px;font-size:15px;font-weight:650}
+button.secondary{background:#26364d}
+button.danger{background:#71323d}
+.action{width:100%;margin-top:10px}
+.page{display:none}.page.active{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;background:#142238;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 2px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:transparent;padding:9px 4px;font-size:11px}
+nav button.active{color:#ff8991}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tag{font-size:11px;color:#dbe6f5;background:#263b59;border-radius:20px;padding:5px 9px}
+input,textarea{background:#0b1729;border:1px solid #40516b;color:white;border-radius:9px;padding:11px;width:100%;font-size:16px;min-width:0}
+textarea{min-height:85px}
+label{font-size:12px;color:#b9c7d9;display:block;margin:8px 0 5px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.progress{height:9px;background:#34445c;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress span{display:block;height:100%;background:#e8edf5;width:0}
+.set{display:grid;grid-template-columns:30px 1fr 1fr;gap:7px;align-items:center;margin:9px 0}
+.set input{text-align:center;padding:11px 4px}
+.small{font-size:12px}
+.hidden{display:none!important}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">HÉRITAGE</div>
+ <div class="flag"><span></span><span></span><span></span></div>
+ <p>FORCE · DISCIPLINE · PROGRESSION</p>
+</header>
+
+<main>
+<section id="accueil" class="page active">
+ <p class="small">TON CARNET D'ENTRAÎNEMENT</p>
+ <h1>Prêt à t'entraîner ?</h1>
+ <div class="card">
+  <span class="tag">PROGRAMME OVERREACHING</span>
+  <h2>Push · Pull · Legs · Upper · Lower</h2>
+  <button class="action" onclick="show('entrainement')">Commencer</button>
+ </div>
+ <div class="grid">
+  <div class="card"><p class="small">SÉANCES</p><h2 id="count">0</h2></div>
+  <div class="card"><p class="small">TONNAGE TOTAL</p><h2 id="tonnage">0 kg</h2></div>
+ </div>
+ <div class="card">
+  <h3>Dernière séance</h3>
+  <p id="last">Aucune séance enregistrée.</p>
+ </div>
+</section>
+
+<section id="entrainement" class="page">
+ <h1>Entraînement</h1>
+ <p>Choisis librement ta séance.</p>
+ <div id="sessions"></div>
+ <div id="workout" class="hidden">
+  <button class="secondary" onclick="back()">← Retour</button>
+  <h2 id="workoutName"></h2>
+  <p id="muscles"></p>
+  <div class="row"><strong>Progression</strong><strong id="percent">0 %</strong></div>
+  <div class="progress"><span id="bar"></span></div>
+  <p id="counter" class="small"></p>
+  <div id="exerciseArea"></div>
+  <div class="card">
+   <h3>Chronomètre de repos</h3>
+   <h2 id="timer">00:00</h2>
+   <div class="grid">
+    <button class="secondary" onclick="startTimer()">Démarrer</button>
+    <button class="secondary" onclick="stopTimer()">Arrêter</button>
+    <button class="secondary" onclick="adjust(-15)">-15 s</button>
+    <button class="secondary" onclick="adjust(15)">+15 s</button>
+   </div>
+  </div>
+  <button class="danger action" onclick="cancelWorkout()">Abandonner</button>
+ </div>
+</section>
+
+<section id="calendrier" class="page">
+ <h1>Calendrier</h1>
+ <p>Historique des séances terminées.</p>
+ <div id="calendar"></div>
+</section>
+
+<section id="bilans" class="page">
+ <h1>Bilans de séances</h1>
+ <div id="reports"></div>
+</section>
+
+<section id="profil" class="page">
+ <h1>Mon profil</h1>
+ <div class="card">
+  <label>Poids actuel (kg)</label>
+  <input id="weight" type="number" step="0.1" placeholder="70">
+  <button class="action" onclick="saveWeight()">Enregistrer</button>
+ </div>
+ <div class="card">
+  <h3>Mon programme</h3>
+  <p>Overreaching · Push / Pull / Legs / Upper / Lower</p>
+ </div>
+</section>
+</main>
+
+<nav>
+ <button class="active" onclick="show('accueil',this)">Accueil</button>
+ <button onclick="show('entrainement',this)">Séances</button>
+ <button onclick="show('calendrier',this)">Calendrier</button>
+ <button onclick="show('bilans',this)">Bilans</button>
+ <button onclick="show('profil',this)">Profil</button>
+</nav>
+
+<script>
+const programs=[
+{name:"Push",muscles:"Pectoraux · Épaules · Triceps",ex:[
+["Développé incliné haltères","6-8 reps",3],
+["Pec deck / Butterfly","10-12 reps",4],
+["Écartés câble bas vers haut","10-12 reps",3],
+["Développé épaules haltères assis","8-10 reps",4],
+["Élévations latérales câble","15+5+5+5+5",1],
+["Pushdown câble","10-12 reps",3],
+["Extension triceps overhead câble","10-12 reps",3]]},
+{name:"Pull",muscles:"Dos · Biceps · Abdominaux",ex:[
+["Tractions prise large","Cluster",4],
+["Rowing barre pronation","6-8 reps",5],
+["Rowing haltère unilatéral","8-10 reps",3],
+["Face pull câble","12-15 reps",3],
+["Curl haltères incliné","8-10 reps",3],
+["Curl marteau câble","Myo-reps",1],
+["Crunch poulie haute","15-20 reps",3]]},
+{name:"Legs",muscles:"Quadriceps · Ischios · Abdominaux",ex:[
+["Squat barre haut","5-6 reps",5],
+["Presse à cuisses","8-10 reps",4],
+["Leg extension","Myo-reps",1],
+["Leg curl allongé","8-10 reps",3],
+["Relevés de jambes suspension","15-20 reps",3]]},
+{name:"Upper",muscles:"Épaules · Pectoraux · Dos · Bras",ex:[
+["Développé militaire haltères","6-8 reps",4],
+["Développé incliné barre","6-8 reps",3],
+["Tirage vertical prise neutre","6-8 reps",4],
+["Rowing machine","8-10 reps",4],
+["Élévations latérales haltères","12-15 reps",3],
+["Élévations latérales câble","12-15 reps",3],
+["Curl EZ barre","6-8 reps",3],
+["Skull crushers EZ barre","8-10 reps",3]]},
+{name:"Lower",muscles:"Ischios · Fessiers · Abdominaux",ex:[
+["Soulevé de terre roumain","6-8 reps",4],
+["Hip thrust barre","8-10 reps",4],
+["Bulgarian split squat","8-10 reps",3],
+["Leg curl assis","8-10 reps",3],
+["Abduction câble","Myo-reps",1],
+["Gainage dynamique","30-45 sec",3]]}
+];
+
+let history=JSON.parse(localStorage.getItem("heritageHistory")||"[]");
+let current=null,index=0,sets=[],started=null,timer=0,interval=null;
+
+function save(){
+ localStorage.setItem("heritageHistory",JSON.stringify(history));
+}
+function show(id,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ else document.querySelectorAll("nav button")[["accueil","entrainement","calendrier","bilans","profil"].indexOf(id)].classList.add("active");
+ if(id==="accueil")renderHome();
+ if(id==="calendrier")renderCalendar();
+ if(id==="bilans")renderReports();
+}
+function renderHome(){
+ document.getElementById("count").textContent=history.length;
+ let total=history.reduce((a,b)=>a+b.tonnage,0);
+ document.getElementById("tonnage").textContent=Math.round(total).toLocaleString("fr-FR")+" kg";
+ document.getElementById("last").textContent=history.length?history[history.length-1].name+" · "+new Date(history[history.length-1].date).toLocaleDateString("fr-FR"):"Aucune séance enregistrée.";
+}
+function renderSessions(){
+ document.getElementById("sessions").innerHTML=programs.map((p,i)=>`
+ <div class="card">
+ <div class="row"><h3>${p.name}</h3><span class="tag">${p.ex.length} exercices</span></div>
+ <p>${p.muscles}</p>
+ <button onclick="begin(${i})">Commencer ${p.name}</button>
+ </div>`).join("");
+}
+function begin(i){
+ current=programs[i];index=0;started=new Date();
+ sets=current.ex.map(e=>Array.from({length:e[2]},()=>({load:"",reps:"",done:false})));
+ document.getElementById("sessions").classList.add("hidden");
+ document.getElementById("workout").classList.remove("hidden");
+ document.getElementById("workoutName").textContent=current.name;
+ document.getElementById("muscles").textContent=current.muscles;
+ renderExercise();
+}
+function back(){
+ document.getElementById("workout").classList.add("hidden");
+ document.getElementById("sessions").classList.remove("hidden");
+}
+function renderExercise(){
+ let total=sets.reduce((a,s)=>a+s.length,0);
+ let done=sets.reduce((a,s)=>a+s.filter(x=>x.done).length,0);
+ let pct=Math.round(done/total*100);
+ document.getElementById("percent").textContent=pct+" %";
+ document.getElementById("bar").style.width=pct+"%";
+ document.getElementById("counter").textContent="Exercice "+(index+1)+" sur "+current.ex.length+" · "+done+"/"+total+" séries validées";
+ let e=current.ex[index];
+ let rows=sets[index].map((s,j)=>`
+ <div class="set">
+ <strong>${j+1}</strong>
+ <input type="number" min="0" step="0.5" placeholder="kg" value="${s.load}" onchange="update(${j},'load',this.value)">
+ <input type="number" min="0" placeholder="Reps" value="${s.reps}" onchange="update(${j},'reps',this.value)">
+ </div>`).join("");
+ document.getElementById("exerciseArea").innerHTML=`
+ <div class="exercise">
+ <span class="tag">${e[2]} séries</span>
+ <h2>${e[0]}</h2><p>Cible : ${e[1]}</p>
+ <div class="row"><span class="small">Série</span><span class="small">Charge (kg)</span><span class="small">Répétitions</span></div>
+ ${rows}
+ <button class="action" onclick="validateExercise()">Valider l'exercice</button>
+ </div>`;
+}
+function update(j,key,value){sets[index][j][key]=value;}
+function validateExercise(){
+ if(sets[index].some(s=>s.load===""||s.reps==="")){
+ alert("Renseigne la charge et les répétitions de toutes les séries.");
+ return;
+ }
+ sets[index].forEach(s=>s.done=true);
+ if(index<current.ex.length-1){index++;renderExercise();}
+ else finish();
+}
+function finish(){
+ stopTimer();
+ let tonnage=0;
+ current.ex.forEach((e,i)=>sets[i].forEach(s=>tonnage+=Number(s.load)*Number(s.reps)));
+ let end=new Date();
+ history.push({
+ id:Date.now(),name:current.name,date:end.toISOString(),
+ start:started.toISOString(),duration:Math.round((end-started)/60000),
+ tonnage,sets:JSON.parse(JSON.stringify(sets)),notes:""
+ });
+ save();current=null;
+ document.getElementById("workout").classList.add("hidden");
+ document.getElementById("sessions").classList.remove("hidden");
+ alert("Séance validée à 100 % ! Bilan enregistré.");
+ renderSessions();renderHome();show("bilans");
+}
+function cancelWorkout(){
+ if(confirm("Abandonner la séance ?")){
+ stopTimer();current=null;back();
+ }
+}
+function startTimer(){
+ stopTimer();
+ interval=setInterval(()=>{
+ if(timer>0){timer--;displayTimer();}
+ else stopTimer();
+ },1000);
+}
+function stopTimer(){clearInterval(interval);interval=null;}
+function adjust(n){timer=Math.max(0,timer+n);displayTimer();}
+function displayTimer(){
+ document.getElementById("timer").textContent=
+ String(Math.floor(timer/60)).padStart(2,"0")+":"+
+ String(timer%60).padStart(2,"0");
+}
+function renderCalendar(){
+ document.getElementById("calendar").innerHTML=history.length?
+ [...history].reverse().map(h=>`
+ <div class="card"><h3>${h.name}</h3>
+ <p>${new Date(h.date).toLocaleString("fr-FR")}</p>
+ <span class="tag">${h.duration} min</span>
+ <p>Tonnage : ${h.tonnage} kg</p></div>`).join(""):
+ '<div class="card">Aucune séance terminée.</div>';
+}
+function renderReports(){
+ document.getElementById("reports").innerHTML=history.length?
+ [...history].reverse().map(h=>`
+ <div class="card">
+ <h3>${h.name}</h3>
+ <p>${new Date(h.date).toLocaleDateString("fr-FR")}</p>
+ <div class="grid">
+ <div><p class="small">DURÉE</p><strong>${h.duration} min</strong></div>
+ <div><p class="small">TONNAGE</p><strong>${h.tonnage} kg</strong></div>
+ </div>
+ <p>Début : ${new Date(h.start).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</p>
+ <label>Notes personnelles</label>
+ <textarea id="note${h.id}" placeholder="Forme, fatigue, sommeil, pre-workout...">${h.notes||""}</textarea>
+ <button class="action" onclick="saveNote(${h.id})">Enregistrer mes notes</button>
+ </div>`).join(""):
+ '<div class="card">Tes bilans apparaîtront ici après tes séances.</div>';
+}
+function saveNote(id){
+ let h=history.find(x=>x.id===id);
+ h.notes=document.getElementById("note"+id).value;
+ save();alert("Notes enregistrées.");
+}
+function saveWeight(){
+ localStorage.setItem("heritageWeight",document.getElementById("weight").value);
+ alert("Poids enregistré.");
+}
+document.getElementById("weight").value=localStorage.getItem("heritageWeight")||"";
+renderSessions();renderHome();
+</script>
+</body>
+</html>
+
