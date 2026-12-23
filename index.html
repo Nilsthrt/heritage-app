@@ -706,7 +706,7 @@ function renderDays(){
  names.forEach(n=>{const b=document.createElement('button');b.className='day'+(n===selected?' active':'');b.textContent=n.toUpperCase();b.onclick=()=>showPreview(n);box.append(b)});
  const running=document.createElement('button');running.className='day'+(selected==='RUNNING'?' active':'');running.textContent='RUNNING';const hint=document.createElement('small');hint.textContent='Course · distance · temps · allure';running.append(hint);running.onclick=()=>showPreview('RUNNING');box.append(running);
  if(sessionInProgress){box.hidden=false;preview.hidden=true;}
-}(ex){return ex[4].filter(x=>DATA.ph[x[0]]===phaseSelect.value)}
+function selectedRows(ex){return ex[4].filter(x=>DATA.ph[x[0]]===phaseSelect.value)}
 
 function numericValue(v){const n=parseFloat(String(v??'').replace(',','.').replace(/[^0-9.,-]/g,''));return Number.isFinite(n)?n:NaN}
 function targetRepMax(v){const s=String(v??'');const range=s.match(/(\d+)\s*[-–à]\s*(\d+)/i);if(range)return Number(range[2]);const one=s.match(/\d+/);return one?Number(one[0]):NaN}
