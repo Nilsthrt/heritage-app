@@ -480,7 +480,7 @@ select:focus,input:focus,textarea:focus{border-color:#d2b77d;box-shadow:0 0 0 3p
 <h2 id="title">Séance</h2><div id="description" class="sub"></div>
 <label for="phase">PHASE</label><select id="phase"></select>
 <p id="phaseInfo" class="muted"></p>
-<label for="date">DATE</label><input id="date" type="date">
+<input id="date" type="hidden">
 <div id="exercises"></div>
 <label for="notes">NOTES</label><textarea id="notes" rows="3" placeholder="Sensations, énergie…"></textarea>
 <button class="primary" id="save">VALIDER LA SÉANCE</button>
@@ -743,7 +743,7 @@ $('save').onclick=()=>{
   const best=[...filled].reverse().find(x=>x.load!==''||x.reps!=='')||{};
   return {name:DATA.p[selected][3][i][0],load:best.load||'',reps:best.reps||'',note:'',done:filled.length>0&&filled.every(x=>x.done),sets:filled};
  });
- history.push({title:DATA.p[selected][0],date:$('date').value,phase:phaseSelect.value,items,notes:$('notes').value});
+ history.push({title:DATA.p[selected][0],date:todayISO(),phase:phaseSelect.value,items,notes:$('notes').value});
  if(persist()){renderHistory();$('notes').value='';alert('Séance enregistrée sur cet appareil.')}else history.pop();
 };
 DATA.t.forEach(t=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent=t[0];const p=document.createElement('p');p.className='muted';p.textContent=[t[1],t[2],t[3]].filter(Boolean).join(' · ');div.append(h,p);$('techniques').append(div)});DATA.i.forEach((x,i)=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent='Règle '+(i+1);const p=document.createElement('p');p.className='muted';p.textContent=x;div.append(h,p);$('rules').append(div)});renderDays();renderWorkout();renderHistory();renderDashboard();
