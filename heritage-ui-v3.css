@@ -702,3 +702,21 @@ html body .app-nav{position:fixed!important;top:auto!important;right:0!important
   box-sizing:border-box!important;
  }
 }
+
+
+/* HÉRITAGE — alignement vertical commun des rubriques hors accueil */
+@media screen and (max-width:600px){
+ html body[data-view]:not([data-view="home"]) main{
+  display:block!important;
+  box-sizing:border-box!important;
+  min-height:100dvh!important;
+  padding:clamp(125px,16vh,150px) 14px calc(110px + env(safe-area-inset-bottom))!important;
+  margin:0 auto!important;
+ }
+ html body[data-view]:not([data-view="home"]) main > section{
+  width:100%!important;
+  box-sizing:border-box!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+ }
+}
