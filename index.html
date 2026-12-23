@@ -598,7 +598,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 
 </style>
   <link rel="stylesheet" href="./heritage-refresh.css?v=2">
-  <link rel="stylesheet" href="./heritage-ui-v3.css?v=10">
+  <link rel="stylesheet" href="./heritage-ui-v3.css?v=20">
 </head>
 <body data-view="home">
 <header class="brand-header"><div class="logo">HÉRITAGE</div><div class="flag" aria-label="Bleu blanc rouge"><i></i><i></i><i></i></div><p>SI TU N’AS PAS TOUT DONNÉ,<br>C’EST QUE TU N’AS RIEN DONNÉ.</p></header>
@@ -1089,7 +1089,7 @@ function renderHomeMonth(){
  const today=homeDateKey(new Date());
  for(let i=0;i<42;i++){
   const d=new Date(start);d.setDate(start.getDate()+i);const key=homeDateKey(d),assignment=homeAssignments[key]||'';
-  const cell=document.createElement('button');cell.type='button';cell.className='home-week-day home-month-day'+(d.getMonth()!==m?' is-outside':'')+(key===today?' is-today':'')+(assignment?' has-workout':'');
+  const cell=document.createElement('button');cell.type='button';cell.className='home-week-day home-month-day'+(d.getMonth()!==m?' is-outside':'')+(key===today?' is-today':'')+(assignment?' has-workout':'')+(assignment==='Repos'?' is-rest':'');
   const num=document.createElement('strong');num.textContent=d.getDate();
   const label=document.createElement('span');label.textContent=assignment?monthSessionLabel(assignment):'＋ Ajouter';
   cell.append(num,label);
