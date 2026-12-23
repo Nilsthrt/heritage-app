@@ -506,35 +506,3 @@ body[data-view="home"] #homePanel #homeWeek{display:block!important;margin:0!imp
     align-self:stretch!important;
   }
 }
-
-/* HÉRITAGE — mise en page mobile unifiée des rubriques secondaires */
-@media screen and (max-width:600px){
-  html body[data-view]:not([data-view="home"]) main{
-    display:block!important;
-    position:relative!important;
-    width:100%!important;
-    max-width:760px!important;
-    min-height:100dvh!important;
-    height:auto!important;
-    margin:0 auto!important;
-    padding:clamp(168px,19vh,188px) 14px calc(112px + env(safe-area-inset-bottom))!important;
-    box-sizing:border-box!important;
-  }
-  html body[data-view]:not([data-view="home"]) main > section{
-    width:100%!important;
-    max-width:100%!important;
-    margin-left:auto!important;
-    margin-right:auto!important;
-    box-sizing:border-box!important;
-  }
-  html body[data-view]:not([data-view="home"]) main > .hero,
-  html body[data-view]:not([data-view="home"]) main > .cycle-banner{
-    display:none!important;
-  }
-  html body[data-view="training"].session-selected main{
-    padding-top:clamp(112px,15vh,140px)!important;
-  }
-  html body[data-view="training"].session-selected #workoutPanel{
-    margin-top:0!important;
-  }
-}
