@@ -549,6 +549,41 @@ function buildRestTimer(ex,section){
  reset.onclick=()=>{stop();state.remaining=Number(duration.value)||60;time.classList.remove('finished');render();};
  top.append(label,time);controls.append(duration,unit,start,pause,reset);wrap.append(top,controls);render();return wrap;
 }
+
+function buildExerciseIllustration(name){
+ const n=String(name||'').toLocaleLowerCase('fr');
+ let kind='generic',label='MOUVEMENT';
+ if(/traction|pull.?up|chin.?up/.test(n)){kind='pullup';label='TRACTIONS';}
+ else if(/développé.*(incliné|incline).*(haltère|dumbbell)|incliné.*haltère/.test(n)){kind='incline';label='DÉVELOPPÉ INCLINÉ';}
+ else if(/développé.*couché|bench.?press/.test(n)){kind='bench';label='DÉVELOPPÉ COUCHÉ';}
+ else if(/squat|presse à cuisse|leg press/.test(n)){kind='squat';label='JAMBES';}
+ else if(/curl|biceps/.test(n)){kind='curl';label='CURL BICEPS';}
+ else if(/rowing|tirage horizontal|row\b/.test(n)){kind='row';label='TIRAGE';}
+ else if(/développé militaire|shoulder press|élévation/.test(n)){kind='shoulder';label='ÉPAULES';}
+ else if(/soulevé de terre|deadlift|hip.?thrust/.test(n)){kind='deadlift';label='CHAÎNE POSTÉRIEURE';}
+ else if(/fente|lunge/.test(n)){kind='lunge';label='FENTES';}
+ else if(/extension.*triceps|push.?down|barre au front/.test(n)){kind='triceps';label='TRICEPS';}
+ const common='<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#172943"/><stop offset="1" stop-color="#080f1c"/></linearGradient></defs><rect x="1" y="1" width="318" height="188" rx="14" fill="url(#bg)" stroke="#bca16d" stroke-opacity=".35"/><path d="M18 160H302" stroke="#d8d0bd" stroke-opacity=".12"/><path d="M18 25H68" stroke="#244caa" stroke-width="3"/><path d="M68 25H118" stroke="#f1eee5" stroke-width="3"/><path d="M118 25H168" stroke="#d94b50" stroke-width="3"/>';
+ const person='stroke="#eee9dc" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+ const gold='stroke="#d0b078" stroke-width="4" stroke-linecap="round" fill="none"';
+ const art={
+ pullup:'<path '+gold+' d="M92 49H228M100 43V55M220 43V55"/><circle cx="160" cy="76" r="10" fill="#eee9dc"/><path '+person+' d="M160 87L160 119M160 94L128 65L112 50M160 94L192 65L208 50M160 119L143 145L132 158M160 119L177 145L188 158"/>',
+ incline:'<path '+gold+' d="M92 143L203 87M108 150L220 94M119 149V165M208 96V165"/><circle cx="143" cy="91" r="9" fill="#eee9dc"/><path '+person+' d="M151 98L187 116L211 130M153 100L129 115L111 123M187 116L196 91M211 130L224 111M129 115L108 145L94 151M187 116L178 143L162 151"/><path '+gold+' d="M183 79V99M175 79H191M216 99V119M208 99H224"/>',
+ bench:'<path '+gold+' d="M78 139H242M100 139V162M222 139V162"/><circle cx="145" cy="112" r="9" fill="#eee9dc"/><path '+person+' d="M154 117L190 125L211 137M154 117L130 130L108 139M190 125L197 99M211 137L226 153M130 130L113 150L98 153"/><path '+gold+' d="M105 68H215M112 60V76M208 60V76M160 68V83"/>',
+ squat:'<path '+gold+' d="M78 55H242M88 47V63M232 47V63"/><circle cx="160" cy="79" r="9" fill="#eee9dc"/><path '+person+' d="M160 90L160 119L137 138L110 147L94 147M160 119L185 137L211 146L229 146M160 96L142 77L130 64M160 96L178 77L190 64"/>',
+ curl:'<circle cx="160" cy="58" r="9" fill="#eee9dc"/><path '+person+' d="M160 68L160 119L145 151L132 160M160 119L175 151L188 160M160 82L133 98L139 70M160 82L187 98L181 70"/><path '+gold+' d="M126 64V77M119 64H133M174 64V77M167 64H181"/>',
+ row:'<path '+gold+' d="M80 145H240M99 145V160M222 145V160"/><circle cx="135" cy="76" r="9" fill="#eee9dc"/><path '+person+' d="M143 84L174 110L203 119M174 110L154 140L128 150M174 110L198 139L220 150M143 88L116 108L91 119M116 108L101 132"/><path '+gold+' d="M84 119H105M84 113V125M105 113V125"/>',
+ shoulder:'<circle cx="160" cy="88" r="9" fill="#eee9dc"/><path '+person+' d="M160 98L160 135L145 158M160 135L175 158M160 105L132 76L126 48M160 105L188 76L194 48"/><path '+gold+' d="M116 47H136M184 47H204M126 39V55M194 39V55"/>',
+ deadlift:'<circle cx="139" cy="62" r="9" fill="#eee9dc"/><path '+person+' d="M146 71L169 103L190 125L210 146M169 103L145 126L128 150M146 76L120 105L100 123M120 105L101 127"/><path '+gold+' d="M74 147H246M82 138V156M238 138V156"/>',
+ lunge:'<circle cx="160" cy="52" r="9" fill="#eee9dc"/><path '+person+' d="M160 62L160 103L132 124L101 139L83 139M160 103L185 121L211 145L229 145M160 72L137 92L126 111M160 72L183 92L194 111"/>',
+ triceps:'<circle cx="160" cy="55" r="9" fill="#eee9dc"/><path '+person+' d="M160 65L160 119L144 151M160 119L176 151M160 76L137 94L139 126M160 76L183 94L181 126"/><path '+gold+' d="M126 127H152M168 127H194M139 121V133M181 121V133"/>',
+ generic:'<circle cx="160" cy="58" r="9" fill="#eee9dc"/><path '+person+' d="M160 68L160 119L143 151M160 119L177 151M160 82L133 103L119 124M160 82L187 103L201 124"/><path '+gold+' d="M112 126H128M192 126H208"/>'
+ };
+ const wrap=document.createElement('div');wrap.className='exercise-art';wrap.setAttribute('role','img');wrap.setAttribute('aria-label','Pictogramme du '+name);
+ wrap.innerHTML='<svg viewBox="0 0 320 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+common+art[kind]+'</svg><span>'+label+'</span>';
+ return wrap;
+}
+
 let workoutSlideIndex=0;
 function renderWorkout(){
  const w=DATA.p[selected];$('title').textContent=w[0];$('description').textContent=w[2];
@@ -567,8 +602,7 @@ function renderWorkout(){
   const top=document.createElement('div');top.className='exercise-slide-top';
   const number=document.createElement('span');number.className='exercise-number';number.textContent='EXERCICE '+String(i+1).padStart(2,'0');
   const title=document.createElement('strong');title.className='exercise-title';title.textContent=ex[0];top.append(number,title);section.append(top);
-  const art=document.createElement('div');art.className='exercise-art';art.setAttribute('role','img');art.setAttribute('aria-label','Illustration de '+ex[0]);
-  const artLabel=document.createElement('span');artLabel.textContent='HÉRITAGE · TRAINING';art.append(artLabel);section.append(art);
+  const art=buildExerciseIllustration(ex[0]);section.append(art);
   const meta=document.createElement('div');meta.className='meta';
   [['OBJECTIF',ex[1]],['TEMPO / REPOS',ex[2]],['TECHNIQUE',ex[3]]].forEach(([k,v])=>{const pill=document.createElement('span');pill.className='pill';pill.innerHTML='<b>'+esc(k)+'</b> '+esc(v||'—');meta.append(pill)});section.append(meta);
   section.append(buildRestTimer(ex,section));
