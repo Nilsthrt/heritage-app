@@ -52,3 +52,7 @@ body[data-view="training"] #calendarPanel,body[data-view="training"] #dashboard,
 body[data-view="history"] #dashboard{display:block!important}
 @media(max-width:520px){main{padding:14px 11px 32px!important}.card{padding:14px!important;border-radius:14px!important}.brand-header{padding:23px 16px 18px!important}.app-nav{bottom:calc(7px + env(safe-area-inset-bottom))!important}.nav-item{min-height:51px!important;font-size:8px!important}.nav-icon{font-size:19px!important}}
 @media(prefers-reduced-motion:reduce){.card,.day,.primary,.secondary,.nav-item{animation:none!important;transition:none!important}}
+
+/* View isolation for the Profile tab */
+body:not([data-view="profile"]) #profilePanel{display:none!important}
+body[data-view="profile"] #profilePanel{display:block!important}
