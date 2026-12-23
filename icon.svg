@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="H">
 <rect width="512" height="512" fill="#050d2b"/>
 <text x="256" y="350" text-anchor="middle" font-family="Bodoni 72, Didot, 'Bodoni MT', 'Times New Roman', serif" font-size="340" font-weight="400" fill="#f7f5ef">H</text>
-<path d="M112 405 L205 405 L216 397 L296 397 L307 405 L400 405" fill="none" stroke="#1746a2" stroke-width="7"/>
-<path d="M205 405 L216 397 L296 397 L307 405" fill="none" stroke="#f7f5ef" stroke-width="7"/>
-<path d="M307 405 L400 405" fill="none" stroke="#ed2939" stroke-width="7"/>
+<path d="M112 405 H208" fill="none" stroke="#1746a2" stroke-width="7"/>
+<path d="M208 405 H304" fill="none" stroke="#f7f5ef" stroke-width="7"/>
+<path d="M304 405 H400" fill="none" stroke="#ed2939" stroke-width="7"/>
 </svg>
