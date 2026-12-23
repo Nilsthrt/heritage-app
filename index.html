@@ -379,13 +379,26 @@ select:focus,input:focus,textarea:focus{border-color:#d2b77d;box-shadow:0 0 0 3p
 /* Repères de titres : tricolore horizontal */
 .card h2{gap:11px}
 .card h2:before{width:30px;height:3px;flex:0 0 30px;border-radius:2px;background:linear-gradient(90deg,#315c91 0 33%,#eeeae2 33% 66%,#b63b45 66%)}
+.hero-compact{padding:4px 2px 5px;margin:0 0 12px}
+.hero-compact h1{font-size:clamp(27px,6vw,34px);margin:5px 0 4px}
+.hero-compact #today{font-size:9px;letter-spacing:.13em}
+.hero-compact .muted{font-size:11px;margin:3px 0;color:#aeb9c8}
+.history-actions{display:flex;gap:8px;flex-wrap:wrap}
+.history-actions button{flex:1;min-width:120px}
+.history-edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.history-edit-grid input,.history-edit-grid select{min-width:0}
+.history-edit-items{display:grid;gap:10px;margin:12px 0}
+.history-edit-item{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:11px;border:1px solid #344357;border-radius:10px;background:#0c1420}
+.history-edit-item strong{grid-column:1/-1;color:#e4d2ae;font-size:12px}
+.history-edit-item .check{grid-column:1/-1;margin:2px 0}
+.history-edit-item .check input{width:auto}
+@media(min-width:650px){.history-edit-grid{grid-template-columns:2fr 1fr 1fr}.history-edit-item{grid-template-columns:1.5fr 1fr 1fr 1.5fr auto;align-items:center}.history-edit-item strong{grid-column:auto}.history-edit-item .check{grid-column:auto}}
 </style>
 </head>
 <body>
-<header class="brand-header"><img class="brand-mark" src="./icon.svg" alt="H" width="112" height="112"></header>
+
 <main>
-<section class="hero"><div class="hero-kicker">TRAINING SYSTEM · PERFORMANCE</div><div id="today" class="muted"></div><h1>Ma performance</h1>
-<p class="muted">Programme OVERREACHING. Suis tes charges. Dépasse tes limites.</p></section>
+<section class="hero hero-compact"><div id="today" class="muted"></div><h1>Ma performance</h1><p class="muted">Ton entraînement, tes charges, ta progression.</p></section>
 <section class="card" id="dashboard">
 <h2>Tableau de bord</h2>
 <div class="dashboard-grid">
@@ -461,7 +474,48 @@ function progressionAdvice(ex){
 
 function renderWorkout(){const w=DATA.p[selected];$('title').textContent=w[0];$('description').textContent=w[2];const box=$('exercises');box.replaceChildren();w[3].forEach((ex,i)=>{const section=document.createElement('div');section.className='exercise';const title=document.createElement('strong');title.textContent=(i+1)+'. '+ex[0];section.append(title);const meta=document.createElement('div');meta.className='meta';[['REPS',ex[1]],['TEMPO / REPOS',ex[2]],['TECHNIQUE',ex[3]]].forEach(([k,v])=>{const s=document.createElement('span');s.className='pill';s.innerHTML='<b>'+esc(k)+'</b> '+esc(v||'—');meta.append(s)});section.append(meta);const rows=selectedRows(ex);if(rows.length){const table=document.createElement('table');table.className='sets';table.innerHTML='<thead><tr><th>Série</th><th>Charge (kg)</th><th>Reps réelles</th><th>Note</th></tr></thead>';const body=document.createElement('tbody');rows.forEach(row=>{const tr=document.createElement('tr');[row[1],row[2],row[3],row[4]].forEach(v=>{const td=document.createElement('td');td.textContent=v==null||v===''?'—':String(v);tr.append(td)});body.append(tr)});table.append(body);section.append(table)}else{const p=document.createElement('p');p.className='empty';p.textContent='Aucune charge prescrite renseignée dans le classeur pour ce bloc.';section.append(p)}const inputs=document.createElement('div');inputs.className='set-inputs';const load=document.createElement('input');load.placeholder='Charge réalisée (kg)';const reps=document.createElement('input');reps.placeholder='Répétitions réalisées';const note=document.createElement('input');note.placeholder='Note personnelle';inputs.append(load,reps,note);section.append(inputs);const check=document.createElement('label');check.className='check';const cb=document.createElement('input');cb.type='checkbox';check.append(cb,document.createTextNode('Exercice terminé'));section.append(check);const advice=document.createElement('div');advice.className='coach-tip';advice.innerHTML='<strong>CONSEIL DE PROGRESSION</strong><br>'+esc(progressionAdvice(ex));section.append(advice);box.append(section)});const first=DATA.p[selected][3][0]?.[4].find(x=>DATA.ph[x[0]]===phaseSelect.value);$('phaseInfo').textContent=first?'Charges prescrites · phase sélectionnée.':'Aucune charge prescrite pour cette phase.'}
 phaseSelect.onchange=renderWorkout;
-function renderHistory(){const box=$('history');box.replaceChildren();if(!history.length){const p=document.createElement('p');p.className='empty';p.textContent='Aucune séance enregistrée.';box.append(p);renderDashboard();return}[...history].reverse().forEach((s,rev)=>{const div=document.createElement('div');div.className='history';const strong=document.createElement('strong');strong.textContent=s.title+' · '+s.date+' · '+s.phase;const p=document.createElement('p');p.textContent=s.items.map(x=>x.name+' — '+(x.load||'—')+' kg · '+(x.reps||'—')+' reps · '+(x.done?'terminé':'non terminé')+(x.note?' · '+x.note:'')).join('\n')+(s.notes?'\nNotes : '+s.notes:'');const del=document.createElement('button');del.className='secondary';del.textContent='Supprimer';del.onclick=()=>{if(confirm('Supprimer cette séance ?')){history.splice(history.length-1-rev,1);persist();renderHistory()}};div.append(strong,p,del);box.append(div)});renderDashboard()}
+function renderHistory(){
+ const box=$('history');box.replaceChildren();
+ if(!history.length){const p=document.createElement('p');p.className='empty';p.textContent='Aucune séance enregistrée.';box.append(p);renderDashboard();return}
+ history.map((s,index)=>({s,index})).reverse().forEach(({s,index})=>{
+  const div=document.createElement('div');div.className='history';
+  const strong=document.createElement('strong');strong.textContent=(s.title||'Séance')+' · '+(s.date||'Date inconnue')+' · '+(s.phase||'Phase non précisée');
+  const p=document.createElement('p');p.textContent=(s.items||[]).map(x=>x.name+' — '+(x.load||'—')+' kg · '+(x.reps||'—')+' reps · '+(x.done?'terminé':'non terminé')+(x.note?' · '+x.note:'')).join('\n')+(s.notes?'\nNotes : '+s.notes:'');
+  const actions=document.createElement('div');actions.className='history-actions';
+  const edit=document.createElement('button');edit.className='secondary';edit.textContent='Modifier cette séance';edit.onclick=()=>openHistoryEditor(index,div);
+  const del=document.createElement('button');del.className='secondary';del.textContent='Supprimer';del.onclick=()=>{if(confirm('Supprimer définitivement cette séance ?')){history.splice(index,1);persist();renderHistory()}};
+  actions.append(edit,del);div.append(strong,p,actions);box.append(div);
+ });
+ renderDashboard();
+}
+function openHistoryEditor(index,container){
+ const session=history[index];if(!session)return;
+ container.replaceChildren();
+ const heading=document.createElement('strong');heading.textContent='MODIFIER LA SÉANCE';
+ const meta=document.createElement('div');meta.className='history-edit-grid';
+ const title=document.createElement('input');title.value=session.title||'';title.placeholder='Nom de la séance';title.setAttribute('aria-label','Nom de la séance');
+ const date=document.createElement('input');date.type='date';date.value=session.date||'';date.setAttribute('aria-label','Date de la séance');
+ const phase=document.createElement('select');DATA.ph.forEach(value=>{const option=document.createElement('option');option.value=value;option.textContent=value;phase.append(option)});phase.value=session.phase||DATA.ph[0]||'';
+ meta.append(title,date,phase);container.append(heading,meta);
+ const itemsBox=document.createElement('div');itemsBox.className='history-edit-items';
+ (session.items||[]).forEach((item,itemIndex)=>{
+  const row=document.createElement('div');row.className='history-edit-item';
+  const name=document.createElement('strong');name.textContent=item.name||('Exercice '+(itemIndex+1));
+  const load=document.createElement('input');load.type='number';load.step='any';load.inputMode='decimal';load.placeholder='Charge (kg)';load.value=item.load??'';load.setAttribute('aria-label','Charge en kg');
+  const reps=document.createElement('input');reps.type='number';reps.step='1';reps.inputMode='numeric';reps.placeholder='Répétitions';reps.value=item.reps??'';reps.setAttribute('aria-label','Répétitions');
+  const note=document.createElement('input');note.placeholder='Note';note.value=item.note??'';note.setAttribute('aria-label','Note exercice');
+  const doneLabel=document.createElement('label');doneLabel.className='check';const done=document.createElement('input');done.type='checkbox';done.checked=!!item.done;doneLabel.append(done,document.createTextNode('Terminé'));
+  row.append(name,load,reps,note,doneLabel);itemsBox.append(row);
+  item._editControls={load,reps,note,done};
+ });
+ container.append(itemsBox);
+ const notes=document.createElement('textarea');notes.rows=2;notes.placeholder='Notes de séance';notes.value=session.notes||'';container.append(notes);
+ const actions=document.createElement('div');actions.className='history-actions';
+ const save=document.createElement('button');save.className='primary';save.textContent='ENREGISTRER LES MODIFICATIONS';
+ save.onclick=()=>{session.title=title.value.trim()||'Séance';session.date=date.value;session.phase=phase.value;session.notes=notes.value;(session.items||[]).forEach(item=>{const c=item._editControls;if(!c)return;item.load=c.load.value;item.reps=c.reps.value;item.note=c.note.value;item.done=c.done.checked;delete item._editControls});if(persist()){renderHistory();renderDashboard();}};
+ const cancel=document.createElement('button');cancel.className='secondary';cancel.textContent='Annuler';cancel.onclick=renderHistory;
+ actions.append(save,cancel);container.append(actions);
+}
 function persist(){try{localStorage.setItem('heritage-overreaching-v2',JSON.stringify(history));return true}catch(e){alert('Enregistrement local impossible sur cet appareil.');return false}}
 
 
