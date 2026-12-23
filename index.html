@@ -3,7 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b0e13">
+<meta name="theme-color" content="#090b0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HÉRITAGE">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
 <title>HÉRITAGE — Entraînement</title>
 <style>
 :root{color-scheme:dark;--bg:#0b0e13;--panel:#151b25;--panel2:#202a39;--blue:#477cff;--text:#f4f6fa;--muted:#a0aabd;--line:#2b3545;--green:#43d49b}
@@ -384,6 +390,11 @@ document.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('
 document.body.dataset.view='home';
 
 })().catch(e=>{console.error(e);alert('Erreur de chargement des données. Ouvre le site via HTTPS dans un navigateur récent.')});
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+ window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("Service worker indisponible", err)));
+}
 </script>
 </body>
 </html>
