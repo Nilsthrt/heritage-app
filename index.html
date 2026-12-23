@@ -569,6 +569,19 @@ select:focus,input:focus,textarea:focus{border-color:#83a9d8;box-shadow:0 0 0 3p
 .card h2,.hero-kicker,#today{color:#b9cce5}
 .day small{color:#b0bfd2}
 
+
+/* Transitions fluides entre les onglets */
+@keyframes heritage-view-enter{
+  from{opacity:0;transform:translate3d(0,10px,0);filter:blur(2px)}
+  to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
+}
+main.view-enter{animation:heritage-view-enter .34s cubic-bezier(.2,.75,.25,1) both}
+.app-nav .nav-item{transition:color .22s ease,background .22s ease,transform .22s ease,box-shadow .22s ease}
+@media(prefers-reduced-motion:reduce){
+  main.view-enter{animation:none}
+  .app-nav .nav-item{transition:none}
+}
+
 </style>
 </head>
 <body>
@@ -879,8 +892,16 @@ $('save').onclick=()=>{
 DATA.t.forEach(t=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent=t[0];const p=document.createElement('p');p.className='muted';p.textContent=[t[1],t[2],t[3]].filter(Boolean).join(' · ');div.append(h,p);$('techniques').append(div)});DATA.i.forEach((x,i)=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent='Règle '+(i+1);const p=document.createElement('p');p.className='muted';p.textContent=x;div.append(h,p);$('rules').append(div)});renderDays();renderWorkout();renderHistory();renderDashboard();
 
 /* Navigation principale HÉRITAGE */
-function setView(view){
+function setView(view,animate=true){
  document.body.dataset.view=view;
+ if(animate){
+  const main=document.querySelector('main');
+  if(main){
+   main.classList.remove('view-enter');
+   void main.offsetWidth;
+   main.classList.add('view-enter');
+  }
+ }
  if(view==="training")document.body.classList.remove("session-selected");
  document.querySelectorAll('.nav-item').forEach(button=>{
   const active=button.dataset.view===view;
