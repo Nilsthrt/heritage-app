@@ -520,9 +520,8 @@ body[data-view="history"] .app-nav{
   background:none!important;
   -webkit-background-clip:initial!important;
   background-clip:initial!important;
-  -webkit-text-fill-color:#c5d2e2!important;
-  color:#c5d2e2!important;
-  font-weight:500!important;
+  -webkit-text-fill-color:#e4c78e!important;
+  color:#e4c78e!important;
 }
 \n
 /* Position finale de la barre : bord inférieur de l'écran, identique partout */
