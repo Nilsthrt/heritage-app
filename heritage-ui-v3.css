@@ -460,3 +460,17 @@ body[data-view="home"] #homePanel #homeWeek{display:block!important;margin:0!imp
 @media(max-width:600px){
  body[data-view="home"] .brand-header{height:245px!important;min-height:245px!important;padding:54px 16px 22px!important}
 }
+
+/* Accueil HÉRITAGE — écran fixe et navigation abaissée */
+body[data-view="home"]{
+  position:fixed!important;
+  inset:0!important;
+  width:100%!important;
+  height:100vh!important;
+  height:100dvh!important;
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+}
+body[data-view="home"] .app-nav{
+  bottom:env(safe-area-inset-bottom, 0px)!important;
+}
