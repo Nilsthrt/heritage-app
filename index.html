@@ -600,6 +600,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
   <link rel="stylesheet" href="./heritage-refresh.css?v=1">
 </head>
 <body>
+<header class="brand-header"><div class="logo">HÉRITAGE</div><div class="flag" aria-label="Bleu blanc rouge"><i></i><i></i><i></i></div><p>SI TU N’AS PAS TOUT DONNÉ,<br>C’EST QUE TU N’AS RIEN DONNÉ.</p></header>
 
 <main>
 <section class="hero hero-compact"><div id="today" class="muted"></div><h1>Ma performance</h1><p class="muted">Ton entraînement, tes charges, ta progression.</p></section>
@@ -641,13 +642,15 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <section class="card" id="historyPanel"><h2>Historique</h2><div id="history"></div></section>
 <section class="card" id="techniquesPanel"><h2>TECHNIQUES</h2><div id="techniques"></div></section>
 <section class="card" id="rulesPanel"><h2>RÈGLES DU CYCLE</h2><div id="rules"></div></section>
+<section class="card" id="profilePanel"><h2>Profil</h2><div class="profile-mark">HÉRITAGE</div><p class="muted">Ton espace d’entraînement personnel.</p><div class="profile-row"><span>Programme actif</span><strong>OVERREACHING</strong></div><div class="profile-row"><span>Enregistrement</span><strong>Sur cet appareil</strong></div></section>
 <div class="foot">HÉRITAGE · BUILT THROUGH DISCIPLINE</div>
 </main>
 <nav class="app-nav" aria-label="Navigation principale">
 <button class="nav-item active" data-view="home" aria-label="Accueil"><span class="nav-icon">⌂</span><span>Accueil</span></button>
-<button class="nav-item" data-view="training" aria-label="Séance"><span class="nav-icon">✦</span><span>Séance</span></button>
-<button class="nav-item" data-view="history" aria-label="Historique"><span class="nav-icon">◷</span><span>Historique</span></button>
-<button class="nav-item" data-view="guide" aria-label="Guide"><span class="nav-icon">▤</span><span>Guide</span></button>
+<button class="nav-item" data-view="training" aria-label="Séances"><span class="nav-icon">▤</span><span>Séances</span></button>
+<button class="nav-item" data-view="progression" aria-label="Progression"><span class="nav-icon">▥</span><span>Progression</span></button>
+<button class="nav-item" data-view="guide" aria-label="Guide"><span class="nav-icon">◫</span><span>Guide</span></button>
+<button class="nav-item" data-view="profile" aria-label="Profil"><span class="nav-icon">◎</span><span>Profil</span></button>
 </nav>
 <script>
 'use strict';
