@@ -557,3 +557,7 @@ body[data-view="history"] .app-nav{
   transform:translateX(-50%)!important;
   margin:0!important;
 }
+
+
+/* Correction définitive : priorité identique pour la barre sur chaque onglet */
+body[data-view] .app-nav{position:fixed!important;top:auto!important;bottom:0!important;left:50%!important;transform:translateX(-50%)!important;margin:0!important;}
