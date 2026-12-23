@@ -646,3 +646,59 @@ html body .app-nav{position:fixed!important;top:auto!important;right:0!important
   justify-content:center!important;
  }
 }
+
+
+/* Navigation : empêcher l'onglet actif de modifier la hauteur perçue */
+@media screen and (max-width:600px){
+ html body[data-view] nav.app-nav{height:70px!important;min-height:70px!important;max-height:70px!important;box-sizing:border-box!important;align-content:stretch!important;}
+ html body[data-view] nav.app-nav .nav-item,
+ html body[data-view] nav.app-nav .nav-item.active{height:58px!important;min-height:58px!important;max-height:58px!important;transform:none!important;align-self:stretch!important;}
+}
+
+
+/* Accueil : conserver l'ecran fixe sans creer un repere fixe different pour la navigation */
+@media screen and (max-width:600px){
+ html body[data-view="home"]{position:relative!important;inset:auto!important;width:100%!important;height:100dvh!important;overflow:hidden!important;}
+ html body[data-view] nav.app-nav{position:fixed!important;}
+}
+
+
+/* Ancrage final du menu : enfant direct du body, hors des zones defilantes */
+@media screen and (max-width:600px){
+ html,html body{transform:none!important;filter:none!important;perspective:none!important;}
+ html body > nav.app-nav{
+  position:fixed!important;
+  top:auto!important;
+  right:12px!important;
+  bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+  left:12px!important;
+  width:auto!important;
+  height:70px!important;
+  min-height:70px!important;
+  max-height:70px!important;
+  margin:0!important;
+  transform:none!important;
+  z-index:2147483647!important;
+ }
+}
+
+
+/* Recentrage vertical de toutes les rubriques HÉRITAGE */
+@media screen and (max-width:600px){
+ html body[data-view] main{
+  box-sizing:border-box!important;
+  min-height:calc(100dvh - 70px - env(safe-area-inset-bottom))!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  padding-top:clamp(105px,15vh,155px)!important;
+  padding-right:14px!important;
+  padding-bottom:calc(105px + env(safe-area-inset-bottom))!important;
+  padding-left:14px!important;
+ }
+ html body[data-view] main > section{
+  flex:0 0 auto!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+ }
+}
