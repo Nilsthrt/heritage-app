@@ -49,7 +49,6 @@ body[data-view="progression"] #personalRecords{display:grid!important}
 body[data-view="progression"] .progress-wrap{margin-top:12px!important}
 body[data-view="training"] .brand-header,body[data-view="progression"] .brand-header,body[data-view="guide"] .brand-header,body[data-view="profile"] .brand-header{display:none!important}
 body[data-view="training"] #calendarPanel,body[data-view="training"] #dashboard,body[data-view="training"] #historyPanel,body[data-view="training"] #techniquesPanel,body[data-view="training"] #rulesPanel,body[data-view="training"] #profilePanel{display:none!important}
-body[data-view="history"] #dashboard{display:block!important}
 @media(max-width:520px){main{padding:14px 11px 32px!important}.card{padding:14px!important;border-radius:14px!important}.brand-header{padding:23px 16px 18px!important}.app-nav{bottom:calc(7px + env(safe-area-inset-bottom))!important}.nav-item{min-height:51px!important;font-size:8px!important}.nav-icon{font-size:19px!important}}
 @media(prefers-reduced-motion:reduce){.card,.day,.primary,.secondary,.nav-item{animation:none!important;transition:none!important}}
 
@@ -515,7 +514,7 @@ body[data-view="history"] .app-nav{
   -webkit-text-fill-color:transparent!important;
   color:transparent!important;
 }
-\n
+
 /* Position finale de la barre : bord inférieur de l'écran, identique partout */
 .app-nav{
   position:fixed!important;
@@ -681,7 +680,7 @@ html body .app-nav{position:fixed!important;top:auto!important;right:0!important
 
 /* Recentrage vertical de toutes les rubriques HÉRITAGE */
 @media screen and (max-width:600px){
- html body[data-view] main{
+ html body[data-view]:not([data-view="home"]) main{
   box-sizing:border-box!important;
   min-height:calc(100dvh - 70px - env(safe-area-inset-bottom))!important;
   display:flex!important;
@@ -735,3 +734,6 @@ body[data-view="home"] #homePanel #homeWeek .home-month-day span{
   margin:0!important;
   overflow-wrap:anywhere!important;
 }
+
+/* Historique : pas de bandeau d'accueil au-dessus */
+body[data-view="history"] main > .hero,body[data-view="history"] main > .cycle-banner{display:none!important}
