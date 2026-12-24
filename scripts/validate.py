@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Lightweight integrity checks for the static HÉRITAGE application."""
 from html.parser import HTMLParser
+import base64
+import gzip
 from pathlib import Path
 from urllib.parse import urlsplit
 import json
@@ -52,6 +54,27 @@ def main():
     html = INDEX.read_text(encoding="utf-8")
     parser = AppParser()
     parser.feed(html)
+
+    # Verify the compressed workout catalogue before publishing the app.
+    packed = re.search(r"const packed='([^']+)'", html)
+    if not packed:
+        errors.append("Données du programme compressées introuvables.")
+    else:
+        try:
+            payload = json.loads(gzip.decompress(base64.b64decode(packed.group(1))))
+            if not isinstance(payload.get("ph"), list) or not isinstance(payload.get("p"), dict):
+                errors.append("Structure des données du programme invalide.")
+            else:
+                for workout_name, workout in payload["p"].items():
+                    if not isinstance(workout, list) or len(workout) < 4 or not isinstance(workout[3], list):
+                        errors.append(f"Programme invalide : {workout_name}.")
+                        continue
+                    for exercise in workout[3]:
+                        if not isinstance(exercise, list) or len(exercise) < 5 or not isinstance(exercise[4], list):
+                            errors.append(f"Exercice invalide dans le programme : {workout_name}.")
+                            break
+        except (ValueError, OSError, json.JSONDecodeError) as exc:
+            errors.append(f"Données du programme compressées illisibles : {exc}")
 
     for asset in parser.assets:
         path = local_path(asset)
