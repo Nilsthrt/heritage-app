@@ -600,7 +600,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 </style>
   <link rel="stylesheet" href="./heritage-refresh.css?v=2">
   <link rel="stylesheet" href="./heritage-ui-v3.css?v=27">
-<link rel="stylesheet" href="./heritage-calendar.css?v=8">
+<link rel="stylesheet" href="./heritage-calendar.css?v=9">
 </head>
 <body data-view="home">
 <header class="brand-header"><div class="logo">HÉRITAGE</div><div class="flag" aria-label="Bleu blanc rouge"><i></i><i></i><i></i></div><p>SI TU N’AS PAS TOUT DONNÉ,<br>C’EST QUE TU N’AS RIEN DONNÉ.</p></header>
@@ -1148,10 +1148,12 @@ function renderHomeMonth(){
   const d=new Date(start);d.setDate(start.getDate()+i);const key=homeDateKey(d);
   const assignment=readMonthAssignment(homeAssignments[key]);
   const recorded=(history||[]).filter(session=>historyDateKey(session.date)===key);
-  const recordedNames=recorded.map(session=>session.kind==='running'?'RUNNING':monthCalendarWorkoutLabel(session.title||session.name||'Séance')).filter(Boolean);
-  const runningDone=recorded.some(isRecordedRunningSession);
+  const runningRecords=recorded.filter(isRecordedRunningSession);
+  const workoutRecords=recorded.filter(session=>!isRecordedRunningSession(session));
+  const recordedNames=workoutRecords.map(session=>monthCalendarWorkoutLabel(session.title||session.name||'Séance')).filter(Boolean);
+  const runningDone=runningRecords.length>0;
   const sessionName=assignment.session?monthSessionLabel(assignment.session):'';
-  const recordedWorkout=recordedNames.find(name=>name!=='RUNNING'&&name!=='Repos');
+  const recordedWorkout=recordedNames.find(name=>name!=='Repos');
   const primarySession=sessionName||recordedWorkout||'';
   const hasWorkout=!!primarySession&&primarySession!=='Repos';
   const isRest=assignment.session==='Repos';
@@ -1165,7 +1167,7 @@ function renderHomeMonth(){
   activities.forEach(name=>{const item=document.createElement('span');item.className='month-day-activity'+(name==='RUNNING'?' is-running-label':'')+(name==='Repos'?' is-rest-label':'');item.textContent=name;content.append(item);});
   const plus=document.createElement('span');plus.className='month-day-add';plus.setAttribute('aria-hidden','true');plus.textContent='+';
   cell.append(num,content,plus);
-  if(showRunningDot){const dot=document.createElement('span');dot.className='month-day-running-dot is-done';dot.setAttribute('aria-label','Running effectué');cell.append(dot);}
+  if(showRunningDot){cell.setAttribute('data-running-done','true');const dot=document.createElement('span');dot.className='month-day-running-dot is-done';dot.setAttribute('aria-label','Running effectué');cell.append(dot);}
   cell.onclick=()=>openMonthSessionPicker(key,d);
   grid.append(cell);
  }
