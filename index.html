@@ -1032,9 +1032,21 @@ let monthPickerOverlay=null;
 function closeMonthSessionPicker(){
  if(monthPickerOverlay){monthPickerOverlay.remove();monthPickerOverlay=null;}
 }
+function readMonthAssignment(value){
+ if(value&&typeof value==='object')return {session:typeof value.session==='string'?value.session:'',running:!!value.running};
+ if(value==='RUNNING')return {session:'',running:true};
+ return {session:typeof value==='string'?value:'',running:false};
+}
+function saveMonthAssignment(key,value){
+ const clean={session:value.session||'',running:!!value.running};
+ if(!clean.session&&!clean.running)delete homeAssignments[key];
+ else homeAssignments[key]=clean;
+ try{localStorage.setItem('heritage-month-plan-v1',JSON.stringify(homeAssignments));return true;}
+ catch(e){alert('Impossible d’enregistrer le calendrier sur cet appareil.');return false;}
+}
 function openMonthSessionPicker(key,date){
  closeMonthSessionPicker();
- const current=homeAssignments[key]||'';
+ let current=readMonthAssignment(homeAssignments[key]);
  const overlay=document.createElement('div');overlay.className='month-picker-overlay';
  overlay.addEventListener('click',event=>{if(event.target===overlay)closeMonthSessionPicker();});
  const sheet=document.createElement('section');sheet.className='month-picker-sheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-labelledby','monthPickerTitle');
@@ -1046,39 +1058,62 @@ function openMonthSessionPicker(key,date){
  copy.append(eyebrow,title,subtitle);
  const close=document.createElement('button');close.type='button';close.className='month-picker-close';close.setAttribute('aria-label','Fermer');close.textContent='×';close.onclick=closeMonthSessionPicker;
  top.append(copy,close);
- const intro=document.createElement('p');intro.className='month-picker-intro';intro.textContent='Sélectionne le type d’entraînement à associer à cette journée.';
+ const intro=document.createElement('p');intro.className='month-picker-intro';intro.textContent='Choisis la séance de musculation, puis active Running indépendamment si nécessaire.';
+ const runningToggle=document.createElement('label');runningToggle.className='month-running-toggle';
+ const runningInput=document.createElement('input');runningInput.type='checkbox';runningInput.checked=current.running;
+ const runningCopy=document.createElement('span');runningCopy.className='month-running-toggle-copy';
+ const runningTitle=document.createElement('strong');runningTitle.textContent='RUNNING';
+ const runningHint=document.createElement('small');runningHint.textContent='Ajouter ou retirer la pastille rouge sans modifier la séance';
+ runningCopy.append(runningTitle,runningHint);runningToggle.append(runningInput,runningCopy);
+ runningInput.addEventListener('change',()=>{
+  current.running=runningInput.checked;
+  if(!saveMonthAssignment(key,current)){runningInput.checked=!runningInput.checked;current.running=runningInput.checked;return;}
+  renderHomeMonth();updateRunningToggleState();
+ });
  const grid=document.createElement('div');grid.className='month-session-options';
- const icons={PUSH:'↗',PULL:'↙',LEGS:'◆',UPPER:'◇',LOWER:'⬡',RUNNING:'⌁',Repos:'○'};
- const descriptions={PUSH:'Pectoraux · épaules · triceps',PULL:'Dos · biceps',LEGS:'Jambes · fessiers',UPPER:'Haut du corps',LOWER:'Bas du corps',RUNNING:'Course · cardio',Repos:'Récupération'};
- const options=[...names,'RUNNING','Repos'];
+ const icons={PUSH:'↗',PULL:'↙',LEGS:'◆',UPPER:'◇',LOWER:'⬡',Repos:'○'};
+ const descriptions={PUSH:'Pectoraux · épaules · triceps',PULL:'Dos · biceps',LEGS:'Jambes · fessiers',UPPER:'Haut du corps',LOWER:'Bas du corps',Repos:'Récupération'};
+ const options=[...names,'Repos'];
+ function updateRunningToggleState(){runningToggle.classList.toggle('is-active',current.running);}
  options.forEach(value=>{
-  const button=document.createElement('button');button.type='button';button.className='month-session-option'+(current===value?' is-selected':'');
+  const button=document.createElement('button');button.type='button';button.className='month-session-option'+(current.session===value?' is-selected':'')+(value==='Repos'?' is-rest-option':'');
   const icon=document.createElement('span');icon.className='month-option-icon';icon.textContent=icons[value]||'＋';
   const info=document.createElement('span');info.className='month-option-copy';
   const name=document.createElement('strong');name.textContent=monthSessionLabel(value);
   const detail=document.createElement('small');detail.textContent=descriptions[value]||'Programme personnalisé';
   info.append(name,detail);
-  const mark=document.createElement('span');mark.className='month-option-mark';mark.textContent=current===value?'✓':'›';
+  const mark=document.createElement('span');mark.className='month-option-mark';mark.textContent=current.session===value?'✓':'›';
   button.append(icon,info,mark);
   button.onclick=()=>{
-   homeAssignments[key]=value;
-   try{localStorage.setItem('heritage-month-plan-v1',JSON.stringify(homeAssignments));}
-   catch(e){alert('Impossible d’enregistrer le calendrier sur cet appareil.');return;}
+   current.session=value;
+   if(!saveMonthAssignment(key,current))return;
    closeMonthSessionPicker();renderHomeMonth();
   };
   grid.append(button);
  });
+ const runningOnly=document.createElement('button');runningOnly.type='button';runningOnly.className='month-session-option month-running-only'+(!current.session&&current.running?' is-selected':'');
+ const runningIcon=document.createElement('span');runningIcon.className='month-option-icon';runningIcon.textContent='●';
+ const runningInfo=document.createElement('span');runningInfo.className='month-option-copy';
+ const runningOnlyName=document.createElement('strong');runningOnlyName.textContent='RUNNING seul';
+ const runningOnlyDetail=document.createElement('small');runningOnlyDetail.textContent='Planifier uniquement une sortie course';
+ runningInfo.append(runningOnlyName,runningOnlyDetail);
+ const runningMark=document.createElement('span');runningMark.className='month-option-mark';runningMark.textContent=!current.session&&current.running?'✓':'›';
+ runningOnly.append(runningIcon,runningInfo,runningMark);
+ runningOnly.onclick=()=>{
+  current.session='';current.running=true;
+  if(!saveMonthAssignment(key,current))return;
+  closeMonthSessionPicker();renderHomeMonth();
+ };
  const footer=document.createElement('div');footer.className='month-picker-footer';
  const cancel=document.createElement('button');cancel.type='button';cancel.className='month-picker-cancel';cancel.textContent='Annuler';cancel.onclick=closeMonthSessionPicker;footer.append(cancel);
- if(current){
-  const clear=document.createElement('button');clear.type='button';clear.className='month-picker-clear';clear.textContent='Retirer la séance';clear.onclick=()=>{
-   delete homeAssignments[key];
-   try{localStorage.setItem('heritage-month-plan-v1',JSON.stringify(homeAssignments));}
-   catch(e){alert('Impossible d’enregistrer le calendrier sur cet appareil.');return;}
-   closeMonthSessionPicker();renderHomeMonth();
-  };footer.append(clear);
- }
- sheet.append(top,intro,grid,footer);overlay.append(sheet);document.body.append(overlay);monthPickerOverlay=overlay;
+ const clear=document.createElement('button');clear.type='button';clear.className='month-picker-clear';clear.textContent=current.session?'Retirer la séance':'Retirer Running';
+ clear.onclick=()=>{
+  if(current.session){current.session='';if(!saveMonthAssignment(key,current))return;closeMonthSessionPicker();renderHomeMonth();}
+  else{current.running=false;if(!saveMonthAssignment(key,current))return;closeMonthSessionPicker();renderHomeMonth();}
+ };
+ if(current.session||current.running)footer.append(clear);
+ sheet.append(top,intro,runningToggle,grid,runningOnly,footer);overlay.append(sheet);document.body.append(overlay);monthPickerOverlay=overlay;
+ updateRunningToggleState();
  const first=grid.querySelector('button');if(first)first.focus();
 }
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&monthPickerOverlay)closeMonthSessionPicker();});
@@ -1089,19 +1124,22 @@ function renderHomeMonth(){
  const first=new Date(y,m,1),offset=(first.getDay()+6)%7,start=new Date(y,m,1-offset);
  const today=homeDateKey(new Date());
  for(let i=0;i<42;i++){
-  const d=new Date(start);d.setDate(start.getDate()+i);const key=homeDateKey(d),assignment=homeAssignments[key]||'';
+  const d=new Date(start);d.setDate(start.getDate()+i);const key=homeDateKey(d);
+  const assignment=readMonthAssignment(homeAssignments[key]);
   const recorded=(history||[]).filter(session=>session.date===key);
   const recordedNames=recorded.map(session=>session.kind==='running'?'RUNNING':(session.title||session.name||'Séance').trim()).filter(Boolean);
-  const activities=[...new Set([...(assignment?[monthSessionLabel(assignment)]:[]),...recordedNames])];
   const runningDone=recorded.some(session=>session.kind==='running'||String(session.title||session.name||'').trim().toUpperCase()==='RUNNING');
-  const cell=document.createElement('button');cell.type='button';cell.className='home-week-day home-month-day'+(d.getMonth()!==m?' is-outside':'')+(key===today?' is-today':'')+(activities.length?' has-workout':'')+(assignment==='Repos'?' is-rest':'')+(runningDone?' has-running':'');
+  const runningVisible=assignment.running||runningDone;
+  const sessionName=assignment.session?monthSessionLabel(assignment.session):'';
+  const activities=[...new Set([...(sessionName?[sessionName]:[]),...(runningVisible?['RUNNING']:[]),...recordedNames.filter(name=>name!=='RUNNING')])];
+  const cell=document.createElement('button');cell.type='button';cell.className='home-week-day home-month-day'+(d.getMonth()!==m?' is-outside':'')+(key===today?' is-today':'')+(activities.length?' has-workout':'')+(assignment.session==='Repos'?' is-rest':'')+(runningVisible?' has-running':'')+(runningDone?' running-done':'')+(assignment.running&&!runningDone?' running-planned':'');
   cell.setAttribute('aria-label',d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+(activities.length?' : '+activities.join(', '):' : aucune séance'));
   const num=document.createElement('strong');num.className='month-day-number';num.textContent=d.getDate();
   const content=document.createElement('span');content.className='month-day-activities';
-  activities.forEach(name=>{const item=document.createElement('span');item.className='month-day-activity';item.textContent=name;content.append(item);});
-  const plus=document.createElement('span');plus.className='month-day-add';plus.setAttribute('aria-hidden','true');plus.textContent='+'; 
+  activities.forEach(name=>{const item=document.createElement('span');item.className='month-day-activity'+(name==='RUNNING'?' is-running-label':'')+(name==='Repos'?' is-rest-label':'');item.textContent=name;content.append(item);});
+  const plus=document.createElement('span');plus.className='month-day-add';plus.setAttribute('aria-hidden','true');plus.textContent='+';
   cell.append(num,content,plus);
-  if(runningDone){const dot=document.createElement('span');dot.className='month-day-running-dot';dot.setAttribute('aria-label','Running effectué');cell.append(dot);}
+  if(runningVisible){const dot=document.createElement('span');dot.className='month-day-running-dot'+(runningDone?' is-done':' is-planned');dot.setAttribute('aria-label',runningDone?'Running effectué':'Running planifié');cell.append(dot);}
   cell.onclick=()=>openMonthSessionPicker(key,d);
   grid.append(cell);
  }
