@@ -385,3 +385,80 @@ body[data-view="home"] #homePanel #homeWeek .home-month-day.is-outside{opacity:.
  body[data-view="home"] #homePanel #homeWeek .home-week-grid{grid-auto-rows:100px!important;gap:8px!important}
  body[data-view="home"] #homePanel #homeWeek .home-month-day{padding:9px 5px!important}
 }
+
+
+/* HÉRITAGE — correctif calendrier mensuel v4, ciblé sur la vraie grille d'accueil */
+html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid{
+  display:grid!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  grid-auto-rows:clamp(78px,18vw,92px)!important;
+  align-items:stretch!important;
+  gap:6px!important;
+}
+html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > button.home-month-day{
+  display:flex!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:78px!important;
+  max-height:none!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:5px!important;
+  padding:7px 3px 8px!important;
+  overflow:hidden!important;
+}
+html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > button.home-month-day .month-day-number{
+  display:block!important;
+  flex:0 0 auto!important;
+  margin:0!important;
+  line-height:1.15!important;
+}
+html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > button.home-month-day .month-day-activities{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  align-items:center!important;
+  width:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0 1px 5px!important;
+  overflow:hidden!important;
+  text-align:center!important;
+}
+html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > button.home-month-day .month-day-activity{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  overflow-wrap:anywhere!important;
+  word-break:break-word!important;
+  white-space:normal!important;
+  text-align:center!important;
+  line-height:1.15!important;
+}
+html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > button.home-month-day .month-day-add{
+  position:absolute!important;
+  right:4px!important;
+  bottom:3px!important;
+}
+html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > button.home-month-day .month-day-running-dot{
+  display:block!important;
+  flex:0 0 6px!important;
+  width:6px!important;
+  height:6px!important;
+  min-height:6px!important;
+  border-radius:50%!important;
+  background:#f04452!important;
+}
+@media(max-width:380px){
+  html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid{
+    grid-auto-rows:78px!important;
+    gap:4px!important;
+  }
+  html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > button.home-month-day{
+    min-height:78px!important;
+    padding:6px 2px 7px!important;
+  }
+}
