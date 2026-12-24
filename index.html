@@ -600,7 +600,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 </style>
   <link rel="stylesheet" href="./heritage-refresh.css?v=2">
   <link rel="stylesheet" href="./heritage-ui-v3.css?v=27">
-<link rel="stylesheet" href="./heritage-calendar.css?v=11">
+<link rel="stylesheet" href="./heritage-calendar.css?v=12">
 </head>
 <body data-view="home">
 <header class="brand-header"><div class="logo">HÉRITAGE</div><div class="flag" aria-label="Bleu blanc rouge"><i></i><i></i><i></i></div><p>SI TU N’AS PAS TOUT DONNÉ,<br>C’EST QUE TU N’AS RIEN DONNÉ.</p></header>
@@ -1130,7 +1130,8 @@ function openMonthSessionPicker(key,date){
  const activityLinks=document.createElement('div');activityLinks.className='month-day-history-links';
  function showDayHistory(entries,type){
   const detail=document.createElement('div');detail.className='month-day-history-detail';
-  const back=document.createElement('button');back.type='button';back.className='month-day-history-back';back.textContent='← RETOUR AUX OPTIONS';back.onclick=()=>{detail.remove();sheet.querySelector('.month-day-history-links')?.removeAttribute('hidden');top.hidden=false;intro.hidden=false;grid.hidden=false;runningToggle.hidden=false;sheet.querySelector('.month-picker-footer')?.removeAttribute('hidden');};
+  const back=document.createElement('button');back.type='button';back.className='month-day-history-back';back.textContent='← RETOUR AUX OPTIONS';back.onclick=()=>{detail.remove();sheet.classList.remove('is-history-view');sheet.querySelector('.month-day-history-links')?.removeAttribute('hidden');top.hidden=false;intro.hidden=false;grid.hidden=false;runningToggle.hidden=false;sheet.querySelector('.month-picker-footer')?.removeAttribute('hidden');};
+  sheet.classList.add('is-history-view');
   entries.forEach(({session,index})=>{
    const card=document.createElement('article');card.className='month-day-history-card';
    const heading=document.createElement('h3');heading.textContent=type==='running'?'SORTIE RUNNING':(session.title||'SÉANCE').toUpperCase();card.append(heading);
@@ -1162,9 +1163,10 @@ function openMonthSessionPicker(key,date){
  if(!dayWorkouts.length&&!dayRuns.length){
   const emptyButton=document.createElement('button');emptyButton.type='button';emptyButton.className='month-day-history-button';emptyButton.textContent='VOIR LA SÉANCE DU JOUR';
   emptyButton.onclick=()=>{
+   sheet.classList.add('is-history-view');
    const detail=document.createElement('div');detail.className='month-day-history-detail';
    const back=document.createElement('button');back.type='button';back.className='month-day-history-back';back.textContent='← RETOUR AUX OPTIONS';
-   back.onclick=()=>{detail.remove();activityLinks.hidden=false;top.hidden=false;intro.hidden=false;grid.hidden=false;runningToggle.hidden=false;sheet.querySelector('.month-picker-footer')?.removeAttribute('hidden');};
+   back.onclick=()=>{detail.remove();sheet.classList.remove('is-history-view');activityLinks.hidden=false;top.hidden=false;intro.hidden=false;grid.hidden=false;runningToggle.hidden=false;sheet.querySelector('.month-picker-footer')?.removeAttribute('hidden');};
    const message=document.createElement('p');message.className='month-day-history-empty';message.textContent='Aucune activité enregistrée à cette date.';
    detail.append(back,message);activityLinks.hidden=true;top.hidden=true;intro.hidden=true;grid.hidden=true;runningToggle.hidden=true;sheet.querySelector('.month-picker-footer').hidden=true;sheet.append(detail);
   };
