@@ -600,7 +600,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 </style>
   <link rel="stylesheet" href="./heritage-refresh.css?v=2">
   <link rel="stylesheet" href="./heritage-ui-v3.css?v=27">
-<link rel="stylesheet" href="./heritage-calendar.css?v=5">
+<link rel="stylesheet" href="./heritage-calendar.css?v=6">
 </head>
 <body data-view="home">
 <header class="brand-header"><div class="logo">HÉRITAGE</div><div class="flag" aria-label="Bleu blanc rouge"><i></i><i></i><i></i></div><p>SI TU N’AS PAS TOUT DONNÉ,<br>C’EST QUE TU N’AS RIEN DONNÉ.</p></header>
@@ -1130,17 +1130,20 @@ function renderHomeMonth(){
   const recorded=(history||[]).filter(session=>session.date===key);
   const recordedNames=recorded.map(session=>session.kind==='running'?'RUNNING':(session.title||session.name||'Séance').trim()).filter(Boolean);
   const runningDone=recorded.some(session=>session.kind==='running'||String(session.title||session.name||'').trim().toUpperCase()==='RUNNING');
-  const runningVisible=assignment.running||runningDone;
   const sessionName=assignment.session?monthSessionLabel(assignment.session):'';
-  const activities=[...new Set([...(sessionName?[sessionName]:[]),...(runningVisible?['RUNNING']:[]),...recordedNames.filter(name=>name!=='RUNNING')])];
-  const cell=document.createElement('button');cell.type='button';cell.className='home-week-day home-month-day'+(d.getMonth()!==m?' is-outside':'')+(key===today?' is-today':'')+(activities.length?' has-workout':'')+(assignment.session==='Repos'?' is-rest':'')+(runningVisible?' has-running':'')+(runningDone?' running-done':'')+(assignment.running&&!runningDone?' running-planned':'');
-  cell.setAttribute('aria-label',d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+(activities.length?' : '+activities.join(', '):' : aucune séance'));
+  const hasWorkout=(!!sessionName&&sessionName!=='Repos')||recordedNames.some(name=>name!=='RUNNING');
+  const runningVisible=!!assignment.running||runningDone;
+  const showRunningDot=runningDone&&hasWorkout;
+  const showRunningLabel=runningVisible&&!showRunningDot;
+  const activities=[...new Set([...(sessionName?[sessionName]:[]),...(showRunningLabel?['RUNNING']:[]),...recordedNames.filter(name=>name!=='RUNNING')])];
+  const cell=document.createElement('button');cell.type='button';cell.className='home-week-day home-month-day'+(d.getMonth()!==m?' is-outside':'')+(key===today?' is-today':'')+(activities.length?' has-workout':'')+(assignment.session==='Repos'?' is-rest':'')+(showRunningLabel?' has-running':'')+(showRunningDot?' running-done':'')+(assignment.running&&!runningDone?' running-planned':'');
+  cell.setAttribute('aria-label',d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+(activities.length?' : '+activities.join(', '):' : aucune séance')+(showRunningDot?' ; course effectuée':''));
   const num=document.createElement('strong');num.className='month-day-number';num.textContent=d.getDate();
   const content=document.createElement('span');content.className='month-day-activities';
   activities.forEach(name=>{const item=document.createElement('span');item.className='month-day-activity'+(name==='RUNNING'?' is-running-label':'')+(name==='Repos'?' is-rest-label':'');item.textContent=name;content.append(item);});
   const plus=document.createElement('span');plus.className='month-day-add';plus.setAttribute('aria-hidden','true');plus.textContent='+';
   cell.append(num,content,plus);
-  if(runningVisible){const dot=document.createElement('span');dot.className='month-day-running-dot'+(runningDone?' is-done':' is-planned');dot.setAttribute('aria-label',runningDone?'Running effectué':'Running planifié');cell.append(dot);}
+  if(showRunningDot){const dot=document.createElement('span');dot.className='month-day-running-dot is-done';dot.setAttribute('aria-label','Running effectué');cell.append(dot);}
   cell.onclick=()=>openMonthSessionPicker(key,d);
   grid.append(cell);
  }
