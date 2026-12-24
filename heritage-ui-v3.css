@@ -461,9 +461,11 @@ body[data-view="home"] #homePanel #homeWeek{display:block!important;margin:0!imp
  body[data-view="home"] .brand-header{height:245px!important;min-height:245px!important;padding:54px 16px 22px!important}
 }
 
-/* Accueil iPhone : écran fixe, sans défilement vertical */
-html:has(body[data-view="home"]){height:100%!important;overflow:hidden!important;overscroll-behavior:none!important;}
-body[data-view="home"]{position:fixed!important;inset:0!important;width:100%!important;height:100vh!important;height:100dvh!important;min-height:0!important;overflow:hidden!important;overscroll-behavior:none!important;}
+/* Accueil iPhone : le body reste dans le flux du document. Un body fixed crée un repère contenant différent pour les enfants fixed sur iOS. */
+@media screen and (max-width:600px){
+ html:has(body[data-view="home"]){height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:none!important;}
+ html body[data-view="home"]{position:static!important;inset:auto!important;width:100%!important;height:auto!important;min-height:100dvh!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:none!important;}
+}
 
   overscroll-behavior:none!important;
   touch-action:pan-x!important;
