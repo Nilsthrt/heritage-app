@@ -600,7 +600,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 </style>
   <link rel="stylesheet" href="./heritage-refresh.css?v=2">
   <link rel="stylesheet" href="./heritage-ui-v3.css?v=27">
-<link rel="stylesheet" href="./heritage-calendar.css?v=9">
+<link rel="stylesheet" href="./heritage-calendar.css?v=10">
 </head>
 <body data-view="home">
 <header class="brand-header"><div class="logo">HÉRITAGE</div><div class="flag" aria-label="Bleu blanc rouge"><i></i><i></i><i></i></div><p>SI TU N’AS PAS TOUT DONNÉ,<br>C’EST QUE TU N’AS RIEN DONNÉ.</p></header>
@@ -1124,6 +1124,42 @@ function openMonthSessionPicker(key,date){
   };
   grid.append(button);
  });
+ const dayHistory=(history||[]).map((session,index)=>({session,index})).filter(entry=>historyDateKey(entry.session.date)===key);
+ const dayWorkouts=dayHistory.filter(entry=>!isRecordedRunningSession(entry.session));
+ const dayRuns=dayHistory.filter(entry=>isRecordedRunningSession(entry.session));
+ const activityLinks=document.createElement('div');activityLinks.className='month-day-history-links';
+ function showDayHistory(entries,type){
+  const detail=document.createElement('div');detail.className='month-day-history-detail';
+  const back=document.createElement('button');back.type='button';back.className='month-day-history-back';back.textContent='← RETOUR AUX OPTIONS';back.onclick=()=>{detail.remove();sheet.querySelector('.month-day-history-links')?.removeAttribute('hidden');top.hidden=false;intro.hidden=false;grid.hidden=false;runningToggle.hidden=false;sheet.querySelector('.month-picker-footer')?.removeAttribute('hidden');};
+  detail.append(back);
+  entries.forEach(({session,index})=>{
+   const card=document.createElement('article');card.className='month-day-history-card';
+   const heading=document.createElement('h3');heading.textContent=type==='running'?'SORTIE RUNNING':(session.title||'SÉANCE').toUpperCase();card.append(heading);
+   if(type==='running'){
+    const run=session.running||{};
+    const metrics=document.createElement('div');metrics.className='month-day-running-metrics';
+    [['DISTANCE',(run.km||session.items?.[0]?.km||'—')+' km'],['TEMPS',run.time||session.items?.[0]?.time||'—'],['ALLURE',((run.pace||session.items?.[0]?.pace)||'—')+' min/km']].forEach(([label,value])=>{const item=document.createElement('div');const small=document.createElement('small');small.textContent=label;const strong=document.createElement('strong');strong.textContent=value;item.append(small,strong);metrics.append(item);});
+    card.append(metrics);
+   }else{
+    (session.items||[]).forEach(item=>{
+     const exercise=document.createElement('div');exercise.className='month-day-history-exercise';
+     const name=document.createElement('strong');name.textContent=item.name||'Exercice';exercise.append(name);
+     const sets=Array.isArray(item.sets)&&item.sets.length?item.sets:[{load:item.load,reps:item.reps,done:item.done,note:item.note}];
+     const list=document.createElement('ul');sets.forEach((set,i)=>{const li=document.createElement('li');li.textContent='Série '+(i+1)+' : '+(set.load||'—')+' kg × '+(set.reps||'—')+' reps'+(set.done?' · Validée':'')+(set.note?' · '+set.note:'');list.append(li);});exercise.append(list);card.append(exercise);
+    });
+   }
+   if(session.phase){const phase=document.createElement('p');phase.className='month-day-history-meta';phase.textContent='Phase : '+session.phase;card.append(phase);}
+   if(session.notes){const notes=document.createElement('p');notes.className='month-day-history-notes';notes.textContent='Notes : '+session.notes;card.append(notes);}
+   detail.append(card);
+  });
+  top.hidden=true;intro.hidden=true;grid.hidden=true;runningToggle.hidden=true;activityLinks.hidden=true;sheet.querySelector('.month-picker-footer').hidden=true;sheet.append(detail);
+ }
+ function addHistoryButton(label,entries,type){
+  const button=document.createElement('button');button.type='button';button.className='month-day-history-button';button.textContent=label;button.onclick=()=>showDayHistory(entries,type);activityLinks.append(button);
+ }
+ if(dayWorkouts.length)addHistoryButton(dayWorkouts.length>1?'VOIR LES SÉANCES DE MUSCULATION':'VOIR LA SÉANCE DE MUSCULATION',dayWorkouts,'workout');
+ if(dayRuns.length)addHistoryButton(dayRuns.length>1?'VOIR LES SORTIES RUNNING':'VOIR LA SORTIE RUNNING',dayRuns,'running');
+ if(activityLinks.childElementCount){activityLinks.setAttribute('aria-label','Activités enregistrées ce jour');}
  const footer=document.createElement('div');footer.className='month-picker-footer';
  const cancel=document.createElement('button');cancel.type='button';cancel.className='month-picker-cancel';cancel.textContent='Annuler';cancel.onclick=closeMonthSessionPicker;footer.append(cancel);
  const clear=document.createElement('button');clear.type='button';clear.className='month-picker-clear';clear.textContent='Effacer la journée';
@@ -1133,7 +1169,7 @@ function openMonthSessionPicker(key,date){
   closeMonthSessionPicker();renderHomeMonth();
  };
  if(current.session||current.running)footer.append(clear);
- sheet.append(top,intro,grid,runningToggle,footer);overlay.append(sheet);document.body.append(overlay);monthPickerOverlay=overlay;
+ sheet.append(top,intro,grid,runningToggle);if(activityLinks.childElementCount)sheet.append(activityLinks);sheet.append(footer);overlay.append(sheet);document.body.append(overlay);monthPickerOverlay=overlay;
  updateRunningToggleState();
  const first=grid.querySelector('button');if(first)first.focus();
 }
