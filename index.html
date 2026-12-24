@@ -1025,9 +1025,20 @@ let homeMonthCursor=new Date();homeMonthCursor=new Date(homeMonthCursor.getFullY
 let homeAssignments={};try{homeAssignments=JSON.parse(localStorage.getItem('heritage-month-plan-v1')||'{}')||{}}catch(e){}
 function homeDateKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function monthSessionLabel(value){
- if(value==='RUNNING')return 'Running';
- if(value==='Repos')return 'Repos';
+ if(value==='RUNNING')return 'RUNNING';
+ if(value==='Repos')return 'REPOS';
+ if(['PUSH','PULL','LEGS','UPPER','LOWER'].includes(value))return value;
  return DATA.p[value]?removeWeekdayLabels(DATA.p[value][0]):value;
+}
+function monthCalendarWorkoutLabel(value){
+ const label=String(value||'').trim();
+ const upper=label.toUpperCase();
+ if(/^PUSH\b/.test(upper))return 'PUSH';
+ if(/^PULL\b/.test(upper))return 'PULL';
+ if(/^LEGS\b/.test(upper))return 'LEGS';
+ if(/^UPPER\b/.test(upper))return 'UPPER';
+ if(/^LOWER\b/.test(upper))return 'LOWER';
+ return label;
 }
 let monthPickerOverlay=null;
 function closeMonthSessionPicker(){
@@ -1114,7 +1125,7 @@ function renderHomeMonth(){
   const d=new Date(start);d.setDate(start.getDate()+i);const key=homeDateKey(d);
   const assignment=readMonthAssignment(homeAssignments[key]);
   const recorded=(history||[]).filter(session=>session.date===key);
-  const recordedNames=recorded.map(session=>session.kind==='running'?'RUNNING':(session.title||session.name||'Séance').trim()).filter(Boolean);
+  const recordedNames=recorded.map(session=>session.kind==='running'?'RUNNING':monthCalendarWorkoutLabel(session.title||session.name||'Séance')).filter(Boolean);
   const runningDone=recorded.some(session=>session.kind==='running'||String(session.title||session.name||'').trim().toUpperCase()==='RUNNING');
   const sessionName=assignment.session?monthSessionLabel(assignment.session):'';
   const recordedWorkout=recordedNames.find(name=>name!=='RUNNING'&&name!=='Repos');
