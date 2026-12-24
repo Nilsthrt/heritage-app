@@ -2,7 +2,7 @@
    Seul le contenu trop long (séance, guide, historique) défile entre le haut et le menu. */
 html,html:has(body){height:100%!important;overflow:hidden!important;overscroll-behavior:none!important}
 html body[data-view]{
-  --nav-space:calc(70px + env(safe-area-inset-bottom));
+  --nav-space:calc(80px + env(safe-area-inset-bottom));
   position:fixed!important;inset:0!important;width:100%!important;
   height:100%!important;min-height:0!important;margin:0!important;padding:0!important;
   display:flex!important;flex-direction:column!important;overflow:hidden!important;overscroll-behavior:none!important;
@@ -51,4 +51,38 @@ html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > 
   html body[data-view="home"] .brand-header{height:clamp(70px,13dvh,100px)!important}
   html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > button.home-month-day .month-day-add{display:none!important}
   html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > button.home-month-day .month-day-number{font-size:13px!important}
+}
+
+/* Séance : tout tient à l'écran, séries et repos sur deux onglets */
+html body[data-view="training"].session-selected main{overflow:hidden!important;padding:env(safe-area-inset-top) 12px 6px!important}
+html body[data-view="training"].session-selected #workoutPanel{display:flex!important;flex-direction:column!important;flex:1 1 0!important;min-height:0!important;margin:0!important;animation:none!important}
+html body[data-view="training"].session-selected #workoutPanel .session-topbar{flex:0 0 auto;margin:0 -12px!important;padding:8px 14px!important}
+html body[data-view="training"].session-selected #workoutPanel #sessionDetails{display:none!important}
+html body[data-view="training"].session-selected #exercises{display:flex;flex-direction:column;flex:1 1 0;min-height:0}
+html body[data-view="training"].session-selected #exercises .exercise-progress{flex:0 0 auto;margin:0!important;padding:6px 0!important}
+html body[data-view="training"].session-selected #exercises .exercise-track{flex:1 1 0;min-height:0;overflow-y:hidden!important;padding-bottom:0!important}
+html body[data-view="training"].session-selected #exercises .exercise-slide{display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important;box-sizing:border-box!important;margin:0!important;padding:8px!important;overflow:hidden!important}
+html body[data-view="training"].session-selected #exercises .exercise-slide-top{flex:0 0 auto;min-height:0!important;margin:0 0 6px!important;padding:8px 12px!important}
+html body[data-view="training"].session-selected #exercises .exercise-number{display:none!important}
+html body[data-view="training"].session-selected #exercises .exercise-title{font-size:clamp(15px,2.4dvh,20px)!important}
+.slide-tabs{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.slide-tabs button{min-height:34px;border:1px solid rgba(177,199,226,.24);border-radius:9px;background:transparent;color:#aebdd0;font-size:11px;font-weight:800;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.slide-tabs button.active{background:#f4f7fb;color:#061329}
+.slide-panel{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.exercise-slide[data-tab="sets"] .slide-panel-rest,.exercise-slide[data-tab="rest"] .slide-panel-sets{display:none}
+.slide-panel-rest{display:flex;flex-direction:column;justify-content:center}
+html body[data-view="training"].session-selected #exercises .entry-sets{margin:0!important}
+html body[data-view="training"].session-selected #exercises .entry-sets th,html body[data-view="training"].session-selected #exercises .entry-sets td{padding:clamp(1px,.4dvh,6px) 3px!important}
+html body[data-view="training"].session-selected #exercises .entry-sets input:not([type="checkbox"]){height:clamp(28px,5dvh,44px)!important;min-height:0!important;padding:0 4px!important}
+html body[data-view="training"].session-selected #exercises .exercise-nav{flex:0 0 auto;margin-top:6px}
+html body[data-view="training"].session-selected #exercises .exercise-nav button{min-height:38px!important;margin:0!important}
+html body[data-view="training"].session-selected #workoutPanel #save{flex:0 0 auto;min-height:40px!important;margin:6px 0 0!important}
+/* Toutes les colonnes visibles, y compris la case « série faite » */
+html body[data-view="training"].session-selected #exercises .entry-sets{min-width:0!important;width:100%!important;table-layout:fixed!important}
+html body[data-view="training"].session-selected #exercises .entry-sets th:first-child,html body[data-view="training"].session-selected #exercises .entry-sets td:first-child{width:38px!important}
+html body[data-view="training"].session-selected #exercises .entry-sets th:last-child,html body[data-view="training"].session-selected #exercises .entry-sets td:last-child{width:34px!important;text-align:center!important}
+html body[data-view="training"].session-selected #exercises .entry-sets td:last-child input{width:20px!important;height:20px!important}
+@media (max-height:620px){
+  html body[data-view="training"].session-selected #exercises .entry-sets input:not([type="checkbox"]){height:26px!important}
+  html body[data-view="training"].session-selected #exercises .entry-sets th{font-size:9px!important}
 }
