@@ -962,7 +962,29 @@ function renderDashboard(){
 }
 $('progressExercise').onchange=renderDashboard;
 
-try{const raw=JSON.parse(localStorage.getItem('heritage-overreaching-v2')||'[]');if(Array.isArray(raw))history=raw;let migrated=false;history.forEach(session=>{if(session.phase===previousPhases[2]||session.phase==='Semaine 3 — Pic de volume'){session.phase=DATA.ph[2];migrated=true}else if(session.phase===previousPhases[3]||session.phase==='Semaine 4 — Consolidation max'){session.phase=DATA.ph[3];migrated=true}});if(migrated)persist()}catch(e){}
+try{
+ const storedHistory=localStorage.getItem('heritage-overreaching-v2')||'[]';
+ const raw=JSON.parse(storedHistory);
+ if(Array.isArray(raw)){
+  const validSessions=raw.filter(session=>session&&typeof session==='object'&&!Array.isArray(session));
+  if(validSessions.length!==raw.length){
+   try{if(!localStorage.getItem('heritage-overreaching-v2-recovery-backup'))localStorage.setItem('heritage-overreaching-v2-recovery-backup',storedHistory)}catch(backupError){console.warn('Sauvegarde de récupération indisponible',backupError)}
+  }
+  history=validSessions.map(session=>({
+   ...session,
+   items:Array.isArray(session.items)?session.items.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)).map(item=>({
+    ...item,
+    sets:Array.isArray(item.sets)?item.sets.filter(set=>set&&typeof set==='object'&&!Array.isArray(set)):[]
+   })):[]
+  }));
+ }
+ let migrated=false;
+ history.forEach(session=>{
+  if(session.phase===previousPhases[2]||session.phase==='Semaine 3 — Pic de volume'){session.phase=DATA.ph[2];migrated=true}
+  else if(session.phase===previousPhases[3]||session.phase==='Semaine 4 — Consolidation max'){session.phase=DATA.ph[3];migrated=true}
+ });
+ if(migrated)persist();
+}catch(e){console.warn('Historique HÉRITAGE ignoré car illisible',e)}
 $('save').onclick=()=>{
  if(selected==='RUNNING'){const km=$('runningKm')?.value.trim()||'',time=$('runningTime')?.value.trim()||'',pace=$('runningPace')?.value.trim()||'';if(!km||!time||!pace){alert('Renseigne la distance, le temps et l’allure moyenne.');return;}history.push({title:'RUNNING',date:todayISO(),phase:'Course',kind:'running',running:{km,time,pace},items:[{name:'Running',km,time,pace}],notes:$('notes').value});if(persist()){renderHistory();$('notes').value='';try{const drafts=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}');delete drafts[draftId()];localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts))}catch(e){}alert('Sortie running enregistrée sur cet appareil.')}else history.pop();return;}
  const items=[...$('exercises').children].map((el,i)=>{
@@ -1139,7 +1161,7 @@ function updateHomePanel(){
 document.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('click',()=>setView(button.dataset.view)));
 document.body.dataset.view='home';updateHomePanel();
 
-})().catch(e=>{console.error(e);alert('Erreur de chargement des données. Ouvre le site via HTTPS dans un navigateur récent.')});
+})().catch(e=>{console.error('Erreur de démarrage HÉRITAGE',e);const detail=e&&e.message?e.message:String(e);alert('Erreur de chargement HÉRITAGE : '+detail+'. Recharge la page. Tes données locales ne sont pas supprimées.');});
 </script>
 <script>
 if ("serviceWorker" in navigator) {
