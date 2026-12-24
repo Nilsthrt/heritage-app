@@ -1115,11 +1115,11 @@ function renderHomeMonth(){
  for(let i=0;i<42;i++){
   const d=new Date(start);d.setDate(start.getDate()+i);const key=homeDateKey(d),plan=getMonthDayPlan(homeAssignments[key]),assignment=plan.session;
   const cell=document.createElement('button');cell.type='button';cell.className='home-week-day home-month-day'+(d.getMonth()!==m?' is-outside':'')+(key===today?' is-today':'')+((assignment||plan.running)?' has-workout':'')+(assignment==='Repos'?' is-rest':'')+(plan.running?' has-running':'');
-  const num=document.createElement('strong');num.textContent=d.getDate();
-  const label=document.createElement('span');label.textContent=assignment?monthSessionLabel(assignment):(plan.running?'Running':'＋ Ajouter');if(assignment==='Repos'){label.style.color='#e4c78e';label.style.webkitTextFillColor='#e4c78e';label.style.fontWeight='800';}
-  cell.append(num,label);
-  if(plan.running&&assignment){const dot=document.createElement('span');dot.className='home-running-dot';dot.textContent='●';dot.setAttribute('aria-label','Running effectué');dot.title='Running effectué';dot.style.cssText='display:block!important;width:8px;height:8px;min-height:8px;line-height:8px;font-size:8px;color:#ef4444!important;-webkit-text-fill-color:#ef4444!important;margin:1px auto 0';cell.append(dot);}
-  else if(plan.running){label.classList.add('home-running-only');}
+  const num=document.createElement('strong');num.className='home-day-number';num.textContent=d.getDate();
+  const label=document.createElement('span');label.className='home-day-session';label.textContent=assignment?monthSessionLabel(assignment):(plan.running?'Running':'');if(assignment==='Repos'){label.style.color='#e4c78e';label.style.webkitTextFillColor='#e4c78e';label.style.fontWeight='800';}
+  cell.append(num);
+  if(label.textContent)cell.append(label);
+  if(plan.running){const dot=document.createElement('span');dot.className='home-running-dot';dot.textContent='';dot.setAttribute('aria-label','Running effectué');dot.title='Running effectué';cell.append(dot);}
   cell.onclick=()=>openMonthSessionPicker(key,d);
   grid.append(cell);
  }
