@@ -603,6 +603,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
   <link rel="stylesheet" href="./heritage-refresh.css?v=2">
   <link rel="stylesheet" href="./heritage-ui-v3.css?v=28">
 <link rel="stylesheet" href="./heritage-calendar.css?v=12">
+<link rel="stylesheet" href="./heritage-fit.css?v=1">
 </head>
 <body data-view="home">
 <header class="brand-header"><div class="logo">HÉRITAGE</div><div class="flag" aria-label="Bleu blanc rouge"><i></i><i></i><i></i></div><p>SI TU N’AS PAS TOUT DONNÉ,<br>C’EST QUE TU N’AS RIEN DONNÉ.</p></header>
@@ -905,7 +906,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pagehide',saveWorkoutDraft);
 function renderWorkout(){
   const sessionDetails=$('sessionDetails');if(sessionDetails)sessionDetails.open=true;
- const box=$('exercises');box.replaceChildren();$('notes').value='';rendered={selected,phase:phaseSelect.value};workoutSlideIndex=Math.max(0,Number((()=>{try{return JSON.parse(localStorage.getItem(SESSION_STATE_KEY)||'{}').exerciseIndex}catch(e){return 0}})())||0);const phaseLabel=phaseSelect.previousElementSibling;
+ const box=$('exercises');box.replaceChildren();$('notes').value='';rendered={selected,phase:phaseSelect.value};document.querySelector('main').scrollTop=0;workoutSlideIndex=Math.max(0,Number((()=>{try{return JSON.parse(localStorage.getItem(SESSION_STATE_KEY)||'{}').exerciseIndex}catch(e){return 0}})())||0);const phaseLabel=phaseSelect.previousElementSibling;
  if(selected==='RUNNING'){$('title').textContent='RUNNING';$('description').textContent='Enregistre ta sortie course à pied.';$('sessionSummary').textContent='DÉTAILS DE RUNNING';if(phaseLabel)phaseLabel.style.display='none';phaseSelect.style.display='none';$('phaseInfo').style.display='none';const form=document.createElement('div');[['Distance parcourue (km)','runningKm','ex. 8,5','number'],['Temps réalisé','runningTime','ex. 00:42:30','text'],['Allure moyenne (min/km)','runningPace','ex. 5:00','text']].forEach(([label,id,placeholder,type])=>{const wrap=document.createElement('div');const l=document.createElement('label');l.htmlFor=id;l.textContent=label;const input=document.createElement('input');input.id=id;input.type=type;if(type==='number'){input.min='0';input.step='0.01'}input.placeholder=placeholder;wrap.append(l,input);form.append(wrap)});box.append(form);restoreWorkoutDraft();return;}if(phaseLabel)phaseLabel.style.display='';phaseSelect.style.display='';$('phaseInfo').style.display='';
  const w=DATA.p[selected];$('title').textContent=removeWeekdayLabels(w[0]);$('description').textContent='Séance '+(names.indexOf(selected)+1)+' / '+names.length;$('sessionSummary').textContent='DÉTAILS DE '+removeWeekdayLabels(w[0]);
  const track=document.createElement('div');track.className='exercise-track';track.id='exerciseTrack';
@@ -1267,7 +1268,7 @@ function updateHomePanel(){
   button.classList.toggle('active',active);
   button.setAttribute('aria-current',active?'page':'false');
  });
- if(sessionInProgress)persistSessionPosition();if(view==='home')updateHomePanel();window.scrollTo({top:0,behavior:'smooth'});
+ if(sessionInProgress)persistSessionPosition();if(view==='home')updateHomePanel();window.scrollTo(0,0);const content=document.querySelector('main');if(content)content.scrollTop=0;
 }
 document.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('click',()=>setView(button.dataset.view)));
 document.body.dataset.view='home';updateHomePanel();

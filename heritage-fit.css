@@ -1,0 +1,54 @@
+/* HÉRITAGE — coque d'application : la page tient dans l'écran et ne défile jamais.
+   Seul le contenu trop long (séance, guide, historique) défile entre le haut et le menu. */
+html,html:has(body){height:100%!important;overflow:hidden!important;overscroll-behavior:none!important}
+html body[data-view]{
+  --nav-space:calc(70px + env(safe-area-inset-bottom));
+  position:fixed!important;inset:0!important;width:100%!important;
+  height:100%!important;min-height:0!important;margin:0!important;padding:0!important;
+  display:flex!important;flex-direction:column!important;overflow:hidden!important;overscroll-behavior:none!important;
+}
+
+/* Rubriques hors accueil : zone de contenu entre la barre d'état et le menu */
+html body[data-view]:not([data-view="home"]) main{
+  flex:1 1 0!important;min-height:0!important;height:auto!important;
+  overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch;
+  display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+  box-sizing:border-box!important;width:100%!important;margin:0 auto var(--nav-space)!important;
+  padding:calc(12px + env(safe-area-inset-top)) 14px 12px!important;
+}
+html body[data-view]:not([data-view="home"]) main > section{flex:0 0 auto!important}
+html body[data-view]:not([data-view="home"]) main > .foot{display:none!important}
+
+/* Accueil : en-tête proportionnel, puis le calendrier remplit exactement le reste */
+html body[data-view="home"] .brand-header{
+  flex:0 0 auto!important;box-sizing:border-box!important;
+  height:clamp(118px,21dvh,245px)!important;min-height:0!important;
+  padding:calc(env(safe-area-inset-top) + 2.5dvh) 16px 8px!important;
+}
+html body[data-view="home"] .brand-header .logo{font-size:clamp(30px,5.5dvh,52px)!important}
+html body[data-view="home"] .brand-header p{margin-top:1.2dvh!important;font-size:clamp(7px,1.15dvh,10px)!important}
+html body[data-view="home"] #homePanel{
+  flex:1 1 0!important;min-height:0!important;width:100%!important;box-sizing:border-box!important;
+  display:flex!important;flex-direction:column!important;
+  margin:0 auto var(--nav-space)!important;padding:0 10px 8px!important;
+}
+html body[data-view="home"] #homePanel #homeWeek{
+  flex:1 1 0!important;min-height:0!important;height:auto!important;margin:0!important;
+  display:flex!important;flex-direction:column!important;box-sizing:border-box!important;padding:10px 8px 8px!important;
+}
+html body[data-view="home"] #homePanel #homeWeek .home-week-head{margin-bottom:6px!important}
+html body[data-view="home"] #homePanel #homeWeek .home-month-hint{display:none!important}
+html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid{
+  flex:1 1 0!important;min-height:0!important;height:auto!important;
+  grid-template-rows:repeat(6,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;gap:4px!important;
+}
+html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > button.home-month-day{
+  height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important;
+  padding:4px 2px!important;gap:2px!important;
+}
+@media (max-height:700px){
+  html body[data-view="home"] .brand-header p{display:none!important}
+  html body[data-view="home"] .brand-header{height:clamp(70px,13dvh,100px)!important}
+  html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > button.home-month-day .month-day-add{display:none!important}
+  html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > button.home-month-day .month-day-number{font-size:13px!important}
+}
