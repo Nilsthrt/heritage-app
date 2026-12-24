@@ -1131,7 +1131,6 @@ function openMonthSessionPicker(key,date){
  function showDayHistory(entries,type){
   const detail=document.createElement('div');detail.className='month-day-history-detail';
   const back=document.createElement('button');back.type='button';back.className='month-day-history-back';back.textContent='← RETOUR AUX OPTIONS';back.onclick=()=>{detail.remove();sheet.querySelector('.month-day-history-links')?.removeAttribute('hidden');top.hidden=false;intro.hidden=false;grid.hidden=false;runningToggle.hidden=false;sheet.querySelector('.month-picker-footer')?.removeAttribute('hidden');};
-  detail.append(back);
   entries.forEach(({session,index})=>{
    const card=document.createElement('article');card.className='month-day-history-card';
    const heading=document.createElement('h3');heading.textContent=type==='running'?'SORTIE RUNNING':(session.title||'SÉANCE').toUpperCase();card.append(heading);
@@ -1152,6 +1151,7 @@ function openMonthSessionPicker(key,date){
    if(session.notes){const notes=document.createElement('p');notes.className='month-day-history-notes';notes.textContent='Notes : '+session.notes;card.append(notes);}
    detail.append(card);
   });
+  detail.append(back);
   top.hidden=true;intro.hidden=true;grid.hidden=true;runningToggle.hidden=true;activityLinks.hidden=true;sheet.querySelector('.month-picker-footer').hidden=true;sheet.append(detail);
  }
  function addHistoryButton(label,entries,type){
@@ -1172,14 +1172,13 @@ function openMonthSessionPicker(key,date){
  }
  activityLinks.setAttribute('aria-label','Activités enregistrées ce jour');
  const footer=document.createElement('div');footer.className='month-picker-footer';
- const cancel=document.createElement('button');cancel.type='button';cancel.className='month-picker-cancel';cancel.textContent='Annuler';cancel.onclick=closeMonthSessionPicker;footer.append(cancel);
  const clear=document.createElement('button');clear.type='button';clear.className='month-picker-clear';clear.textContent='Effacer la journée';
  clear.onclick=()=>{
   current.session='';current.running=false;
   if(!saveMonthAssignment(key,current))return;
   closeMonthSessionPicker();renderHomeMonth();
  };
- if(current.session||current.running)footer.append(clear);
+ footer.append(clear);
  sheet.append(top,intro,grid,runningToggle);if(activityLinks.childElementCount)sheet.append(activityLinks);sheet.append(footer);overlay.append(sheet);document.body.append(overlay);monthPickerOverlay=overlay;
  updateRunningToggleState();
  const first=grid.querySelector('button');if(first)first.focus();
