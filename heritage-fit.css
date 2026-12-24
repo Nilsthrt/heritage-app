@@ -40,7 +40,7 @@ html body[data-view="home"] #homePanel #homeWeek .home-week-head{margin-bottom:6
 html body[data-view="home"] #homePanel #homeWeek .home-month-hint{display:none!important}
 html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid{
   flex:1 1 0!important;min-height:0!important;height:auto!important;
-  grid-template-rows:repeat(6,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;gap:4px!important;
+  grid-template-rows:none!important;grid-auto-rows:minmax(0,1fr)!important;gap:4px!important;
 }
 html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > button.home-month-day{
   height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important;
