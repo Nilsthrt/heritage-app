@@ -233,10 +233,10 @@ body[data-view="home"] #homePanel #homeWeek{display:block!important;margin:0!imp
  body[data-view="home"] .brand-header{height:245px!important;min-height:245px!important;padding:54px 16px 22px!important}
 }
 
-/* Accueil : verrouiller le défilement sans fixer le body */
+/* Accueil iPhone : ne pas créer de conteneur de référence pour les éléments fixed */
 @media screen and (max-width:600px){
-  html:has(body[data-view="home"]){overflow:hidden!important;overscroll-behavior:none!important;}
-  body[data-view="home"]{position:relative!important;inset:auto!important;width:100%!important;height:100dvh!important;min-height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important;}
+  html:has(body[data-view="home"]){height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:none!important;}
+  html body[data-view="home"]{position:static!important;inset:auto!important;width:100%!important;height:auto!important;min-height:100dvh!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:none!important;}
 }
 
 /* Navigation commune — fixe au viewport, même taille et quatre coins arrondis */
