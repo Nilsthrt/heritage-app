@@ -702,3 +702,12 @@ html body .app-nav{position:fixed!important;top:auto!important;right:0!important
   box-sizing:border-box!important;
  }
 }
+
+
+/* Calendrier mensuel : cellules hautes restaurees pour mieux separer numero et libelle */
+body[data-view="home"] #homePanel #homeWeek .home-month-day{
+ min-height:54px!important;
+ height:54px!important;
+ padding-top:3px!important;
+ padding-bottom:3px!important;
+}
