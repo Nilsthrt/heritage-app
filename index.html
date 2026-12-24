@@ -600,7 +600,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 </style>
   <link rel="stylesheet" href="./heritage-refresh.css?v=2">
   <link rel="stylesheet" href="./heritage-ui-v3.css?v=27">
-<link rel="stylesheet" href="./heritage-calendar.css?v=7">
+<link rel="stylesheet" href="./heritage-calendar.css?v=8">
 </head>
 <body data-view="home">
 <header class="brand-header"><div class="logo">HÉRITAGE</div><div class="flag" aria-label="Bleu blanc rouge"><i></i><i></i><i></i></div><p>SI TU N’AS PAS TOUT DONNÉ,<br>C’EST QUE TU N’AS RIEN DONNÉ.</p></header>
@@ -1015,7 +1015,7 @@ $('save').onclick=()=>{
   return {name:DATA.p[selected][3][i][0],load:best.load||'',reps:best.reps||'',note:'',done:filled.length>0&&filled.every(x=>x.done),sets:filled};
  });
  history.push({title:removeWeekdayLabels(DATA.p[selected][0]),date:todayISO(),phase:phaseSelect.value,items,notes:$('notes').value});
- if(persist()){renderHistory();$('notes').value='';alert('Séance enregistrée sur cet appareil.')}else history.pop();
+ if(persist()){renderHistory();renderHomeMonth();$('notes').value='';alert('Séance enregistrée sur cet appareil.')}else history.pop();
  try{const drafts=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}');delete drafts[draftId()];localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts))}catch(e){}
 };
 DATA.t.forEach(t=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent=t[0];const p=document.createElement('p');p.className='muted';p.textContent=[t[1],t[2],t[3]].filter(Boolean).join(' · ');div.append(h,p);$('techniques').append(div)});DATA.i.forEach((x,i)=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent='Règle '+(i+1);const p=document.createElement('p');p.className='muted';p.textContent=x;div.append(h,p);$('rules').append(div)});renderDays();renderWorkout();renderHistory();renderDashboard();
@@ -1030,10 +1030,20 @@ function monthSessionLabel(value){
  if(['PUSH','PULL','LEGS','UPPER','LOWER'].includes(value))return value;
  return monthCalendarWorkoutLabel(DATA.p[value]?removeWeekdayLabels(DATA.p[value][0]):value);
 }
+function historyDateKey(value){
+ if(value instanceof Date&&!Number.isNaN(value.getTime()))return homeDateKey(value);
+ const raw=String(value??'').trim();
+ if(/^\\d{4}-\\d{2}-\\d{2}/.test(raw))return raw.slice(0,10);
+ const fr=raw.match(/^(\\d{1,2})[\\/.](\\d{1,2})[\\/.](\\d{4})$/);
+ if(fr)return fr[3]+'-'+String(fr[2]).padStart(2,'0')+'-'+String(fr[1]).padStart(2,'0');
+ const parsed=new Date(raw);
+ return Number.isNaN(parsed.getTime())?'':homeDateKey(parsed);
+}
 function isRecordedRunningSession(session){
  if(!session||typeof session!=='object')return false;
  const title=String(session.title||session.name||'').trim().toUpperCase();
- if(session.kind==='running'||title==='RUNNING')return true;
+ const kind=String(session.kind||'').trim().toLowerCase();
+ if(kind==='running'||title==='RUNNING')return true;
  if(session.running&&typeof session.running==='object'&&(session.running.km||session.running.time||session.running.pace))return true;
  return Array.isArray(session.items)&&session.items.some(item=>String(item?.name||'').trim().toUpperCase()==='RUNNING'&&(item.km||item.time||item.pace));
 }
@@ -1117,7 +1127,7 @@ function openMonthSessionPicker(key,date){
   closeMonthSessionPicker();renderHomeMonth();
  };
  if(current.session||current.running)footer.append(clear);
- sheet.append(top,intro,runningToggle,grid,footer);overlay.append(sheet);document.body.append(overlay);monthPickerOverlay=overlay;
+ sheet.append(top,intro,grid,runningToggle,footer);overlay.append(sheet);document.body.append(overlay);monthPickerOverlay=overlay;
  updateRunningToggleState();
  const first=grid.querySelector('button');if(first)first.focus();
 }
@@ -1131,7 +1141,7 @@ function renderHomeMonth(){
  for(let i=0;i<42;i++){
   const d=new Date(start);d.setDate(start.getDate()+i);const key=homeDateKey(d);
   const assignment=readMonthAssignment(homeAssignments[key]);
-  const recorded=(history||[]).filter(session=>session.date===key);
+  const recorded=(history||[]).filter(session=>historyDateKey(session.date)===key);
   const recordedNames=recorded.map(session=>session.kind==='running'?'RUNNING':monthCalendarWorkoutLabel(session.title||session.name||'Séance')).filter(Boolean);
   const runningDone=recorded.some(isRecordedRunningSession);
   const sessionName=assignment.session?monthSessionLabel(assignment.session):'';
