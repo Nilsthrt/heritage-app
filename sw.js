@@ -1,5 +1,5 @@
-const CACHE_NAME = "heritage-pwa-v60";
-const APP_FILES = ["./", "./index.html", "./manifest.json", "./icon.svg", "./heritage-refresh.css?v=3", "./heritage-ui-v3.css?v=36", "./heritage-calendar.css?v=1", "./heritage-layout.css?v=2", "./heritage-banner.css?v=1"];
+const CACHE_NAME = "heritage-pwa-v61";
+const APP_FILES = ["./", "./index.html", "./manifest.json", "./icon.svg", "./heritage-refresh.css?v=3", "./heritage-ui-v3.css?v=36", "./heritage-calendar.css?v=1", "./heritage-layout.css?v=2", "./heritage-banner.css"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
