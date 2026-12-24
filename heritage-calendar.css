@@ -608,3 +608,31 @@ html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > 
  .month-session-option{min-height:56px!important;padding:8px!important}
  .month-option-copy strong{font-size:14px!important}
 }
+
+
+/* Pastille Running réalisée — affichage forcé et indépendant du flux */
+html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > button.home-month-day.running-done{
+  position:relative!important;
+}
+html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > button.home-month-day.running-done > .month-day-running-dot,
+html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > button.home-month-day[data-running-done="true"] > .month-day-running-dot{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  position:absolute!important;
+  z-index:8!important;
+  left:50%!important;
+  bottom:7px!important;
+  transform:translateX(-50%)!important;
+  width:7px!important;
+  min-width:7px!important;
+  height:7px!important;
+  min-height:7px!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:#ff3347!important;
+  box-shadow:0 0 0 2px rgba(255,51,71,.2)!important;
+  pointer-events:none!important;
+}
