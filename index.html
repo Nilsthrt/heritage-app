@@ -1089,10 +1089,18 @@ function renderHomeMonth(){
  const today=homeDateKey(new Date());
  for(let i=0;i<42;i++){
   const d=new Date(start);d.setDate(start.getDate()+i);const key=homeDateKey(d),assignment=homeAssignments[key]||'';
-  const cell=document.createElement('button');cell.type='button';cell.className='home-week-day home-month-day'+(d.getMonth()!==m?' is-outside':'')+(key===today?' is-today':'')+(assignment?' has-workout':'')+(assignment==='Repos'?' is-rest':'');
-  const num=document.createElement('strong');num.textContent=d.getDate();
-  const label=document.createElement('span');label.textContent=assignment?monthSessionLabel(assignment):'＋ Ajouter';
-  cell.append(num,label);
+  const recorded=(history||[]).filter(session=>session.date===key);
+  const recordedNames=recorded.map(session=>session.kind==='running'?'RUNNING':(session.title||session.name||'Séance').trim()).filter(Boolean);
+  const activities=[...new Set([...(assignment?[monthSessionLabel(assignment)]:[]),...recordedNames])];
+  const runningDone=recorded.some(session=>session.kind==='running'||String(session.title||session.name||'').trim().toUpperCase()==='RUNNING');
+  const cell=document.createElement('button');cell.type='button';cell.className='home-week-day home-month-day'+(d.getMonth()!==m?' is-outside':'')+(key===today?' is-today':'')+(activities.length?' has-workout':'')+(assignment==='Repos'?' is-rest':'')+(runningDone?' has-running':'');
+  cell.setAttribute('aria-label',d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+(activities.length?' : '+activities.join(', '):' : aucune séance'));
+  const num=document.createElement('strong');num.className='month-day-number';num.textContent=d.getDate();
+  const content=document.createElement('span');content.className='month-day-activities';
+  activities.forEach(name=>{const item=document.createElement('span');item.className='month-day-activity';item.textContent=name;content.append(item);});
+  const plus=document.createElement('span');plus.className='month-day-add';plus.setAttribute('aria-hidden','true');plus.textContent='+'; 
+  cell.append(num,content,plus);
+  if(runningDone){const dot=document.createElement('span');dot.className='month-day-running-dot';dot.setAttribute('aria-label','Running effectué');cell.append(dot);}
   cell.onclick=()=>openMonthSessionPicker(key,d);
   grid.append(cell);
  }
