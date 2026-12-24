@@ -711,3 +711,31 @@ body[data-view="home"] #homePanel #homeWeek .home-month-day{
  padding-top:3px!important;
  padding-bottom:3px!important;
 }
+
+
+/* Calendrier mensuel — espacement vertical net entre date et contenu */
+body[data-view="home"] #homePanel #homeWeek .home-month-day{
+  box-sizing:border-box!important;
+  min-height:66px!important;
+  height:66px!important;
+  padding:8px 2px 7px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:8px!important;
+}
+body[data-view="home"] #homePanel #homeWeek .home-month-day strong{
+  display:block!important;
+  flex:0 0 auto!important;
+  line-height:1.15!important;
+  margin:0!important;
+}
+body[data-view="home"] #homePanel #homeWeek .home-month-day span{
+  display:block!important;
+  flex:0 0 auto!important;
+  min-height:10px!important;
+  line-height:1.2!important;
+  margin:0!important;
+  overflow-wrap:anywhere!important;
+}
