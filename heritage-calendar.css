@@ -462,3 +462,35 @@ html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > 
     padding:6px 2px 7px!important;
   }
 }
+
+/* HÉRITAGE — repos argenté et Running rouge, planification indépendante */
+html body .home-month-day.is-rest .month-day-activity,
+html body .home-month-day.is-rest .month-day-activities,
+html body .month-session-option.is-rest-option .month-option-copy strong,
+html body .home-month-day .month-day-activity.is-rest-label{
+ color:#c7ced8!important;
+ background:none!important;
+ -webkit-background-clip:border-box!important;
+ background-clip:border-box!important;
+ -webkit-text-fill-color:#c7ced8!important;
+}
+html body .home-month-day .month-day-activity.is-running-label,
+html body .month-session-option .month-option-copy strong:where(:not(.unused)),
+html body .month-running-toggle-copy strong,
+html body .month-running-only .month-option-copy strong{
+}
+html body .home-month-day .month-day-activity.is-running-label,
+html body .month-running-toggle-copy strong,
+html body .month-running-only .month-option-copy strong{color:#ff5964!important;-webkit-text-fill-color:#ff5964!important}
+.month-running-toggle{display:flex!important;align-items:center!important;gap:11px!important;margin:12px 0 15px!important;padding:12px!important;border:1px solid rgba(255,89,100,.32)!important;border-radius:13px!important;background:rgba(255,89,100,.07)!important;cursor:pointer!important}
+.month-running-toggle input{flex:0 0 19px!important;width:19px!important;height:19px!important;margin:0!important;accent-color:#f04452!important}
+.month-running-toggle-copy{display:flex!important;flex-direction:column!important;gap:3px!important}
+.month-running-toggle-copy strong{font:800 16px var(--font-display)!important;letter-spacing:.06em!important}
+.month-running-toggle-copy small{font-size:9px!important;line-height:1.35!important;color:#b8c8dc!important}
+.month-running-toggle.is-active{border-color:rgba(255,89,100,.75)!important;background:rgba(255,89,100,.13)!important}
+.month-running-only{grid-column:1/-1!important;border-color:rgba(255,89,100,.35)!important}
+.month-running-only .month-option-icon{background:rgba(255,89,100,.13)!important;color:#ff5964!important}
+.month-running-only .month-option-copy strong{color:#ff5964!important}
+html body .home-month-day .month-day-running-dot{background:#ff4655!important;box-shadow:0 0 0 3px rgba(255,70,85,.16)!important}
+html body .home-month-day.running-done .month-day-running-dot{background:#ff4655!important;box-shadow:0 0 0 3px rgba(255,70,85,.28),0 0 9px rgba(255,70,85,.35)!important}
+html body .home-month-day.running-planned .month-day-running-dot{background:#ff4655!important;opacity:.72!important}
