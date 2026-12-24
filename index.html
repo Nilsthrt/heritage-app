@@ -1157,7 +1157,7 @@ function renderHomeMonth(){
   const primarySession=sessionName||recordedWorkout||'';
   const hasWorkout=!!primarySession&&primarySession!=='Repos';
   const isRest=assignment.session==='Repos';
-  const showRunningDot=!isRest&&runningDone&&hasWorkout;
+  const showRunningDot=!isRest&&hasWorkout&&(assignment.running||runningDone);
   const showRunningLabel=!isRest&&!hasWorkout&&(!!assignment.running||runningDone);
   const activities=[...(primarySession?[primarySession]:[]),...(showRunningLabel?['RUNNING']:[])];
   const cell=document.createElement('button');cell.type='button';cell.className='home-week-day home-month-day'+(d.getMonth()!==m?' is-outside':'')+(key===today?' is-today':'')+(activities.length?' has-workout':'')+(isRest?' is-rest':'')+(showRunningLabel?' has-running':'')+(showRunningDot?' running-done':'');
