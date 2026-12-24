@@ -589,3 +589,22 @@ html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > 
     position:fixed!important;
   }
 }
+
+
+/* HÉRITAGE — menu journalier simplifié : 5 séances, Running unique */
+.month-picker-sheet{max-height:min(78dvh,700px)!important;padding:20px 16px 14px!important}
+.month-picker-intro{margin:12px 0 10px!important}
+.month-running-toggle{margin:0 0 12px!important;min-height:58px!important;padding:10px 12px!important}
+.month-running-toggle-copy small{font-size:9px!important}
+.month-session-options{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+.month-session-option{min-height:60px!important;padding:9px 10px!important}
+.month-option-copy strong{font-size:16px!important;white-space:nowrap!important}
+.month-option-copy small{display:none!important}
+.month-session-option.is-rest-option{border-color:rgba(199,206,216,.25)!important}
+.month-session-option.is-rest-option .month-option-icon{color:#c7ced8!important;background:rgba(199,206,216,.10)!important}
+.month-session-option.is-rest-option .month-option-copy strong{color:#c7ced8!important}
+@media(max-width:380px){
+ .month-picker-sheet{padding:17px 12px 12px!important}
+ .month-session-option{min-height:56px!important;padding:8px!important}
+ .month-option-copy strong{font-size:14px!important}
+}
