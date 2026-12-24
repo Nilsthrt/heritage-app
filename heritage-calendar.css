@@ -279,3 +279,109 @@ body[data-view="home"] #homePanel #homeWeek{display:block!important;margin:0!imp
   }
 }
 
+
+
+/* Calendrier mensuel — cases agrandies, contenu hiérarchisé, grille mobile */
+body[data-view="home"] #homePanel #homeWeek .home-week-grid{
+  display:grid!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  grid-auto-rows:clamp(78px,19vw,104px)!important;
+  gap:6px!important;
+  align-items:stretch!important;
+}
+body[data-view="home"] #homePanel #homeWeek .home-month-day{
+  position:relative!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:100%!important;
+  padding:7px 3px 8px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:5px!important;
+  overflow:hidden!important;
+  border-radius:10px!important;
+}
+body[data-view="home"] #homePanel #homeWeek .home-month-day .month-day-number{
+  display:block!important;
+  flex:0 0 auto!important;
+  align-self:center!important;
+  margin:0!important;
+  font-size:clamp(14px,4vw,18px)!important;
+  line-height:1.15!important;
+  font-weight:900!important;
+}
+body[data-view="home"] #homePanel #homeWeek .home-month-day .month-day-activities{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:3px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0 1px 5px!important;
+  overflow:hidden!important;
+  font-size:clamp(7px,2.1vw,10px)!important;
+  line-height:1.15!important;
+  text-align:center!important;
+  color:#e4c78e!important;
+}
+body[data-view="home"] #homePanel #homeWeek .home-month-day .month-day-activity{
+  display:block!important;
+  flex:0 1 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  overflow-wrap:anywhere!important;
+  word-break:break-word!important;
+  white-space:normal!important;
+  text-align:center!important;
+  font-size:inherit!important;
+  line-height:inherit!important;
+}
+body[data-view="home"] #homePanel #homeWeek .home-month-day .month-day-add{
+  position:absolute!important;
+  right:4px!important;
+  bottom:3px!important;
+  display:block!important;
+  width:15px!important;
+  height:15px!important;
+  border-radius:50%!important;
+  background:rgba(177,199,226,.13)!important;
+  color:#b9c9dc!important;
+  font-size:12px!important;
+  font-weight:800!important;
+  line-height:15px!important;
+  text-align:center!important;
+  pointer-events:none!important;
+}
+body[data-view="home"] #homePanel #homeWeek .home-month-day.has-workout .month-day-add{display:none!important}
+body[data-view="home"] #homePanel #homeWeek .home-month-day .month-day-running-dot{
+  display:block!important;
+  flex:0 0 6px!important;
+  width:6px!important;
+  height:6px!important;
+  min-height:6px!important;
+  margin:0 0 2px!important;
+  border-radius:50%!important;
+  background:#f04452!important;
+  box-shadow:0 0 0 2px rgba(240,68,82,.15)!important;
+}
+body[data-view="home"] #homePanel #homeWeek .home-month-day.is-outside{opacity:.34!important}
+@media(max-width:380px){
+ body[data-view="home"] #homePanel #homeWeek .home-week-grid{gap:4px!important;grid-auto-rows:clamp(74px,20vw,88px)!important}
+ body[data-view="home"] #homePanel #homeWeek .home-month-day{padding:6px 2px 7px!important;gap:4px!important}
+ body[data-view="home"] #homePanel #homeWeek .home-month-day .month-day-activities{font-size:7px!important}
+}
+@media(min-width:600px){
+ body[data-view="home"] #homePanel #homeWeek .home-week-grid{grid-auto-rows:100px!important;gap:8px!important}
+ body[data-view="home"] #homePanel #homeWeek .home-month-day{padding:9px 5px!important}
+}
