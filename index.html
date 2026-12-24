@@ -1159,7 +1159,18 @@ function openMonthSessionPicker(key,date){
  }
  if(dayWorkouts.length)addHistoryButton(dayWorkouts.length>1?'VOIR LES SÉANCES DE MUSCULATION':'VOIR LA SÉANCE DE MUSCULATION',dayWorkouts,'workout');
  if(dayRuns.length)addHistoryButton(dayRuns.length>1?'VOIR LES SORTIES RUNNING':'VOIR LA SORTIE RUNNING',dayRuns,'running');
- if(activityLinks.childElementCount){activityLinks.setAttribute('aria-label','Activités enregistrées ce jour');}
+ if(!dayWorkouts.length&&!dayRuns.length){
+  const emptyButton=document.createElement('button');emptyButton.type='button';emptyButton.className='month-day-history-button';emptyButton.textContent='VOIR LA SÉANCE DU JOUR';
+  emptyButton.onclick=()=>{
+   const detail=document.createElement('div');detail.className='month-day-history-detail';
+   const back=document.createElement('button');back.type='button';back.className='month-day-history-back';back.textContent='← RETOUR AUX OPTIONS';
+   back.onclick=()=>{detail.remove();activityLinks.hidden=false;top.hidden=false;intro.hidden=false;grid.hidden=false;runningToggle.hidden=false;sheet.querySelector('.month-picker-footer')?.removeAttribute('hidden');};
+   const message=document.createElement('p');message.className='month-day-history-empty';message.textContent='Aucune activité enregistrée à cette date.';
+   detail.append(back,message);activityLinks.hidden=true;top.hidden=true;intro.hidden=true;grid.hidden=true;runningToggle.hidden=true;sheet.querySelector('.month-picker-footer').hidden=true;sheet.append(detail);
+  };
+  activityLinks.append(emptyButton);
+ }
+ activityLinks.setAttribute('aria-label','Activités enregistrées ce jour');
  const footer=document.createElement('div');footer.className='month-picker-footer';
  const cancel=document.createElement('button');cancel.type='button';cancel.className='month-picker-cancel';cancel.textContent='Annuler';cancel.onclick=closeMonthSessionPicker;footer.append(cancel);
  const clear=document.createElement('button');clear.type='button';clear.className='month-picker-clear';clear.textContent='Effacer la journée';
