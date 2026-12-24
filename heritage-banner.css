@@ -1,0 +1,23 @@
+/* HÉRITAGE — bannière illustrée commune aux cinq rubriques */
+.brand-header{
+  display:block!important;
+  width:100%!important;
+  height:170px!important;
+  min-height:170px!important;
+  padding:0!important;
+  overflow:hidden!important;
+  background-color:#06182c!important;
+  background-image:url("./assets/heritage-banner.webp")!important;
+  background-repeat:no-repeat!important;
+  background-position:center top!important;
+  background-size:100% auto!important;
+}
+.brand-header:before,.brand-header:after{display:none!important;content:none!important}
+.brand-header .logo,.brand-header .flag,.brand-header p{display:none!important}
+body[data-view="training"] .brand-header,
+body[data-view="progression"] .brand-header,
+body[data-view="guide"] .brand-header,
+body[data-view="profile"] .brand-header{display:block!important}
+@media(min-width:650px){
+  .brand-header{height:245px!important;min-height:245px!important}
+}
