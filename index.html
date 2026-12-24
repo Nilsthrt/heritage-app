@@ -192,7 +192,8 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 body[data-view="training"] #calendarPanel,body[data-view="history"] #calendarPanel,body[data-view="guide"] #calendarPanel{display:none}
 body[data-view="training"]:not(.session-selected) #workoutPanel{display:none}
 body[data-view="training"] .hero,body[data-view="training"] .cycle-banner{display:none}
-body[data-view="training"].session-selected #dayPicker{display:none}\nbody[data-view="home"] #workoutPanel,body[data-view="home"] #historyPanel,body[data-view="home"] #techniquesPanel,body[data-view="home"] #rulesPanel{display:none}
+body[data-view="training"].session-selected #dayPicker{display:none}
+body[data-view="home"] #workoutPanel,body[data-view="home"] #historyPanel,body[data-view="home"] #techniquesPanel,body[data-view="home"] #rulesPanel{display:none}
 body[data-view="home"] #dayPicker,body[data-view="home"] .foot{display:none}
 body[data-view="training"] #dashboard,body[data-view="training"] #historyPanel,body[data-view="training"] #techniquesPanel,body[data-view="training"] #rulesPanel{display:none}
 body[data-view="history"] #dashboard,body[data-view="history"] #dayPicker,body[data-view="history"] #workoutPanel,body[data-view="history"] #techniquesPanel,body[data-view="history"] #rulesPanel{display:none}
@@ -454,7 +455,8 @@ body[data-view="training"] #phase{display:inline-block;width:auto;min-width:150p
 .cycle-caption{font-size:10px;color:#b5c1cf;letter-spacing:.035em}
 .cycle-mark{display:block;margin-top:12px;font-size:7px;letter-spacing:.2em;color:#9eabc0}
 @media(min-width:700px){.cycle-banner{padding:20px 23px}}
-\n/* Repos chronométrés — réglage minutes / secondes */
+
+/* Repos chronométrés — réglage minutes / secondes */
 .rest-time-field{display:flex;align-items:center;gap:5px;margin:0;color:#b9a477;font-size:9px;font-weight:800;letter-spacing:.08em}
 .rest-time-field input{width:58px;min-width:0;text-align:center;font-size:14px;font-weight:800;padding:10px 5px}
 .rest-timer-controls{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
@@ -599,7 +601,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 
 </style>
   <link rel="stylesheet" href="./heritage-refresh.css?v=2">
-  <link rel="stylesheet" href="./heritage-ui-v3.css?v=27">
+  <link rel="stylesheet" href="./heritage-ui-v3.css?v=28">
 <link rel="stylesheet" href="./heritage-calendar.css?v=12">
 </head>
 <body data-view="home">
@@ -616,7 +618,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <h2>Progression</h2><div class="progress-tabs" role="tablist" aria-label="Progression"><button type="button" class="progress-tab active" data-progress-tab="general">Général</button><button type="button" class="progress-tab" data-progress-tab="exercises">Exercices</button><button type="button" class="progress-tab" data-progress-tab="records">Records</button></div>
 <div class="dashboard-grid">
 <div class="stat"><div class="stat-label">Séances enregistrées</div><div class="stat-value" id="statSessions">0</div></div>
-<div class="stat"><div class="stat-label">Charge moyenne</div><div class="stat-value" id="statWeek">0</div></div>
+<div class="stat"><div class="stat-label">Évolution des charges</div><div class="stat-value" id="statWeek">0</div></div>
 <div class="stat"><div class="stat-label">Records</div><div class="stat-value" id="statDone">0</div></div>
 <div class="stat"><div class="stat-label">Volume saisi</div><div class="stat-value" id="statVolume">0 <span class="stat-unit">kg</span></div></div>
 </div>
@@ -643,7 +645,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <section class="card" id="historyPanel"><h2>Historique</h2><div id="history"></div></section>
 <section class="card" id="techniquesPanel"><h2>TECHNIQUES</h2><div id="techniques"></div></section>
 <section class="card" id="rulesPanel"><h2>RÈGLES DU CYCLE</h2><div id="rules"></div></section>
-<section class="card" id="profilePanel"><h2>Profil</h2><div class="profile-mark">HÉRITAGE</div><p class="muted">Ton espace d’entraînement personnel.</p><div class="profile-row"><span>Programme actif</span><strong>OVERREACHING</strong></div><div class="profile-row"><span>Enregistrement</span><strong>Sur cet appareil</strong></div></section>
+<section class="card" id="profilePanel"><h2>Profil</h2><div class="profile-mark">HÉRITAGE</div><p class="muted">Ton espace d’entraînement personnel.</p><div class="profile-row"><span>Programme actif</span><strong>OVERREACHING</strong></div><div class="profile-row"><span>Enregistrement</span><strong>Sur cet appareil</strong></div><button type="button" class="secondary" id="openHistory">VOIR L’HISTORIQUE</button></section>
 <div class="foot">HÉRITAGE · BUILT THROUGH DISCIPLINE</div>
 </main>
 <nav class="app-nav" aria-label="Navigation principale">
@@ -747,7 +749,7 @@ function renderDays(){
  }
  names.forEach(n=>{const b=document.createElement('button');b.className='day'+(n===selected?' active':'');b.textContent=n.toUpperCase();b.onclick=()=>showPreview(n);box.append(b)});
  const running=document.createElement('button');running.className='day'+(selected==='RUNNING'?' active':'');running.textContent='RUNNING';const hint=document.createElement('small');hint.textContent='Course · distance · temps · allure';running.append(hint);running.onclick=()=>showPreview('RUNNING');box.append(running);
- if(sessionInProgress){box.hidden=false;preview.hidden=true;}
+ box.hidden=false;preview.hidden=true;
  }
  function selectedRows(ex){return ex[4].filter(x=>DATA.ph[x[0]]===phaseSelect.value)}
 
@@ -776,10 +778,10 @@ function makeSetRow(number,initial){
 }
 const restTimers=new Map();
 function restSecondsFrom(text){
- const matches=[...String(text||'').matchAll(/(\d+)\s*(min(?:ute)?s?|m|sec(?:onde)?s?|s)\b/gi)];
+ const matches=[...String(text||'').matchAll(/(\d+)\s*(min(?:ute)?s?|m|sec(?:onde)?s?|s)(?:\s*(\d{1,2}))?\b/gi)];
  if(!matches.length)return 60;
  const m=matches[matches.length-1],unit=m[2].toLowerCase(),n=Number(m[1]);
- return unit==='m'||unit.startsWith('min')?n*60:n;
+ return unit==='m'||unit.startsWith('min')?n*60+Number(m[3]||0):n;
 }
 function formatTimer(seconds){
  const n=Math.max(0,Math.ceil(seconds));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
@@ -853,6 +855,7 @@ let workoutSlideIndex=0;
   if(saved&&saved.active&&((names.includes(saved.selected))||saved.selected==='RUNNING')){
    selected=saved.selected;
    sessionInProgress=true;
+   if(DATA.ph.includes(saved.phase))phaseSelect.value=saved.phase;
    workoutSlideIndex=Math.max(0,Number(saved.exerciseIndex)||0);
   }
  }catch(e){}
@@ -860,11 +863,15 @@ let workoutSlideIndex=0;
   try{localStorage.setItem(SESSION_STATE_KEY,JSON.stringify({active:sessionInProgress,selected,exerciseIndex:workoutSlideIndex,phase:phaseSelect.value,updatedAt:Date.now()}));}catch(e){}
  }
 const DRAFT_KEY='heritage-workout-draft-v1';
+// Séance et phase réellement affichées : le brouillon doit suivre l'écran, pas la dernière séance consultée.
+let rendered=null;
 function draftId(){return selected+'|'+(selected==='RUNNING'?'Course':phaseSelect.value)}
 function saveWorkoutDraft(){
+ if(!rendered)return;
+ const {selected,phase}=rendered;
  try{
   const all=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}');
-  const draft={selected,phase:phaseSelect.value,notes:$('notes')?.value||'',items:{}};
+  const draft={selected,phase,notes:$('notes')?.value||'',items:{}};
   if(selected==='RUNNING'){
    draft.running={km:$('runningKm')?.value||'',time:$('runningTime')?.value||'',pace:$('runningPace')?.value||''};
   }else{
@@ -873,7 +880,7 @@ function saveWorkoutDraft(){
     draft.items[DATA.p[selected][3][i][0]]=rows;
    });
   }
-  all[draftId()]=draft;localStorage.setItem(DRAFT_KEY,JSON.stringify(all));
+  all[selected+'|'+(selected==='RUNNING'?'Course':phase)]=draft;localStorage.setItem(DRAFT_KEY,JSON.stringify(all));
  }catch(e){console.warn('Brouillon HÉRITAGE non sauvegardé',e)}
 }
 function restoreWorkoutDraft(){
@@ -898,7 +905,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pagehide',saveWorkoutDraft);
 function renderWorkout(){
   const sessionDetails=$('sessionDetails');if(sessionDetails)sessionDetails.open=true;
- const box=$('exercises');box.replaceChildren();workoutSlideIndex=Math.max(0,Number((()=>{try{return JSON.parse(localStorage.getItem(SESSION_STATE_KEY)||'{}').exerciseIndex}catch(e){return 0}})())||0);const phaseLabel=phaseSelect.previousElementSibling;
+ const box=$('exercises');box.replaceChildren();$('notes').value='';rendered={selected,phase:phaseSelect.value};workoutSlideIndex=Math.max(0,Number((()=>{try{return JSON.parse(localStorage.getItem(SESSION_STATE_KEY)||'{}').exerciseIndex}catch(e){return 0}})())||0);const phaseLabel=phaseSelect.previousElementSibling;
  if(selected==='RUNNING'){$('title').textContent='RUNNING';$('description').textContent='Enregistre ta sortie course à pied.';$('sessionSummary').textContent='DÉTAILS DE RUNNING';if(phaseLabel)phaseLabel.style.display='none';phaseSelect.style.display='none';$('phaseInfo').style.display='none';const form=document.createElement('div');[['Distance parcourue (km)','runningKm','ex. 8,5','number'],['Temps réalisé','runningTime','ex. 00:42:30','text'],['Allure moyenne (min/km)','runningPace','ex. 5:00','text']].forEach(([label,id,placeholder,type])=>{const wrap=document.createElement('div');const l=document.createElement('label');l.htmlFor=id;l.textContent=label;const input=document.createElement('input');input.id=id;input.type=type;if(type==='number'){input.min='0';input.step='0.01'}input.placeholder=placeholder;wrap.append(l,input);form.append(wrap)});box.append(form);restoreWorkoutDraft();return;}if(phaseLabel)phaseLabel.style.display='';phaseSelect.style.display='';$('phaseInfo').style.display='';
  const w=DATA.p[selected];$('title').textContent=removeWeekdayLabels(w[0]);$('description').textContent='Séance '+(names.indexOf(selected)+1)+' / '+names.length;$('sessionSummary').textContent='DÉTAILS DE '+removeWeekdayLabels(w[0]);
  const track=document.createElement('div');track.className='exercise-track';track.id='exerciseTrack';
@@ -958,7 +965,7 @@ function openHistoryEditor(index,container){
  const title=document.createElement('input');title.value=session.title||'';title.placeholder='Nom de la séance';
  const date=document.createElement('input');date.type='date';date.value=session.date||'';
  const phase=document.createElement('select');DATA.ph.forEach(value=>{const o=document.createElement('option');o.value=value;o.textContent=value;phase.append(o)});phase.value=session.phase||DATA.ph[0]||'';
- meta.append(title,date,phase);container.append(heading,meta);if(session.kind==='running'){phase.style.display='none';phase.previousElementSibling.style.display='none';}
+ meta.append(title,date,phase);container.append(heading,meta);if(session.kind==='running'){phase.style.display='none';}
  const itemsBox=document.createElement('div');itemsBox.className='history-edit-items';const controls=[];let runningFields=null;
  if(session.kind==='running'){const running=session.running||{};runningFields={};[['Distance (km)','km','number'],['Temps','time','text'],['Allure moyenne (min/km)','pace','text']].forEach(([label,key,type])=>{const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.type=type;input.value=running[key]||'';if(type==='number'){input.min='0';input.step='0.01'}runningFields[key]=input;itemsBox.append(l,input)});}else (session.items||[]).forEach((item,itemIndex)=>{
   const wrap=document.createElement('div');wrap.className='history-edit-item';
@@ -987,13 +994,11 @@ function persist(){try{localStorage.setItem('heritage-overreaching-v2',JSON.stri
 
 
 function renderDashboard(){
- const sessions=history.length, cutoff=new Date();cutoff.setDate(cutoff.getDate()-6);cutoff.setHours(0,0,0,0);
- const week=history.filter(s=>{const d=new Date((s.date||'')+'T00:00:00');return !isNaN(d)&&d>=cutoff}).length;
- const done=history.reduce((n,s)=>n+(s.items||[]).filter(x=>x.done).length,0);
+ const sessions=history.length;
  const volume=history.reduce((n,s)=>n+(s.items||[]).reduce((m,x)=>m+(Array.isArray(x.sets)&&x.sets.length?x.sets.reduce((z,set)=>{const load=numericValue(set.load),reps=numericValue(set.reps);return z+(Number.isFinite(load)&&Number.isFinite(reps)?load*reps:0)},0):(()=>{const load=numericValue(x.load),reps=numericValue(x.reps);return Number.isFinite(load)&&Number.isFinite(reps)?load*reps:0})()),0),0);
- $('statSessions').textContent=sessions;const loadChanges=[...new Set(history.flatMap(s=>(s.items||[]).map(x=>x.name)))].map(name=>{const entries=exerciseHistory(name).filter(x=>Number.isFinite(x.load));return entries.length>1&&entries[0].load>0?((entries[entries.length-1].load-entries[0].load)/entries[0].load)*100:null}).filter(x=>x!==null);const avgChange=loadChanges.length?loadChanges.reduce((a,b)=>a+b,0)/loadChanges.length:0;$('statWeek').textContent=(avgChange>=0?'+':'')+Math.round(avgChange)+' %';$('statDone').textContent=done;$('statVolume').innerHTML=Math.round(volume).toLocaleString('fr-FR')+' <span class="stat-unit">kg</span>';
+ $('statSessions').textContent=sessions;const loadChanges=[...new Set(history.flatMap(s=>(s.items||[]).map(x=>x.name)))].map(name=>{const entries=exerciseHistory(name).filter(x=>Number.isFinite(x.load));return entries.length>1&&entries[0].load>0?((entries[entries.length-1].load-entries[0].load)/entries[0].load)*100:null}).filter(x=>x!==null);const avgChange=loadChanges.length?loadChanges.reduce((a,b)=>a+b,0)/loadChanges.length:0;$('statWeek').textContent=(avgChange>=0?'+':'')+Math.round(avgChange)+' %';$('statVolume').innerHTML=Math.round(volume).toLocaleString('fr-FR')+' <span class="stat-unit">kg</span>';
  const selector=$('progressExercise');if(!selector.options.length){const exercises=[...new Set(Object.values(DATA.p).flatMap(w=>w[3].map(e=>e[0])))].sort((a,b)=>a.localeCompare(b,'fr'));exercises.forEach(name=>{const o=document.createElement('option');o.value=name;o.textContent=name;selector.append(o)})}
- const allNames=[...new Set(history.flatMap(s=>(s.items||[]).filter(x=>Number.isFinite(numericValue(x.load))).map(x=>x.name)))];const recBox=$('personalRecords');recBox.replaceChildren();const records=allNames.map(name=>({name,best:Math.max(...exerciseHistory(name).map(x=>x.load))})).sort((a,b)=>b.best-a.best).slice(0,5);if(!records.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='Tes records apparaîtront après tes premières séances enregistrées.';recBox.append(empty)}else records.forEach(r=>{const row=document.createElement('div');row.className='record-item';const nm=document.createElement('span');nm.textContent=r.name;const val=document.createElement('strong');val.textContent=r.best+' kg';row.append(nm,val);recBox.append(row)});$('statDone').textContent=records.length;const name=selector.value||selector.options[0]?.value;const entries=history.flatMap(s=>(s.items||[]).filter(x=>x.name===name&&String(x.load||'').trim()!=='').map(x=>({date:s.date,load:parseFloat(String(x.load).replace(',','.')),reps:x.reps||'—'}))).filter(x=>Number.isFinite(x.load)).sort((a,b)=>a.date.localeCompare(b.date));
+ const allNames=[...new Set(history.flatMap(s=>(s.items||[]).filter(x=>Number.isFinite(numericValue(x.load))).map(x=>x.name)))];const recBox=$('personalRecords');recBox.replaceChildren();const records=allNames.map(name=>({name,best:Math.max(...exerciseHistory(name).map(x=>x.load))})).sort((a,b)=>b.best-a.best);if(!records.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='Tes records apparaîtront après tes premières séances enregistrées.';recBox.append(empty)}else records.slice(0,5).forEach(r=>{const row=document.createElement('div');row.className='record-item';const nm=document.createElement('span');nm.textContent=r.name;const val=document.createElement('strong');val.textContent=r.best+' kg';row.append(nm,val);recBox.append(row)});$('statDone').textContent=records.length;const name=selector.value||selector.options[0]?.value;const entries=history.flatMap(s=>(s.items||[]).filter(x=>x.name===name&&String(x.load||'').trim()!=='').map(x=>({date:s.date,load:parseFloat(String(x.load).replace(',','.')),reps:x.reps||'—'}))).filter(x=>Number.isFinite(x.load)).sort((a,b)=>a.date.localeCompare(b.date));
  const chart=$('progressChart'),list=$('progressList');chart.replaceChildren();list.replaceChildren();
  if(!entries.length){const p=document.createElement('p');p.className='empty';p.textContent='Pas encore de charge enregistrée pour cet exercice. Renseigne tes charges pendant tes séances pour voir ta progression.';chart.append(p);return}
  const vals=entries.map(x=>x.load),min=Math.min(...vals),max=Math.max(...vals),range=Math.max(1,max-min),W=320,H=150,pad=24;
@@ -1005,18 +1010,27 @@ function renderDashboard(){
 }
 $('progressExercise').onchange=renderDashboard;
 
-try{const raw=JSON.parse(localStorage.getItem('heritage-overreaching-v2')||'[]');if(Array.isArray(raw))history=raw;let migrated=false;history.forEach(session=>{if(session.phase===previousPhases[2]||session.phase==='Semaine 3 — Pic de volume'){session.phase=DATA.ph[2];migrated=true}else if(session.phase===previousPhases[3]||session.phase==='Semaine 4 — Consolidation max'){session.phase=DATA.ph[3];migrated=true}});if(migrated)persist()}catch(e){}
+try{const raw=JSON.parse(localStorage.getItem('heritage-overreaching-v2')||'[]');if(Array.isArray(raw))history=raw;let migrated=false;history.forEach(session=>{if(session.phase===previousPhases[2]||session.phase==='Semaine 3 — Pic de volume'){session.phase=DATA.ph[2];migrated=true}else if(session.phase==='Semaine 4 — Consolidation max'){session.phase=DATA.ph[3];migrated=true}});if(migrated)persist()}catch(e){}
+// Après validation : brouillon supprimé, champs vidés, séance fermée.
+function finishSession(){
+ try{const drafts=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}');delete drafts[draftId()];localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts))}catch(e){}
+ rendered=null;sessionInProgress=false;workoutSlideIndex=0;
+ try{localStorage.removeItem(SESSION_STATE_KEY)}catch(e){}
+ document.body.classList.remove('session-selected');
+ renderWorkout();rendered=null;renderDays();setView('home');
+}
 $('save').onclick=()=>{
- if(selected==='RUNNING'){const km=$('runningKm')?.value.trim()||'',time=$('runningTime')?.value.trim()||'',pace=$('runningPace')?.value.trim()||'';if(!km||!time||!pace){alert('Renseigne la distance, le temps et l’allure moyenne.');return;}history.push({title:'RUNNING',date:todayISO(),phase:'Course',kind:'running',running:{km,time,pace},items:[{name:'Running',km,time,pace}],notes:$('notes').value});if(persist()){renderHistory();renderHomeMonth();$('notes').value='';try{const drafts=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}');delete drafts[draftId()];localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts))}catch(e){}alert('Sortie running enregistrée sur cet appareil.')}else history.pop();return;}
+ if(selected==='RUNNING'){const km=$('runningKm')?.value.trim()||'',time=$('runningTime')?.value.trim()||'',pace=$('runningPace')?.value.trim()||'';if(!km||!time||!pace){alert('Renseigne la distance, le temps et l’allure moyenne.');return;}history.push({title:'RUNNING',date:todayISO(),phase:'Course',kind:'running',running:{km,time,pace},items:[{name:'Running',km,time,pace}],notes:$('notes').value});if(persist()){renderHistory();try{const drafts=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}');delete drafts[draftId()];localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts))}catch(e){}finishSession();alert('Sortie running enregistrée sur cet appareil.')}else history.pop();return;}
  const items=[...$('exercises').children].map((el,i)=>{
   const sets=[...el.querySelectorAll('.entry-set-row')].map((row,index)=>({set:index+1,load:row._fields.load.value,reps:row._fields.reps.value,note:row._fields.note.value,done:row._fields.done.checked}));
   const filled=sets.filter(x=>x.load!==''||x.reps!==''||x.note!==''||x.done);
   const best=[...filled].reverse().find(x=>x.load!==''||x.reps!=='')||{};
   return {name:DATA.p[selected][3][i][0],load:best.load||'',reps:best.reps||'',note:'',done:filled.length>0&&filled.every(x=>x.done),sets:filled};
  });
+ if(!items.some(x=>x.sets.length)){alert('Saisis au moins une série avant de valider la séance.');return;}
  history.push({title:removeWeekdayLabels(DATA.p[selected][0]),date:todayISO(),phase:phaseSelect.value,items,notes:$('notes').value});
- if(persist()){renderHistory();renderHomeMonth();$('notes').value='';alert('Séance enregistrée sur cet appareil.')}else history.pop();
- try{const drafts=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}');delete drafts[draftId()];localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts))}catch(e){}
+ if(!persist()){history.pop();return;}
+ renderHistory();finishSession();alert('Séance enregistrée sur cet appareil.');
 };
 DATA.t.forEach(t=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent=t[0];const p=document.createElement('p');p.className='muted';p.textContent=[t[1],t[2],t[3]].filter(Boolean).join(' · ');div.append(h,p);$('techniques').append(div)});DATA.i.forEach((x,i)=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent='Règle '+(i+1);const p=document.createElement('p');p.className='muted';p.textContent=x;div.append(h,p);$('rules').append(div)});renderDays();renderWorkout();renderHistory();renderDashboard();
 
@@ -1224,8 +1238,9 @@ $('homeMonthPrev').onclick=()=>{homeMonthCursor.setMonth(homeMonthCursor.getMont
 $('homeMonthNext').onclick=()=>{homeMonthCursor.setMonth(homeMonthCursor.getMonth()+1);renderHomeMonth()};
 function updateHomePanel(){
  renderHomeMonth();
- const w=DATA.p[selected];if(selected==='RUNNING'||!w){$('homeSessionName').textContent='RUNNING';$('homeSessionMeta').textContent='Course à pied · distance · temps · allure';}else{$('homeSessionName').textContent=removeWeekdayLabels(w[0]);$('homeSessionMeta').textContent='Séance '+(names.indexOf(selected)+1)+' / '+names.length;}$('homeSessions').textContent=history.length;$('homeRecords').textContent=$('personalRecords').children.length||0;const homeChanges=[...new Set(history.flatMap(s=>(s.items||[]).map(x=>x.name)))].map(name=>{const entries=exerciseHistory(name).filter(x=>Number.isFinite(x.load));return entries.length>1&&entries[0].load>0?((entries[entries.length-1].load-entries[0].load)/entries[0].load)*100:null}).filter(x=>x!==null);const homeAvg=homeChanges.length?homeChanges.reduce((a,b)=>a+b,0)/homeChanges.length:0;$('homeProgress').textContent=homeChanges.length?(homeAvg>=0?'+':'')+Math.round(homeAvg)+' %':'—';}
+ const w=DATA.p[selected];if(selected==='RUNNING'||!w){$('homeSessionName').textContent='RUNNING';$('homeSessionMeta').textContent='Course à pied · distance · temps · allure';}else{$('homeSessionName').textContent=removeWeekdayLabels(w[0]);$('homeSessionMeta').textContent='Séance '+(names.indexOf(selected)+1)+' / '+names.length;}$('homeSessions').textContent=history.length;$('homeRecords').textContent=new Set(history.flatMap(s=>(s.items||[]).filter(x=>Number.isFinite(numericValue(x.load))).map(x=>x.name))).size;const homeChanges=[...new Set(history.flatMap(s=>(s.items||[]).map(x=>x.name)))].map(name=>{const entries=exerciseHistory(name).filter(x=>Number.isFinite(x.load));return entries.length>1&&entries[0].load>0?((entries[entries.length-1].load-entries[0].load)/entries[0].load)*100:null}).filter(x=>x!==null);const homeAvg=homeChanges.length?homeChanges.reduce((a,b)=>a+b,0)/homeChanges.length:0;$('homeProgress').textContent=homeChanges.length?(homeAvg>=0?'+':'')+Math.round(homeAvg)+' %':'—';}
  $('homeStart').onclick=$('homeStartCta').onclick=()=>{sessionInProgress=true;workoutSlideIndex=0;persistSessionPosition();setView('training');document.body.classList.add('session-selected');renderWorkout();};
+ $('openHistory').onclick=()=>setView('history');
  $('homeProgram').onclick=()=>setView('training');$('homeProgressLink').onclick=()=>setView('progression');
  let progressTab='general';
  document.querySelectorAll('.progress-tab').forEach(button=>button.addEventListener('click',()=>{progressTab=button.dataset.progressTab;document.body.dataset.progressTab=progressTab;document.querySelectorAll('.progress-tab').forEach(b=>b.classList.toggle('active',b===button));}));
