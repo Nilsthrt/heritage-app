@@ -2,7 +2,7 @@
    Seul le contenu trop long (séance, guide, historique) défile entre le haut et le menu. */
 html,html:has(body){height:100%!important;overflow:hidden!important;overscroll-behavior:none!important}
 html body[data-view]{
-  --nav-space:calc(70px + env(safe-area-inset-bottom));
+  --nav-space:calc(80px + env(safe-area-inset-bottom));
   position:fixed!important;inset:0!important;width:100%!important;
   height:100%!important;min-height:0!important;margin:0!important;padding:0!important;
   display:flex!important;flex-direction:column!important;overflow:hidden!important;overscroll-behavior:none!important;
@@ -52,3 +52,88 @@ html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > 
   html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > button.home-month-day .month-day-add{display:none!important}
   html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > button.home-month-day .month-day-number{font-size:13px!important}
 }
+
+/* Séance : tout tient à l'écran, séries et repos sur deux onglets */
+html body[data-view="training"].session-selected main{overflow:hidden!important;padding:env(safe-area-inset-top) 12px 6px!important}
+html body[data-view="training"].session-selected #workoutPanel{display:flex!important;flex-direction:column!important;flex:1 1 0!important;min-height:0!important;margin:0!important;animation:none!important}
+html body[data-view="training"].session-selected #workoutPanel .session-topbar{flex:0 0 auto;margin:0 -12px!important;padding:8px 14px!important}
+html body[data-view="training"].session-selected #workoutPanel #sessionDetails{display:none!important}
+html body[data-view="training"].session-selected #exercises{display:flex;flex-direction:column;flex:1 1 0;min-height:0}
+html body[data-view="training"].session-selected #exercises .exercise-progress{flex:0 0 auto;margin:0!important;padding:6px 0!important}
+html body[data-view="training"].session-selected #exercises .exercise-track{flex:1 1 0;min-height:0;overflow-y:hidden!important;padding-bottom:0!important}
+html body[data-view="training"].session-selected #exercises .exercise-slide{display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important;box-sizing:border-box!important;margin:0!important;padding:8px!important;overflow:hidden!important}
+html body[data-view="training"].session-selected #exercises .exercise-slide-top{flex:0 0 auto;min-height:0!important;margin:0 0 6px!important;padding:8px 12px!important}
+html body[data-view="training"].session-selected #exercises .exercise-number{display:none!important}
+html body[data-view="training"].session-selected #exercises .exercise-title{font-size:clamp(15px,2.4dvh,20px)!important}
+.slide-tabs{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.slide-tabs button{min-height:34px;border:1px solid rgba(177,199,226,.24);border-radius:9px;background:transparent;color:#aebdd0;font-size:11px;font-weight:800;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.slide-tabs button.active{background:#f4f7fb;color:#061329}
+.slide-panel{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.exercise-slide[data-tab="sets"] .slide-panel-rest,.exercise-slide[data-tab="rest"] .slide-panel-sets{display:none}
+.slide-panel-rest{display:flex;flex-direction:column;justify-content:center}
+html body[data-view="training"].session-selected #exercises .entry-sets{margin:0!important}
+html body[data-view="training"].session-selected #exercises .entry-sets th,html body[data-view="training"].session-selected #exercises .entry-sets td{padding:clamp(1px,.4dvh,6px) 3px!important}
+html body[data-view="training"].session-selected #exercises .entry-sets input:not([type="checkbox"]){height:clamp(28px,5dvh,44px)!important;min-height:0!important;padding:0 4px!important}
+html body[data-view="training"].session-selected #exercises .exercise-nav{flex:0 0 auto;margin-top:6px}
+html body[data-view="training"].session-selected #exercises .exercise-nav button{min-height:38px!important;margin:0!important}
+html body[data-view="training"].session-selected #workoutPanel #save{flex:0 0 auto;min-height:40px!important;margin:6px 0 0!important}
+/* Toutes les colonnes visibles, y compris la case « série faite » */
+html body[data-view="training"].session-selected #exercises .entry-sets{min-width:0!important;width:100%!important;table-layout:fixed!important}
+html body[data-view="training"].session-selected #exercises .entry-sets th:first-child,html body[data-view="training"].session-selected #exercises .entry-sets td:first-child{width:38px!important}
+html body[data-view="training"].session-selected #exercises .entry-sets th:last-child,html body[data-view="training"].session-selected #exercises .entry-sets td:last-child{width:34px!important;text-align:center!important}
+html body[data-view="training"].session-selected #exercises .entry-sets td:last-child input{width:20px!important;height:20px!important}
+@media (max-height:620px){
+  html body[data-view="training"].session-selected #exercises .entry-sets input:not([type="checkbox"]){height:26px!important}
+  html body[data-view="training"].session-selected #exercises .entry-sets th{font-size:9px!important}
+}
+
+/* Plus aucun défilement : pages ‹ › */
+html body[data-view]:not([data-view="home"]) main,.month-picker-sheet,.slide-panel{overflow:hidden!important}
+html body[data-view] main,html body[data-view] main.view-enter,html body[data-view] main.view-enter>*{animation:none!important}
+html body[data-view] main .card{animation:none!important}
+.hp-pager{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:18px;margin-top:auto;padding-top:8px;color:#cdd9ea;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.hp-pager button{width:64px;height:38px;border:1px solid rgba(177,199,226,.3);border-radius:10px;background:#122440;color:#fff;font-size:22px;line-height:1}
+.hp-pager button:disabled{opacity:.3}
+html body[data-view="progression"] #dashboard{padding-bottom:0!important}
+html body[data-view="progression"] #dashboard .dashboard-note{display:none!important}
+html body[data-view="progression"] #dashboard .progress-chart{height:clamp(110px,20dvh,180px)!important}
+html body[data-view="progression"] #dashboard #progressChart{min-height:0!important}
+html body[data-view="history"] #history .entry-sets{min-width:0!important;width:100%!important;margin:4px 0!important;table-layout:fixed!important}
+html body[data-view="history"] .brand-header{display:none!important}
+/* Aperçu de séance compact */
+html body[data-view="training"] #dayPicker{margin:0!important;padding:10px!important}
+html body[data-view="training"] #dayPicker > h2{display:none!important}
+html body[data-view="training"] #sessionPreview .preview-back{margin:0!important;padding:4px 0!important;min-height:0!important}
+html body[data-view="training"] #sessionPreview .preview-heading{margin:2px 0 6px!important;padding:0!important}
+html body[data-view="training"] #sessionPreview .preview-heading h3{margin:0!important;font-size:20px!important}
+html body[data-view="training"] #sessionPreview .preview-heading p{margin:0!important}
+html body[data-view="training"] #sessionPreview .session-preview-list{margin:0!important;gap:5px!important}
+html body[data-view="training"] #sessionPreview .session-preview-item{min-height:0!important;margin:0!important;padding:5px 8px!important}
+html body[data-view="training"] #sessionPreview .session-preview-art{display:none!important}
+html body[data-view="training"] #sessionPreview .session-preview-item{grid-template-columns:1fr!important}
+html body[data-view="training"] #sessionPreview .preview-start{margin:8px 0 0!important;min-height:40px!important}
+.month-picker-overlay{z-index:2147483647!important}
+/* L'attribut hidden doit vraiment masquer (les styles forçaient l'affichage) */
+html body[data-view] #dayPicker #days[hidden],html body[data-view] #dayPicker #sessionPreview[hidden]{display:none!important}
+html body .month-picker-overlay .month-picker-sheet [hidden][hidden][hidden]{display:none!important}
+html body[data-view="history"] #history .history-edit-item{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+@media (max-height:700px){
+  html body .month-picker-overlay .month-picker-sheet{padding:10px!important;max-height:100dvh!important}
+  html body .month-picker-sheet .month-picker-copy h2{font-size:19px!important;margin:0!important}
+  html body .month-picker-sheet .month-picker-copy p,html body .month-picker-sheet .month-picker-copy span{margin:0!important;font-size:9px!important}
+  html body .month-picker-sheet .month-picker-intro,html body .month-picker-sheet .month-running-toggle-copy small{display:none!important}
+  html body .month-picker-sheet .month-session-options{gap:5px!important;margin:6px 0!important}
+  html body .month-picker-sheet .month-session-option{min-height:38px!important;padding:4px 8px!important}
+  html body .month-picker-sheet .month-running-toggle,html body .month-picker-sheet .month-day-history-button{min-height:36px!important;padding:6px 10px!important;margin:4px 0!important}
+  html body .month-picker-sheet .month-picker-footer{margin:2px 0 0!important;padding:2px 0!important}
+  html body[data-view="history"] #history .history-edit-grid{margin:4px 0!important;gap:4px!important}
+  html body[data-view="history"] #history .history input:not([type="checkbox"]),html body[data-view="history"] #history .history select{height:30px!important;padding:2px 5px!important;font-size:12px!important}
+  html body[data-view="history"] #history textarea{height:34px!important;min-height:0!important;padding:5px!important}
+  html body[data-view="history"] #history .history-edit-item{margin:0!important;padding:5px!important;gap:2px!important}
+  html body[data-view="history"] #history .entry-sets th,html body[data-view="history"] #history .entry-sets td{padding:1px 2px!important}
+  html body[data-view="history"] #history .add-set,html body[data-view="history"] #history .history-actions button{min-height:30px!important;padding:4px!important;margin:3px 0!important}
+  html body[data-view="history"] main #historyPanel{padding:8px!important;margin:0!important}
+  html body[data-view="history"] main #historyPanel > h2,html body[data-view="history"] main > .foot{display:none!important}
+}
+/* Aucun glissement vertical, même élastique ; le balayage entre exercices reste possible */
+html,html body,html body main,html body .month-picker-overlay{touch-action:pan-x!important}

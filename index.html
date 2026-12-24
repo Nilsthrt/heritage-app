@@ -603,7 +603,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
   <link rel="stylesheet" href="./heritage-refresh.css?v=2">
   <link rel="stylesheet" href="./heritage-ui-v3.css?v=28">
 <link rel="stylesheet" href="./heritage-calendar.css?v=12">
-<link rel="stylesheet" href="./heritage-fit.css?v=1">
+<link rel="stylesheet" href="./heritage-fit.css?v=3">
 </head>
 <body data-view="home">
 <header class="brand-header"><div class="logo">HÉRITAGE</div><div class="flag" aria-label="Bleu blanc rouge"><i></i><i></i><i></i></div><p>SI TU N’AS PAS TOUT DONNÉ,<br>C’EST QUE TU N’AS RIEN DONNÉ.</p></header>
@@ -906,7 +906,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pagehide',saveWorkoutDraft);
 function renderWorkout(){
   const sessionDetails=$('sessionDetails');if(sessionDetails)sessionDetails.open=true;
- const box=$('exercises');box.replaceChildren();$('notes').value='';rendered={selected,phase:phaseSelect.value};document.querySelector('main').scrollTop=0;workoutSlideIndex=Math.max(0,Number((()=>{try{return JSON.parse(localStorage.getItem(SESSION_STATE_KEY)||'{}').exerciseIndex}catch(e){return 0}})())||0);const phaseLabel=phaseSelect.previousElementSibling;
+ const box=$('exercises');box.replaceChildren();$('notes').value='';rendered={selected,phase:phaseSelect.value};document.querySelector('main').scrollTop=0;document.querySelector('.session-topbar strong').textContent=selected==='RUNNING'?'RUNNING':removeWeekdayLabels(DATA.p[selected][0]);workoutSlideIndex=Math.max(0,Number((()=>{try{return JSON.parse(localStorage.getItem(SESSION_STATE_KEY)||'{}').exerciseIndex}catch(e){return 0}})())||0);const phaseLabel=phaseSelect.previousElementSibling;
  if(selected==='RUNNING'){$('title').textContent='RUNNING';$('description').textContent='Enregistre ta sortie course à pied.';$('sessionSummary').textContent='DÉTAILS DE RUNNING';if(phaseLabel)phaseLabel.style.display='none';phaseSelect.style.display='none';$('phaseInfo').style.display='none';const form=document.createElement('div');[['Distance parcourue (km)','runningKm','ex. 8,5','number'],['Temps réalisé','runningTime','ex. 00:42:30','text'],['Allure moyenne (min/km)','runningPace','ex. 5:00','text']].forEach(([label,id,placeholder,type])=>{const wrap=document.createElement('div');const l=document.createElement('label');l.htmlFor=id;l.textContent=label;const input=document.createElement('input');input.id=id;input.type=type;if(type==='number'){input.min='0';input.step='0.01'}input.placeholder=placeholder;wrap.append(l,input);form.append(wrap)});box.append(form);restoreWorkoutDraft();return;}if(phaseLabel)phaseLabel.style.display='';phaseSelect.style.display='';$('phaseInfo').style.display='';
  const w=DATA.p[selected];$('title').textContent=removeWeekdayLabels(w[0]);$('description').textContent='Séance '+(names.indexOf(selected)+1)+' / '+names.length;$('sessionSummary').textContent='DÉTAILS DE '+removeWeekdayLabels(w[0]);
  const track=document.createElement('div');track.className='exercise-track';track.id='exerciseTrack';
@@ -933,6 +933,16 @@ function renderWorkout(){
   table.append(body);section.append(table,restTimer);
   const add=document.createElement('button');add.type='button';add.className='secondary add-set';add.textContent='+ AJOUTER UNE SÉRIE';add.onclick=()=>body.append(makeSetRow(body.children.length+1,{}));section.append(add);
   const advice=document.createElement('div');advice.className='coach-tip';advice.innerHTML='<strong>CONSEIL DE PROGRESSION</strong><br>'+esc(progressionAdvice(ex));section.append(advice);
+  // Séance sans défilement : les séries et le repos sont répartis sur deux onglets.
+  const tabs=document.createElement('div');tabs.className='slide-tabs';
+  const setsPanel=document.createElement('div');setsPanel.className='slide-panel slide-panel-sets';setsPanel.append(table);
+  const restPanel=document.createElement('div');restPanel.className='slide-panel slide-panel-rest';restPanel.append(restTimer);
+  const tabButtons=[['sets','SÉRIES'],['rest','REPOS']].map(([key,text])=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.dataset.tab=key;b.onclick=()=>{section.dataset.tab=key;tabButtons.forEach(t=>t.classList.toggle('active',t===b))};tabs.append(b);return b});
+  tabButtons[0].classList.add('active');section.dataset.tab='sets';
+  const timeDisplay=restTimer.querySelector('.rest-timer-display');
+  new MutationObserver(()=>{tabButtons[1].textContent='REPOS · '+timeDisplay.textContent}).observe(timeDisplay,{childList:true});
+  tabButtons[1].textContent='REPOS · '+timeDisplay.textContent;
+  section.append(tabs,setsPanel,restPanel);
   track.append(section);slides.push(section);
  });
  function goTo(index){workoutSlideIndex=Math.max(0,Math.min(slides.length-1,index));persistSessionPosition();track.scrollTo({left:slides[workoutSlideIndex].offsetLeft-track.offsetLeft,behavior:'smooth'});updateNav()}
@@ -1022,7 +1032,7 @@ function finishSession(){
 }
 $('save').onclick=()=>{
  if(selected==='RUNNING'){const km=$('runningKm')?.value.trim()||'',time=$('runningTime')?.value.trim()||'',pace=$('runningPace')?.value.trim()||'';if(!km||!time||!pace){alert('Renseigne la distance, le temps et l’allure moyenne.');return;}history.push({title:'RUNNING',date:todayISO(),phase:'Course',kind:'running',running:{km,time,pace},items:[{name:'Running',km,time,pace}],notes:$('notes').value});if(persist()){renderHistory();try{const drafts=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}');delete drafts[draftId()];localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts))}catch(e){}finishSession();alert('Sortie running enregistrée sur cet appareil.')}else history.pop();return;}
- const items=[...$('exercises').children].map((el,i)=>{
+ const items=[...$('exercises').querySelectorAll('.exercise-slide')].map((el,i)=>{
   const sets=[...el.querySelectorAll('.entry-set-row')].map((row,index)=>({set:index+1,load:row._fields.load.value,reps:row._fields.reps.value,note:row._fields.note.value,done:row._fields.done.checked}));
   const filled=sets.filter(x=>x.load!==''||x.reps!==''||x.note!==''||x.done);
   const best=[...filled].reverse().find(x=>x.load!==''||x.reps!=='')||{};
@@ -1287,6 +1297,7 @@ if ("serviceWorker" in navigator) {
   document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
 })();
 </script>
+<script src="./heritage-pages.js?v=1"></script>
 <!-- HÉRITAGE calendar running update -->
 </body>
 </html>
