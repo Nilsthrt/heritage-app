@@ -1033,11 +1033,17 @@ function monthSessionLabel(value){
 function historyDateKey(value){
  if(value instanceof Date&&!Number.isNaN(value.getTime()))return homeDateKey(value);
  const raw=String(value??'').trim();
- if(/^\\d{4}-\\d{2}-\\d{2}/.test(raw))return raw.slice(0,10);
- const fr=raw.match(/^(\\d{1,2})[\\/.](\\d{1,2})[\\/.](\\d{4})$/);
- if(fr)return fr[3]+'-'+String(fr[2]).padStart(2,'0')+'-'+String(fr[1]).padStart(2,'0');
+ // Les dates d'historique sont stockées en YYYY-MM-DD : ne pas les parser
+ // avec new Date(), qui peut les décaler d'un jour selon le fuseau horaire.
+ if(raw.length>=10&&raw[4]==='-'&&raw[7]==='-')return raw.slice(0,10);
+ const parts=raw.split(/[/.]/);
+ if(parts.length===3&&parts[2].length===4){
+  const day=parts[0].padStart(2,'0'),month=parts[1].padStart(2,'0'),year=parts[2];
+  return year+'-'+month+'-'+day;
+ }
  const parsed=new Date(raw);
- return Number.isNaN(parsed.getTime())?'':homeDateKey(parsed);
+ if(Number.isNaN(parsed.getTime()))return '';
+ return homeDateKey(parsed);
 }
 function isRecordedRunningSession(session){
  if(!session||typeof session!=='object')return false;
