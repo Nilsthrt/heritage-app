@@ -713,10 +713,22 @@ let selected=names[0],history=[];
 // Programmes : leurs séances s'ajoutent à celles de l'Overreaching (« names » ne change pas).
 const PROGRAMS=window.HERITAGE_PROGRAMS?.programs||[];
 Object.assign(DATA.p,window.HERITAGE_PROGRAMS?.p||{});
+// L'Overreaching suit le même fonctionnement que les autres blocs : 4 semaines, objectif par semaine.
+PROGRAMS.push({id:'over',name:'Overreaching',weeks:4,sessions:names.slice()});
+names.forEach(key=>{const w=DATA.p[key];DATA.p[key]=[w[0],w[1],w[2],w[3].map(ex=>{
+ const sets=Math.max(1,...ex[4].filter(r=>!(r[2]==='/'&&r[3]==='/')).map(r=>Number(String(r[1]).replace(/\D/g,''))||1));
+ const reps=String(ex[1]).replace(/^\d+\s*×\s*/,'');
+ // Semaine 1 : une série de moins sur les exercices à 5 séries.
+ const targets=[0,1,2,3].map(week=>(week===0&&sets===5?4:sets)+' × '+reps);
+ return [ex[0],targets[0],ex[2],ex[3]==='—'?'':ex[3],[],targets,''];
+})]});
 let openProgram=null;
 const programOf=key=>PROGRAMS.find(p=>p.sessions.includes(key));
 const weekLabels=program=>Array.from({length:program.weeks},(_,i)=>program.name+' · S'+(i+1));
-function currentWeek(program){const days=(new Date(todayISO()+'T00:00:00')-new Date(program.start+'T00:00:00'))/864e5;return Math.max(0,Math.min(program.weeks-1,Math.floor(Math.round(days)/7)))}
+function currentWeek(program){
+ // Sans date de début : première semaine dont toutes les séances ne sont pas validées.
+ if(!program.start){const labels=weekLabels(program),i=labels.findIndex(l=>new Set(history.filter(s=>s.phase===l&&s.kind!=='running').map(s=>String(s.title||'').split(' · ')[0].toUpperCase())).size<program.sessions.length);return i<0?program.weeks-1:i}
+ const days=(new Date(todayISO()+'T00:00:00')-new Date(program.start+'T00:00:00'))/864e5;return Math.max(0,Math.min(program.weeks-1,Math.floor(Math.round(days)/7)))}
 function setPhases(key){const program=programOf(key),values=program?weekLabels(program):DATA.ph;if([...phaseSelect.options].map(o=>o.value).join()===values.join())return;phaseSelect.replaceChildren(...values.map(v=>new Option(v,v)));if(program)phaseSelect.selectedIndex=currentWeek(program)}
 const sessionPosition=key=>{const program=programOf(key),list=program?program.sessions:names;return 'Séance '+(list.indexOf(key)+1)+' / '+list.length};
 const phaseSelect=$('phase');DATA.ph.forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=p;phaseSelect.append(o)});
@@ -742,16 +754,15 @@ function renderDays(){
   PROGRAMS.forEach(p=>{const end=new Date(p.start+'T00:00:00');end.setDate(end.getDate()+p.weeks*7);const running=p===active&&new Date(today+'T00:00:00')<end;
    button('program-card'+(running?' is-current':''),p.name,'',()=>open(p.id));
    const pct=document.createElement('span');pct.className='program-pct';pct.textContent=programPercent(p)+' %';box.lastElementChild.append(pct)});
-  button('program-card','Overreaching','',()=>open('over'));
   button('program-card program-running','Running','',()=>start('RUNNING'));
   return;
  }
  const program=PROGRAMS.find(p=>p.id===openProgram);
  button('program-back','← PROGRAMMES','',()=>open(null));
  const heading=document.createElement('div');heading.className='program-heading';
- const h=document.createElement('h3');h.textContent=program?program.name:'Overreaching';
+ const h=document.createElement('h3');h.textContent=program.name;
  heading.append(h);box.append(heading);
- (program?program.sessions:names).forEach(key=>{const w=DATA.p[key];button('program-session',removeWeekdayLabels(w[0]).toUpperCase(),w[3].length+' exercices',()=>start(key))});
+ program.sessions.forEach(key=>{const w=DATA.p[key];button('program-session',removeWeekdayLabels(w[0]).toUpperCase(),w[3].length+' exercices',()=>start(key))});
 }
  function selectedRows(ex){return ex[4].filter(x=>DATA.ph[x[0]]===phaseSelect.value)}
 
