@@ -180,3 +180,11 @@ html.screen-stretch body[data-view] nav.app-nav{top:calc(var(--screen-height) - 
 html.screen-stretch .month-picker-overlay{bottom:auto!important;height:var(--screen-height)!important}
 /* « Valider la séance » uniquement sur le dernier exercice */
 html body[data-view="training"].session-selected #workoutPanel #save[hidden]{display:none!important}
+
+/* Bannière photo : affichée en entier, sous la barre d'état */
+html body[data-view="home"] .brand-header{height:auto!important;min-height:0!important;padding:calc(env(safe-area-inset-top) + 8px) 0 0!important;border:0!important;background:#01162b!important}
+html body .brand-header:before,html body .brand-header:after{display:none!important}
+.brand-banner,.programs-banner{display:block;width:100%;height:auto}
+.brand-banner{max-width:760px;margin:0 auto}
+.programs-banner{aspect-ratio:3/1;border-radius:10px;margin:0 0 10px}
+.programs-banner[hidden]{display:none}
