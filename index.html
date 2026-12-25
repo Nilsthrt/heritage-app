@@ -1652,9 +1652,9 @@ function todayPlan(){
 // Sans séance planifiée : la suivante dans l'ordre du programme en cours.
 function nextSession(){
  const today=todayISO(),program=[...PROGRAMS].reverse().find(p=>today>=p.start)||PROGRAMS.find(p=>p.id==='over');
- const name=k=>removeWeekdayLabels(DATA.p[k][0]).toUpperCase();
- const last=[...(history||[])].filter(h=>!isRecordedRunningSession(h)).sort((x,y)=>(historyDateKey(y.date)+(y.time||'')).localeCompare(historyDateKey(x.date)+(x.time||''))).find(h=>program.sessions.some(k=>name(k)===removeWeekdayLabels(String(h.title||'')).toUpperCase()));
- const at=last?program.sessions.findIndex(k=>name(k)===removeWeekdayLabels(String(last.title)).toUpperCase()):-1;
+ const name=k=>removeWeekdayLabels(DATA.p[k][0]).toUpperCase(),done=h=>removeWeekdayLabels(String(h.title||'').replace(' · '+program.name,'')).toUpperCase();
+ const last=[...(history||[])].filter(h=>!isRecordedRunningSession(h)).sort((x,y)=>(historyDateKey(y.date)+(y.time||'')).localeCompare(historyDateKey(x.date)+(x.time||''))).find(h=>program.sessions.some(k=>name(k)===done(h)));
+ const at=last?program.sessions.findIndex(k=>name(k)===done(last)):-1;
  return program.sessions[(at+1)%program.sessions.length];
 }
 function renderToday(){
@@ -1789,7 +1789,7 @@ if ("serviceWorker" in navigator) {
   document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
 })();
 </script>
-<script src="./heritage-pages.js?v=8"></script>
+<script src="./heritage-pages.js?v=9"></script>
 <script src="./heritage-body.js?v=3" defer></script>
 <script src="./heritage-plan.js?v=3" defer></script>
 <script defer src="./heritage-import.js?v=1"></script>
