@@ -172,3 +172,12 @@ html body .stats-form-bars i.is-low{background:#e0344a}
 html body .stats-form-bars i.is-high{background:#3fcf72}
 @media(max-height:700px){html body .stats-form{margin:4px 0;padding:6px 10px}html body .stats-form-bars{height:28px}html body #exercises .run-import{min-height:30px}}
 @media(max-width:340px){html body #exercises .run-stats small{letter-spacing:0;white-space:nowrap}}
+/* Fiche du jour : tailles selon la hauteur de l'écran, pour tenir sans jamais être réduite */
+html body .month-picker-overlay.is-day .month-picker-sheet:not(.is-history-view){max-height:100%!important;padding:12px!important}
+html body .month-picker-overlay.is-day .month-picker-sheet .month-session-options{gap:6px!important;margin:8px 0 4px!important}
+html body .month-picker-overlay.is-day .month-picker-sheet .month-session-options .month-session-option:not(.is-custom){min-height:clamp(52px,10dvh,92px)!important;padding:4px!important;gap:3px!important}
+html body .month-picker-overlay.is-day .month-picker-sheet .month-session-option:not(.is-custom) .month-option-icon{width:44px!important;height:clamp(28px,6dvh,54px)!important}
+html body .month-picker-overlay.is-day .month-picker-sheet .month-session-option:not(.is-custom) .month-option-icon svg{width:40px;height:100%}
+html body .month-picker-overlay.is-day .month-picker-sheet :is(.month-running-toggle,.month-day-history-button){min-height:38px!important;padding:6px 10px!important;margin:4px 0!important}
+html body .month-picker-overlay.is-day .month-picker-sheet .month-picker-footer{margin:2px 0 0!important;padding:2px 0!important}
+html body .month-picker-overlay.is-day .month-picker-sheet .run-fields{padding:7px 10px}

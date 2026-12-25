@@ -72,16 +72,9 @@ html body #homeWeek .home-month-day span.month-day-bath{position:absolute;top:1p
 .month-picker-sheet.is-history-view .bath-box{display:none}
 @media(max-width:360px){.body-screen .body-add{grid-template-columns:1.6fr .8fr 1fr;gap:6px}.body-screen .body-add input{font-size:14px}}
 
-/* Clavier ouvert : la saisie reste dans la moitié haute */
-html body .month-picker-overlay.is-typing{align-items:flex-start!important;padding-top:calc(env(safe-area-inset-top) + 10px)!important}
-html body .month-picker-overlay.is-typing .month-picker-sheet{max-height:100%!important;overflow-y:auto!important;padding-bottom:60dvh!important}
-/* Pendant la saisie : titre, puis running et bain froid ; les séances passent dessous. Rien n'est masqué. */
-html body .month-picker-overlay.is-typing .month-picker-sheet{display:flex;flex-direction:column}
-.month-picker-overlay.is-typing .month-picker-sheet>*{order:2;flex-shrink:0}
-.month-picker-overlay.is-typing .month-picker-sheet>.month-picker-top{order:0}
-.month-picker-overlay.is-typing .month-picker-sheet>.month-running-toggle,.month-picker-overlay.is-typing .month-picker-sheet>.run-fields,.month-picker-overlay.is-typing .month-picker-sheet>.bath-box{order:1}
-.month-picker-overlay.is-typing .month-running-toggle-copy small{display:none}
-.month-picker-overlay.is-typing .month-running-toggle{margin-top:0!important}
+/* Fiche du jour accrochée en haut : running et bain froid ne bougent jamais, même clavier ouvert */
+html body .month-picker-overlay.is-day{align-items:flex-start!important;padding-top:calc(env(safe-area-inset-top) + 10px)!important}
+.run-fields.is-off,.bath-fields.is-off{opacity:.35}
 .run-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 4px;padding:10px 12px;border:1px solid rgba(255,89,100,.32);border-radius:13px;background:rgba(255,89,100,.07)}
 .run-fields[hidden]{display:none}
 .run-fields label{display:block;margin:0;min-width:0;text-align:center}
