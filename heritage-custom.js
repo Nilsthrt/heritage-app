@@ -11,6 +11,26 @@
   const input = (value, placeholder, label, on) => { const i = h('input'); i.type = 'text'; i.autocomplete = 'off'; i.value = value; i.placeholder = placeholder; i.setAttribute('aria-label', label); i.oninput = () => on(i.value); return i; };
   const restText = s => s < 60 ? s + ' s' : Math.floor(s / 60) + ' min' + (s % 60 ? ' ' + (s % 60) : '');
   const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  // Propositions : chaque mot tapé doit se retrouver dans le nom ; les noms qui commencent par ces lettres passent devant.
+  const rank = (name, q) => {
+    const n = plain(name), words = n.split(/[^a-z0-9]+/), typed = q.split(/\s+/);
+    if (n.startsWith(q)) return 0;
+    if (typed.every(t => words.some(w => w.startsWith(t)))) return 1;
+    return typed.every(t => t.length > 1 && n.includes(t)) ? 2 : -1;
+  };
+  const marked = (name, q) => {
+    const span = h('span'), n = plain(name), hit = [];
+    q.split(/\s+/).filter(Boolean).forEach(t => {
+      let i = 0; while (i >= 0 && !(n.startsWith(t, i) && (!i || /[^a-z0-9]/.test(n[i - 1])))) { i = n.indexOf(t, i + 1); }
+      if (i < 0) i = n.indexOf(t);
+      for (let k = i; i >= 0 && k < i + t.length; k++) hit[k] = true;
+    });
+    for (let i = 0, j; i < name.length; i = j) {
+      for (j = i + 1; j < name.length && !hit[j] === !hit[i]; j++);
+      span.append(hit[i] ? h('mark', '', name.slice(i, j)) : name.slice(i, j));
+    }
+    return span;
+  };
   const FILTERS = ['TOUS', 'PUSH', 'PULL', 'LEGS', 'UPPER', 'LOWER', 'PERSO'];
 
   let root, body, title, back, draft, filter = 'TOUS', query = '', page = 0;
@@ -61,33 +81,43 @@
   }
   function pick() {
     screen('EXERCICES', () => saved().length ? home() : close());
-    const search = input(query, 'Chercher ou ajouter un exercice', 'Chercher ou ajouter un exercice', v => { query = v; page = 0; fill(); });
+    const search = input(query, 'Chercher ou ajouter un exercice', 'Chercher ou ajouter un exercice', v => { query = v; page = 0; if (v.trim()) select('TOUS'); fill(); });
     search.className = 'custom-search';
+    const bar2 = h('div', 'custom-searchbar'), clear = btn('custom-clear', '×', () => { query = search.value = ''; page = 0; fill(); search.focus(); }, 'Effacer la recherche');
+    clear.onpointerdown = e => e.preventDefault();
+    bar2.append(search, clear);
+    const select = f => { filter = f; [...chips.children].forEach(c => c.classList.toggle('is-on', c.textContent === f)); };
     const chips = h('div', 'body-ranges custom-filters');
-    FILTERS.forEach(f => chips.append(btn(f === filter ? 'is-on' : '', f, () => { filter = f; page = 0; [...chips.children].forEach(c => c.classList.toggle('is-on', c.textContent === f)); fill(); })));
+    FILTERS.forEach(f => chips.append(btn(f === filter ? 'is-on' : '', f, () => { select(f); query = search.value = ''; page = 0; fill(); })));
     const list = h('div', 'custom-list custom-pick'), nav = h('div', 'custom-nav-pages');
     const next = btn('body-primary custom-main', '', () => { if (draft.exercises.length) settings(0); });
-    body.append(search, chips, list, nav, next);
+    body.append(bar2, chips, list, nav, next);
     const chosen = name => draft.exercises.findIndex(e => e.name === name);
     const count = () => { const n = draft.exercises.length; next.textContent = n ? 'RÉGLER ' + n + (n > 1 ? ' EXERCICES' : ' EXERCICE') : 'COCHE TES EXERCICES'; next.disabled = !n; };
     const toggle = name => { const i = chosen(name); if (i < 0) draft.exercises.push({ name, sets: 3, reps: '8-12', rest: 120, tempo: '', note: '' }); else draft.exercises.splice(i, 1); fill(); };
     function fill() {
       const q = plain(query), all = catalog();
-      const items = all.filter(e => (filter === 'TOUS' || e.groups.includes(filter)) && (!q || plain(e.name).includes(q)));
+      // Pendant la saisie, on cherche dans tous les exercices, les plus proches en premier.
+      const items = q ? all.map(e => [rank(e.name, q), e]).filter(([r]) => r >= 0).sort((a, b) => a[0] - b[0]).map(([, e]) => e)
+        : all.filter(e => filter === 'TOUS' || e.groups.includes(filter));
+      clear.hidden = !search.value;
       const rows = items.map(e => {
         const on = chosen(e.name) >= 0, row = btn('custom-ex' + (on ? ' is-checked' : ''), null, () => toggle(e.name));
         row.setAttribute('role', 'checkbox'); row.setAttribute('aria-checked', on);
-        row.append(h('i', '', on ? '✓' : ''), h('span', '', e.name)); return row;
+        row.append(h('i', '', on ? '✓' : ''), marked(e.name, q)); return row;
       });
-      if (q && !all.some(e => plain(e.name) === q)) rows.unshift(btn('custom-ex custom-add', '+ Ajouter « ' + query.trim() + ' »', () => {
+      const add = q && !all.some(e => plain(e.name) === q) && btn('custom-ex custom-add', '+ Ajouter « ' + query.trim() + ' »', () => {
         const name = query.trim(), d = read(); d.exercises.push(name);
         if (!write(d)) return;
-        query = search.value = ''; filter = 'TOUS'; page = 0; [...chips.children].forEach(c => c.classList.toggle('is-on', c.textContent === filter));
+        query = search.value = ''; select('TOUS'); page = 0;
         search.blur(); toggle(name);
-      }));
+      });
       // Autant de lignes que l'écran le permet, le reste en pages (glisser ou ‹ ›).
       list.replaceChildren(); nav.replaceChildren();
-      const size = Math.max(3, Math.floor(list.clientHeight / 46)), pages = Math.max(1, Math.ceil(rows.length / size));
+      const size = Math.max(3, Math.floor(list.clientHeight / 46));
+      // « Ajouter » reste en première page, juste après les propositions.
+      if (add) rows.splice(Math.min(rows.length, size - 1), 0, add);
+      const pages = Math.max(1, Math.ceil(rows.length / size));
       page = Math.max(0, Math.min(page, pages - 1));
       list.append(...rows.slice(page * size, page * size + size));
       if (!rows.length) list.append(h('p', 'custom-empty', 'Aucun exercice ici. Tape son nom pour l’ajouter.'));
