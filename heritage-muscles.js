@@ -1,10 +1,10 @@
 /* HÉRITAGE — corps face et dos : chaque muscle coloré selon ses séries par semaine. */
 (() => {
-  const NAMES = { pecs: 'Pectoraux', delts: 'Épaules', biceps: 'Biceps', triceps: 'Triceps', forearms: 'Avant-bras', abs: 'Abdominaux', quads: 'Quadriceps', calves: 'Mollets', traps: 'Trapèzes', back: 'Dos', lower: 'Lombaires', glutes: 'Fessiers', hams: 'Ischio-jambiers' };
+  const NAMES = { pecs: 'Pectoraux', delts: 'Épaules', biceps: 'Biceps', triceps: 'Triceps', forearms: 'Avant-bras', abs: 'Abdominaux', quads: 'Quadriceps', calves: 'Mollets', traps: 'Trapèzes', back: 'Dos', lower: 'Lombaires', glutes: 'Fessiers', hams: 'Ischio-jambiers', adductors: 'Adducteurs' };
   // Muscle principal : 1 série. Muscle d'appoint : une demi-série. La première règle qui correspond l'emporte.
   const RULES = [
     // Exercices ajoutés à la main dans les séances perso.
-    [/upright row|tirage menton/, { delts: 1, traps: .5 }], [/bench press/, { pecs: 1, delts: .5, triceps: .5 }], [/arnold/, { delts: 1, triceps: .5 }],
+    [/adduct/, { adductors: 1 }], [/upright row|tirage menton/, { delts: 1, traps: .5 }], [/bench press/, { pecs: 1, delts: .5, triceps: .5 }], [/arnold/, { delts: 1, triceps: .5 }],
     [/leg press|step.?up/, { quads: 1, glutes: .5 }], [/glute bridge/, { glutes: 1, hams: .5 }], [/good.?morning/, { hams: 1, lower: .5, glutes: .5 }],
     [/hyper.?extension/, { lower: 1, glutes: .5 }], [/extension (a la )?nuque/, { triceps: 1 }], [/russian|ab.?wheel|roulette abdo/, { abs: 1 }],
     [/kettlebell swing/, { glutes: 1, hams: .5 }], [/vis.?a.?vis|croix|machine convergente/, { pecs: 1 }],
@@ -15,7 +15,9 @@
     [/souleve|rdl|deadlift/, { hams: 1, glutes: .5, lower: .5 }], [/hip.?thrust/, { glutes: 1, hams: .5 }],
     [/traction|pull.?up|tirage vertical|lat pulldown/, { back: 1, biceps: .5 }], [/rowing|tirage/, { back: 1, biceps: .5, traps: .5 }], [/shrug/, { traps: 1 }],
     [/push.?down|triceps|skull|barre au front/, { triceps: 1 }], [/marteau/, { biceps: 1, forearms: .5 }], [/poignet|avant.?bras/, { forearms: 1 }], [/curl|biceps/, { biceps: 1 }],
-    [/crunch|releve|gainage|planche|abdo/, { abs: 1 }], [/lombaire|extension.*dos/, { lower: 1 }]];
+    [/crunch|releve|gainage|planche|abdo/, { abs: 1 }], [/lombaire|extension.*dos/, { lower: 1 }],
+    // Noms courts, essayés en dernier.
+    [/militaire/, { delts: 1, triceps: .5 }], [/incline|decline|couche|pecto/, { pecs: 1, delts: .5, triceps: .5 }]];
   const plain = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const of = name => (RULES.find(([re]) => re.test(plain(name))) || [0, {}])[1];
 
@@ -28,6 +30,7 @@
     forearms: 'M16 87C20 86 23 89 22 93L14 113L9 112L13 92Z',
     abs: 'M49 68L41 69L39 79L40 96L44 108L49 112Z',
     quads: 'M37 117C32 125 31 140 34 158L38 167C43 169 46 164 46 156L48 132L43 120Z',
+    adductors: 'M49 113L40.5 117L45 135L46.5 158L49.3 152Z',
     calves: 'M34 176C32 186 35 196 38 206L43 205C45 194 45 184 43 175Z',
     traps: 'M44 33L45 40L34 41C39 39 42 36 44 33Z'
   };
