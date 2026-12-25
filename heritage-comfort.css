@@ -1,0 +1,19 @@
+.comfort{margin:10px 0}
+.comfort label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0;border-bottom:1px solid rgba(244,247,251,.13);font-size:14px;text-transform:none;letter-spacing:0}
+.comfort input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:48px;min-width:48px;height:28px;min-height:28px;margin:0;padding:0;border:0;border-radius:14px;background:rgba(244,247,251,.2)!important}
+.comfort input::after{content:none!important}
+.comfort input::before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.comfort input:checked{background:#2f7de1!important}
+.comfort input:checked::before{transform:translateX(20px)}
+@media(max-height:700px){.comfort{margin:4px 0}.comfort label{min-height:36px;font-size:13px}}
+
+/* Séance du jour */
+html body:not([data-view="home"]) #todayStart{display:none!important}
+html body[data-view="home"] #homePanel > #todayStart{display:block!important;width:100%;flex:none;min-height:46px;margin:8px 0 0;border:0;border-radius:14px;background:#f4f7fb;color:#071224;font:800 13px var(--font-body,system-ui);letter-spacing:.08em}
+@media(max-height:700px){html body[data-view="home"] #homePanel > #todayStart{min-height:36px;margin-top:5px;font-size:12px}}
+/* Même titre et même fond sur Programmes, Progression et Réglages */
+html body:is([data-view="training"],[data-view="progression"],[data-view="profile"]) :is(#dayPicker,#dashboard,#profilePanel) > h2{display:block;margin:0 0 14px;padding:0;font:800 24px/1.15 var(--font-display,system-ui);letter-spacing:.01em;text-transform:none!important;text-align:left!important;letter-spacing:.01em!important;font-size:24px!important;color:#f4f7fb}
+html body:is([data-view="training"],[data-view="progression"],[data-view="profile"]) :is(#dayPicker,#dashboard,#profilePanel) > h2::before{display:none!important}
+html body:is([data-view="training"],[data-view="progression"],[data-view="profile"]) :is(#dayPicker,#dashboard,#profilePanel) > h2::after{content:""!important;display:block!important;position:static!important;width:64px!important;height:4px!important;margin:8px 0 0;border-radius:2px;background:linear-gradient(90deg,#1f5fd0 0 33.3%,#fff 33.3% 66.6%,#e0364a 66.6%)!important}
+html body:is([data-view="training"],[data-view="profile"]) :is(#dayPicker,#profilePanel){background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+html body #profilePanel :is(.profile-mark,p.muted:not(#backupInfo)){display:none!important}

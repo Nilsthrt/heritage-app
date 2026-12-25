@@ -98,7 +98,8 @@
     } else if (view === 'progression') {
       const wrap = document.querySelector('#dashboard .progress-wrap');
       const titles = $$(':scope > h3', wrap);
-      paginate('progression-' + document.body.dataset.progressTab, main, [
+      const general = document.body.dataset.progressTab === 'general';
+      paginate('progression-' + document.body.dataset.progressTab, main, general ? [[document.querySelector('#dashboard .dashboard-grid'), document.querySelector('#openBody')]] : [
         [document.querySelector('#dashboard .dashboard-grid'), document.querySelector('#openBody')],
         [titles[0], wrap.querySelector('label'), document.getElementById('progressExercise'), document.getElementById('progressChart')],
         ...$$('#progressList > *').map(el => [el]),

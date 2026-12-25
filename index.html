@@ -601,11 +601,13 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 
 </style>
   <link rel="stylesheet" href="./heritage-refresh.css?v=2">
-  <link rel="stylesheet" href="./heritage-ui-v3.css?v=28">
+  <link rel="stylesheet" href="./heritage-ui-v3.css?v=29">
 <link rel="stylesheet" href="./heritage-calendar.css?v=12">
 <link rel="stylesheet" href="./heritage-fit.css?v=17">
 <link rel="stylesheet" href="./heritage-exos.css?v=1">
 <script defer src="./heritage-exos.js?v=1"></script>
+<link rel="stylesheet" href="./heritage-comfort.css?v=2">
+<script defer src="./heritage-comfort.js?v=1"></script>
 <link rel="stylesheet" href="./heritage-end.css?v=2">
 <link rel="stylesheet" href="./heritage-guide.css?v=1">
 <link rel="stylesheet" href="./heritage-session.css?v=3">
@@ -617,7 +619,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <header class="brand-header"><img class="brand-banner" src="./heritage-banner.jpg?v=2" width="1500" height="500" alt="HÉRITAGE — Si tu n’as pas tout donné, c’est que tu n’as rien donné."></header>
 
 <section class="home-panel" id="homePanel">
-<div class="home-week home-month" id="homeWeek"><div class="home-week-head"><strong>CALENDRIER DU MOIS</strong><div class="home-month-controls"><button type="button" id="homeMonthPrev" aria-label="Mois précédent">‹</button><span id="homeWeekRange"></span><button type="button" id="homeMonthNext" aria-label="Mois suivant">›</button></div></div><div class="home-month-weekdays"><span>LUN</span><span>MAR</span><span>MER</span><span>JEU</span><span>VEN</span><span>SAM</span><span>DIM</span></div><div class="home-week-grid" id="homeWeekGrid"></div><p class="home-month-hint">Appuie sur une date pour choisir toi-même ton entraînement.</p></div><div class="home-kicker">AUJOURD’HUI</div><button type="button" class="home-session" id="homeStart"><span class="home-session-icon">Ⅱ</span><span class="home-session-copy"><strong id="homeSessionName">Ta séance</strong><small id="homeSessionMeta">Séance du programme</small></span><span class="home-chevron">›</span></button><button type="button" class="home-cta" id="homeStartCta"><span>▶</span> COMMENCER</button><div class="home-stats"><div><span class="home-stat-icon">▣</span><strong id="homeSessions">0</strong><small>Séances</small></div><div><span class="home-stat-icon">▥</span><strong id="homeProgress">—</strong><small>Progression</small></div><div><span class="home-stat-icon">♜</span><strong id="homeRecords">0</strong><small>Records</small></div></div><button type="button" class="home-link" id="homeProgram"><span>▤</span> Mon programme <b>›</b></button><button type="button" class="home-link" id="homeProgressLink"><span>▥</span> Progression <b>›</b></button></section>
+<div class="home-week home-month" id="homeWeek"><div class="home-week-head"><strong>CALENDRIER DU MOIS</strong><div class="home-month-controls"><button type="button" id="homeMonthPrev" aria-label="Mois précédent">‹</button><span id="homeWeekRange"></span><button type="button" id="homeMonthNext" aria-label="Mois suivant">›</button></div></div><div class="home-month-weekdays"><span>LUN</span><span>MAR</span><span>MER</span><span>JEU</span><span>VEN</span><span>SAM</span><span>DIM</span></div><div class="home-week-grid" id="homeWeekGrid"></div><p class="home-month-hint">Appuie sur une date pour choisir toi-même ton entraînement.</p></div><button type="button" id="todayStart">SÉANCE DU JOUR</button><div class="home-kicker">AUJOURD’HUI</div><button type="button" class="home-session" id="homeStart"><span class="home-session-icon">Ⅱ</span><span class="home-session-copy"><strong id="homeSessionName">Ta séance</strong><small id="homeSessionMeta">Séance du programme</small></span><span class="home-chevron">›</span></button><button type="button" class="home-cta" id="homeStartCta"><span>▶</span> COMMENCER</button><div class="home-stats"><div><span class="home-stat-icon">▣</span><strong id="homeSessions">0</strong><small>Séances</small></div><div><span class="home-stat-icon">▥</span><strong id="homeProgress">—</strong><small>Progression</small></div><div><span class="home-stat-icon">♜</span><strong id="homeRecords">0</strong><small>Records</small></div></div><button type="button" class="home-link" id="homeProgram"><span>▤</span> Mon programme <b>›</b></button><button type="button" class="home-link" id="homeProgressLink"><span>▥</span> Progression <b>›</b></button></section>
 
 <main>
 <section class="hero hero-compact"><div id="today" class="muted"></div><h1>Ma performance</h1><p class="muted">Ton entraînement, tes charges, ta progression.</p></section>
@@ -642,7 +644,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 </div>
 </section>
 
-<section class="card" id="dayPicker"><img class="programs-banner" src="./heritage-banner.jpg?v=2" width="1500" height="500" alt="HÉRITAGE — Si tu n’as pas tout donné, c’est que tu n’as rien donné."><h2>PROGRAMMES</h2><div id="days" class="days"></div></section>
+<section class="card" id="dayPicker"><img class="programs-banner" src="./heritage-banner.jpg?v=2" width="1500" height="500" alt="HÉRITAGE — Si tu n’as pas tout donné, c’est que tu n’as rien donné."><h2>Programmes</h2><div id="days" class="days"></div></section>
 <section class="card" id="workoutPanel"><div class="session-topbar"><button type="button" id="sessionBack" aria-label="Retour">‹</button><strong>Séance</strong><button type="button" class="session-more" aria-label="Options">•••</button></div>
 <details id="sessionDetails" class="session-details"><summary id="sessionSummary">DÉTAILS DE LA SÉANCE</summary><div class="session-details-content"><h2 id="title">Séance</h2><div id="description" class="sub"></div></div></details>
 <label for="phase">PHASE</label><select id="phase"></select>
@@ -656,7 +658,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <button type="button" id="openPlan">PLAN 6 MOIS</button>
 <section class="card" id="techniquesPanel"><h2>TECHNIQUES</h2><div id="techniques"></div></section>
 <section class="card" id="rulesPanel"><h2>RÈGLES DU CYCLE</h2><div id="rules"></div></section>
-<section class="card" id="profilePanel"><h2>Réglages</h2><div class="profile-mark">HÉRITAGE</div><p class="muted">Ton espace d’entraînement personnel.</p><div class="profile-row"><span>Programme actif</span><strong>OVERREACHING</strong></div><div class="profile-row"><span>Enregistrement</span><strong>Sur cet appareil</strong></div><button type="button" class="secondary" id="openHistory">VOIR L’HISTORIQUE</button><div class="backup-box"><button type="button" class="secondary" id="githubToggle">ACTIVER LA SAUVEGARDE AUTO</button><button type="button" class="secondary" id="githubRestore" hidden>RESTAURER DEPUIS GITHUB</button><button type="button" class="secondary" id="backupExport">EXPORTER MES DONNÉES</button><button type="button" class="secondary" id="backupImport">RESTAURER UNE SAUVEGARDE</button><input type="file" id="backupFile" accept=".json,application/json" hidden><p class="muted" id="backupInfo"></p></div></section>
+<section class="card" id="profilePanel"><h2>Réglages</h2><div class="profile-mark">HÉRITAGE</div><p class="muted">Ton espace d’entraînement personnel.</p><div class="profile-row"><span>Programme actif</span><strong>OVERREACHING</strong></div><div class="profile-row"><span>Dernière sauvegarde</span><strong id="lastBackup">Aucune</strong></div><button type="button" class="secondary" id="openHistory">VOIR L’HISTORIQUE</button><div class="backup-box"><button type="button" class="secondary" id="githubToggle">ACTIVER LA SAUVEGARDE AUTO</button><button type="button" class="secondary" id="githubRestore" hidden>RESTAURER DEPUIS GITHUB</button><button type="button" class="secondary" id="backupExport">EXPORTER MES DONNÉES</button><button type="button" class="secondary" id="backupImport">RESTAURER UNE SAUVEGARDE</button><input type="file" id="backupFile" accept=".json,application/json" hidden><p class="muted" id="backupInfo"></p></div></section>
 <div class="foot">HÉRITAGE · BUILT THROUGH DISCIPLINE</div>
 </main>
 <nav class="app-nav" aria-label="Navigation principale">
@@ -823,6 +825,7 @@ function makeSetRow(number,initial){
  const autoCheck=()=>{done.checked=load.value!==''&&reps.value!==''};load.addEventListener('input',autoCheck);reps.addEventListener('input',autoCheck);
  // Toucher une case déjà remplie sélectionne sa valeur : la nouvelle saisie la remplace.
  [load,reps].forEach(input=>input.addEventListener('focus',()=>input.select()));
+ const rest=()=>{if(done.checked&&!tr.dataset.rested){tr.dataset.rested='1';tr.dispatchEvent(new Event('heritage-set-done',{bubbles:true}))}};[load,reps,done].forEach(el=>el.addEventListener('change',rest));
  tr.append(no,loadCell,repsCell,noteCell,doneCell);tr._fields={load,reps,note,done};return tr;
 }
 const restTimers=new Map();
@@ -854,12 +857,13 @@ function buildRestTimer(ex,section){
  const state={remaining:initialSeconds,endAt:0,interval:null,running:false};
  const render=()=>{time.textContent=formatTimer(state.remaining);start.textContent=state.running?'Ⅱ':'▶';start.disabled=state.running;pause.disabled=!state.running;};
  const stop=()=>{if(state.interval)clearInterval(state.interval);state.interval=null;state.running=false;};
- const tick=()=>{state.remaining=Math.max(0,(state.endAt-Date.now())/1000);if(state.remaining<=0){state.remaining=0;stop();time.classList.add('finished');if(navigator.vibrate)navigator.vibrate([180,100,180]);}render();};
+ const tick=()=>{state.remaining=Math.max(0,(state.endAt-Date.now())/1000);if(state.remaining<=0){state.remaining=0;stop();time.classList.add('finished');if(wrap.isConnected&&Date.now()-state.endAt<3000)window.heritageComfort?.chime();if(navigator.vibrate)navigator.vibrate([180,100,180]);}render();};
  const changeDuration=()=>{const n=syncDuration();state.remaining=n||60;stop();time.classList.remove('finished');render();};
  minutes.onchange=changeDuration;seconds.onchange=changeDuration;
  start.onclick=()=>{if(state.running)return;if(state.remaining<=0)state.remaining=selectedDuration();state.endAt=Date.now()+state.remaining*1000;state.running=true;time.classList.remove('finished');state.interval=setInterval(tick,200);render();};
  pause.onclick=()=>{if(!state.running)return;tick();stop();render();};
  reset.onclick=()=>{stop();state.remaining=selectedDuration();time.classList.remove('finished');render();};
+ wrap.restart=()=>{restTimers.current?.();stop();state.remaining=selectedDuration();start.onclick();restTimers.current=()=>{stop();state.remaining=selectedDuration();render()}};
  top.append(label,time);controls.append(minuteGroup,secondGroup,start,pause,reset);wrap.append(top,controls);render();return wrap;
 }
 function buildExerciseIllustration(name){
@@ -1004,7 +1008,7 @@ function renderWorkout(){
 
   const meta=document.createElement('div');meta.className='meta';
   [['OBJECTIF',ex[1]],['TEMPO / REPOS',ex[2]],['TECHNIQUE',ex[3]]].forEach(([k,v])=>{const pill=document.createElement('span');pill.className='pill';pill.innerHTML='<b>'+esc(k)+'</b> '+esc(v||'—');meta.append(pill)});section.append(meta);
-  const restTimer=buildRestTimer(ex,section);
+  const restTimer=buildRestTimer(ex,section);section.addEventListener('heritage-set-done',()=>restTimer.restart());
   const table=document.createElement('table');table.className='sets entry-sets';table.innerHTML='<thead><tr><th>Série</th><th>Charge (kg)</th><th>Répétitions</th><th>Note</th><th>✓</th></tr></thead>';
   const body=document.createElement('tbody');const target=program?ex[5][phaseSelect.selectedIndex]:'';
   const prescribed=program?[]:selectedRows(ex);const rows=program?Number(target.match(/^\d+/)?.[0]||3):Math.max(3,prescribed.length);
@@ -1030,7 +1034,8 @@ function renderWorkout(){
    const last=[...history].reverse().flatMap(s=>(s.items||[]).filter(x=>x.name===ex[0]&&x.load!==''))[0];
    const memo=document.createElement('span');memo.className='program-memo';
    memo.textContent=last?'':ex[6]?'Charge de départ : '+ex[6]+' kg':'Charge à calibrer';
-   if(ex[3]){const tip=document.createElement('em');tip.textContent=ex[3];chips.append(tip)}
+   const note=String(ex[3]||'').replace(new RegExp('TEMPO\\s*'+String(tempo||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),'').replace(/^[\s·+,–-]+|[\s·+,–-]+$/g,'');
+   if(note){const tip=document.createElement('em');tip.textContent=note;chips.append(tip)}
    info.append(goal,chips);if(memo.textContent)info.append(memo);
    section.append(info);
    // Back-off : 85 % de la charge la plus lourde saisie sur l'exercice lourd juste avant.
@@ -1161,6 +1166,8 @@ function showBackupInfo(){
  const file=d?'Dernier export : '+new Date(d).toLocaleDateString('fr-FR'):'Aucun export pour le moment.';
  const auto=!gh?'':gh.error||(gh.date?'Sauvegarde auto : '+new Date(gh.date).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'Sauvegarde auto en attente.');
  $('backupInfo').textContent=auto?auto+' · '+file:file;
+ const last=[d,gh?.date].filter(Boolean).map(x=>new Date(x)).sort((a,b)=>b-a)[0];
+ $('lastBackup').textContent=last?last.toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'Aucune';
  document.querySelector('.nav-item[data-view=profile]').classList.toggle('backup-alert',!!gh?.error);
 }
 $('backupExport').onclick=async()=>{
@@ -1564,7 +1571,30 @@ function openMonthSessionPicker(key,date){
  const first=grid.querySelector('button');if(first)first.focus();
 }
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&monthPickerOverlay)closeMonthSessionPicker();});
+// Bouton « Séance du jour » : ouvre l'aperçu de la séance prévue au calendrier, sinon le choix du jour.
+function todayPlan(){
+ const key=homeDateKey(new Date()),a=readMonthAssignment(homeAssignments[key]);
+ const done=(history||[]).some(s=>historyDateKey(s.date)===key&&!isRecordedRunningSession(s));
+ const value=a.session||(a.running?'RUNNING':'');
+ const name=value==='Repos'?'REPOS':value?monthSessionLabel(value):'';
+ return {key,value,name,done};
+}
+function renderToday(){
+ const b=$('todayStart');if(!b)return;const t=todayPlan();
+ b.textContent=t.done?'SÉANCE DU JOUR FAITE ✓':t.value==='Repos'?'AUJOURD’HUI : REPOS':t.value?'SÉANCE DU JOUR · '+t.name:'CHOISIR LA SÉANCE DU JOUR';
+ b.onclick=()=>{
+  if(t.done||!t.value||t.value==='Repos'){openMonthSessionPicker(t.key,new Date());return}
+  const today=todayISO(),program=[...PROGRAMS].reverse().find(p=>today>=p.start)||PROGRAMS.find(p=>p.id==='over');
+  const key=DATA.p[t.value]?t.value:program.sessions.find(k=>removeWeekdayLabels(DATA.p[k][0]).toUpperCase().startsWith(t.value));
+  setView('training');
+  if(document.body.classList.contains('session-selected'))return;
+  const owner=PROGRAMS.find(p=>p.sessions.includes(key));
+  if(owner){openProgram=owner.id;openSession=key;renderDays()}
+  else if(t.value==='RUNNING'||key)window.heritageStart(t.value==='RUNNING'?'RUNNING':key);
+ };
+}
 function renderHomeMonth(){
+ renderToday();
  const grid=$('homeWeekGrid');if(!grid)return;grid.replaceChildren();
  const y=homeMonthCursor.getFullYear(),m=homeMonthCursor.getMonth();
  $('homeWeekRange').textContent=new Date(y,m,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
@@ -1671,7 +1701,7 @@ if ("serviceWorker" in navigator) {
   document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
 })();
 </script>
-<script src="./heritage-pages.js?v=5"></script>
+<script src="./heritage-pages.js?v=6"></script>
 <script src="./heritage-body.js?v=2" defer></script>
 <script src="./heritage-plan.js?v=3" defer></script>
 <script src="./heritage-custom.js?v=2" defer></script>
