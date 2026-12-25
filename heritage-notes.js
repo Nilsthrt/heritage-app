@@ -38,10 +38,10 @@
   }
   // Ligne sous l'exercice : la note du jour, sinon celle de la dernière fois en grisé.
   function line(slide, name, last) {
-    const b = btn('ex-note', '', () => sheet({ title: 'Note', sub: label(name), value: slide._comment, placeholder: last ? 'Dernière fois : ' + last : 'Sensations, réglage de la machine…', multiline: true, done: v => { b.set(v); b.dispatchEvent(new Event('change', { bubbles: true })); } }));
+    const b = btn('ex-note', '', () => sheet({ title: 'Note', sub: label(name), value: slide._comment, placeholder: last || 'Sensations, réglage de la machine…', multiline: true, done: v => { b.set(v); b.dispatchEvent(new Event('change', { bubbles: true })); } }));
     b.set = v => {
       slide._comment = v || '';
-      b.textContent = '✎ ' + (slide._comment || (last ? 'Dernière fois : ' + last : 'Ajouter une note'));
+      b.textContent = '✎ ' + (slide._comment || (last || 'Ajouter une note'));
       b.classList.toggle('is-ghost', !slide._comment);
     };
     b.set(''); return b;

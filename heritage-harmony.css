@@ -122,3 +122,24 @@ html body .x-view:has(.cycle-card){z-index:2147483647}
 /* Programmes : la même bannière qu'à l'accueil, au même endroit et à la même taille */
 html body[data-view="training"]:not(.session-selected):has(.programs-banner:not([hidden])) header.brand-header{display:block!important;height:auto!important;min-height:0!important;padding:calc(env(safe-area-inset-top) + 8px) 0 0!important;border:0!important;background:#01162b!important}
 html body[data-view="training"] #dayPicker img.programs-banner{display:none!important}
+/* Écran d'exercice en cartes */
+html body #exercises .exercise-slide .ex-tags{display:flex;flex-wrap:wrap;gap:6px;flex:none;margin:6px 0 0}
+html body #exercises .exercise-slide .ex-tag{padding:3px 7px;border:1px solid #2b3a52;border-radius:6px;color:#aebdd0;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+html body #exercises .exercise-slide .ex-tag.is-load{border-color:#e0344a;color:#ff7b85}
+html body #exercises .exercise-slide .ex-tag.is-tech{border-color:#8a7440;color:#e2c48a}
+html body #exercises .exercise-slide .ex-stats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);flex:none;margin:8px 0;padding:8px 4px;background:#0c1525;border:1px solid #182438;border-radius:14px;text-align:center}
+html body #exercises .exercise-slide .ex-stats small{display:block;color:#8fa3bf;font-size:9px;font-weight:800;letter-spacing:.1em}
+html body #exercises .exercise-slide .ex-stats strong{display:block;margin-top:3px;color:#f4f7fb;font-size:16px;font-weight:800;line-height:1.15}
+html body #exercises .exercise-slide .ex-stats strong.is-long{font-size:13px}
+html body #exercises .exercise-slide .slide-panel-sets{padding:8px 8px 6px!important;background:#0c1525!important;border:1px solid #182438!important;border-radius:14px!important}
+html body #exercises .exercise-slide .slide-panel-sets .program-memo{display:block;margin:0 4px 4px;color:#e2c48a;font-size:12px}
+html body #exercises .exercise-slide .slide-panel-sets .program-memo:empty{display:none}
+html body #exercises .exercise-slide .rest-inline{border-color:#182438}
+html body #exercises .exercise-slide .rest-inline.ending{border-color:#ff7b84}
+@media(max-height:700px){html body #exercises .exercise-slide .ex-tags{margin-top:2px}html body #exercises .exercise-slide .ex-stats{margin:3px 0;padding:3px 2px}html body #exercises .exercise-slide .ex-stats strong{margin-top:0;font-size:12px}html body #exercises .exercise-slide .ex-stats small{font-size:8px}html body #exercises .exercise-slide .slide-panel-sets{padding:3px 5px!important}}
+html body[data-view="training"].session-selected #exercises .exercise-slide .rest-inline .rest-timer-display{font-size:clamp(46px,9dvh,84px)!important}
+html body[data-view="training"].session-selected #exercises .exercise-slide .entry-set-row input[type="text"],html body[data-view="training"].session-selected #exercises .exercise-slide .entry-set-row input[inputmode]{height:34px!important;min-height:34px!important}
+html body #exercises .exercise-slide .entry-set-row td button{height:34px!important;min-height:34px!important}
+html body #exercises .exercise-slide .ex-stats{margin:6px 0;padding:6px 4px}
+html body #exercises .exercise-slide .rest-inline button.rest-play,html body #exercises .exercise-slide .rest-inline button.rest-reset,html body #exercises .exercise-slide .rest-inline button.rest-quick{min-height:32px}
+@media(max-height:700px){html body[data-view="training"].session-selected #exercises .exercise-slide .rest-inline .rest-timer-display{font-size:32px!important}html body[data-view="training"].session-selected #exercises .exercise-slide .entry-set-row input[type="text"],html body[data-view="training"].session-selected #exercises .exercise-slide .entry-set-row input[inputmode],html body #exercises .exercise-slide .entry-set-row td button{height:22px!important;min-height:22px!important}html body #exercises .exercise-slide .ex-stats{margin:2px 0;padding:2px}html body #exercises .exercise-slide .rest-inline button.rest-play,html body #exercises .exercise-slide .rest-inline button.rest-reset,html body #exercises .exercise-slide .rest-inline button.rest-quick{min-height:24px}}
