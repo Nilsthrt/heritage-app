@@ -603,7 +603,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
   <link rel="stylesheet" href="./heritage-refresh.css?v=2">
   <link rel="stylesheet" href="./heritage-ui-v3.css?v=28">
 <link rel="stylesheet" href="./heritage-calendar.css?v=12">
-<link rel="stylesheet" href="./heritage-fit.css?v=14">
+<link rel="stylesheet" href="./heritage-fit.css?v=15">
 <link rel="stylesheet" href="./heritage-end.css?v=1">
 <link rel="stylesheet" href="./heritage-session.css?v=3">
 <link rel="stylesheet" href="./heritage-body.css?v=3">
@@ -1407,6 +1407,17 @@ function runBox(key){
  box.addEventListener('focusout',()=>setTimeout(()=>{if(!box.contains(document.activeElement)){renderHomeMonth();renderHistory()}},0));
  typingZone(box);return box;
 }
+// Logos des séances : un corps, les muscles travaillés en bleu.
+function muscleIcons(){
+ const off='rgba(255,255,255,.2)',on='#4ea2ff';
+ const body=(lit,extra='')=>'<svg viewBox="0 0 48 60" aria-hidden="true"><circle cx="24" cy="6" r="4.600" fill="'+off+'"/>'+[
+  ['sh','M17 12q-7 0-8 7l6 1zM31 12q7 0 8 7l-6 1z'],['ch','M18 12h5.400v9q-6 1-7-3zM30 12h-5.400v9q6 1 7-3z'],['arm','M9 20.500l5 .8-3 13-3.600-.8zM39 20.500l-5 .8 3 13 3.600-.8z'],
+  ['ab','M17 22q7 2 14 0l-1 10H18z'],['hip','M18 33h12l1.500 5.500h-15z'],['th','M16.300 39.500h7.200l-1 11h-4.700zM31.700 39.500h-7.200l1 11h4.700z'],['ca','M18 51.500h4.500l-.8 8h-2.600zM30 51.500h-4.500l.8 8h2.600z']
+ ].map(([k,d])=>'<path d="'+d+'" fill="'+(lit.includes(k)?on:off)+'"/>').join('')+extra+'</svg>';
+ return {PUSH:body(['sh','ch']),
+  PULL:body(['sh','arm'],'<path d="M18 12h12l5.500 8.500-7 12.500h-9l-7-12.500z" fill="'+on+'"/><path d="M24 12v21" stroke="#0f2340" stroke-width="1.300"/>'),
+  LEGS:body(['th','ca']),UPPER:body(['sh','ch','arm','ab']),LOWER:body(['hip','th','ca']),Repos:body([])};
+}
 function openMonthSessionPicker(key,date){
  closeMonthSessionPicker();
  let current=readMonthAssignment(homeAssignments[key]);
@@ -1429,8 +1440,7 @@ function openMonthSessionPicker(key,date){
  const runFields=runBox(key);runFields.hidden=!runningInput.checked;
  const runningCopy=document.createElement('span');runningCopy.className='month-running-toggle-copy';
  const runningTitle=document.createElement('strong');runningTitle.textContent='RUNNING';
- const runningHint=document.createElement('small');runningHint.textContent='Activer ou désactiver la course pour cette journée';
- runningCopy.append(runningTitle,runningHint);runningToggle.append(runningInput,runningCopy);
+  runningCopy.append(runningTitle);runningToggle.append(runningInput,runningCopy);
  runningInput.addEventListener('change',()=>{
   const recordedRun=findRun(key);
   if(!runningInput.checked&&recordedRun){
@@ -1446,12 +1456,12 @@ function openMonthSessionPicker(key,date){
   if(runningInput.checked)runFields.querySelector('input').focus();
  });
  const grid=document.createElement('div');grid.className='month-session-options';
- const icons={PUSH:'↗',PULL:'↙',LEGS:'◆',UPPER:'◇',LOWER:'⬡',Repos:'○'};
+ const icons=muscleIcons();
  const options=['PUSH','PULL','LEGS','UPPER','LOWER','Repos',...Object.entries(readCustom().sessions).filter(([,v])=>!v.deleted).map(([id])=>id)];
  function updateRunningToggleState(){runningToggle.classList.toggle('is-active',runningInput.checked);}
  options.forEach(value=>{
   const button=document.createElement('button');button.type='button';button.className='month-session-option'+(value.startsWith('custom:')?' is-custom':'')+(current.session===value?' is-selected':'')+(value==='Repos'?' is-rest-option':'');
-  const icon=document.createElement('span');icon.className='month-option-icon';icon.textContent=icons[value]||'＋';
+  const icon=document.createElement('span');icon.className='month-option-icon';if(icons[value])icon.innerHTML=icons[value];else icon.textContent='＋';
   const info=document.createElement('span');info.className='month-option-copy';
   const name=document.createElement('strong');name.textContent=value==='Repos'?'REPOS':value.startsWith('custom:')?readCustom().sessions[value].name:value;
   info.append(name);
