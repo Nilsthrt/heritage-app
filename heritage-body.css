@@ -71,3 +71,11 @@ html body #homeWeek .home-month-day span.month-day-bath{position:absolute;top:1p
 .bath-fields small{font-size:12px;color:#8fd0ff;min-width:22px}
 .month-picker-sheet.is-history-view .bath-box{display:none}
 @media(max-width:360px){.body-screen .body-add{grid-template-columns:1.6fr .8fr 1fr;gap:6px}.body-screen .body-add input{font-size:14px}}
+
+/* Clavier ouvert : la saisie reste dans la moitié haute */
+html body .month-picker-overlay.is-typing{align-items:flex-start!important;padding-top:calc(env(safe-area-inset-top) + 10px)!important}
+.month-picker-overlay.is-typing .month-picker-sheet>*:not(.month-picker-top):not(.bath-box){display:none!important}
+.body-screen .body-head,.body-screen .body-tabs{position:relative;z-index:2}
+.body-screen .body-head{background:#020b18}
+.body-screen .body-tabs{background:#121c2b}
+.body-content{transition:transform .2s ease,clip-path .2s ease}

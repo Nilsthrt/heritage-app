@@ -605,7 +605,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <link rel="stylesheet" href="./heritage-calendar.css?v=12">
 <link rel="stylesheet" href="./heritage-fit.css?v=12">
 <link rel="stylesheet" href="./heritage-session.css?v=3">
-<link rel="stylesheet" href="./heritage-body.css?v=1">
+<link rel="stylesheet" href="./heritage-body.css?v=2">
 </head>
 <body data-view="home">
 <header class="brand-header"><img class="brand-banner" src="./heritage-banner.jpg?v=1" width="1500" height="500" alt="HÉRITAGE — Si tu n’as pas tout donné, c’est que tu n’as rien donné."></header>
@@ -1319,7 +1319,11 @@ function bathBox(key){
  const bath=findBath(key);input.checked=!!bath;temp.value=show(bath?.temp);min.value=show(bath?.min);
  const sync=()=>{fields.hidden=!input.checked;box.classList.toggle('is-active',input.checked)};
  const store=()=>saveBath(key,input.checked?{temp:parse(temp.value),min:parse(min.value)}:null);
- input.onchange=()=>{if(!store())input.checked=!input.checked;sync();renderHomeMonth()};
+ input.onchange=()=>{if(!store())input.checked=!input.checked;sync();renderHomeMonth();if(input.checked)temp.focus()};
+ // Saisie au clavier : la fiche remonte en haut de l'écran pour que les champs restent visibles.
+ const lift=on=>box.closest('.month-picker-overlay')?.classList.toggle('is-typing',on);
+ fields.addEventListener('focusin',()=>lift(true));
+ fields.addEventListener('focusout',()=>setTimeout(()=>{if(!fields.contains(document.activeElement))lift(false)},150));
  temp.oninput=min.oninput=store;
  sync();box.append(toggle,fields);return box;
 }
@@ -1547,7 +1551,7 @@ if ("serviceWorker" in navigator) {
 })();
 </script>
 <script src="./heritage-pages.js?v=2"></script>
-<script src="./heritage-body.js?v=1" defer></script>
+<script src="./heritage-body.js?v=2" defer></script>
 <script src="./heritage-screen.js?v=1"></script>
 <!-- HÉRITAGE calendar running update -->
 </body>
