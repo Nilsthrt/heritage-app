@@ -197,9 +197,8 @@ body[data-view="progression"][data-progress-tab="records"] #dashboard #progressL
 body[data-view="progression"][data-progress-tab="records"] #dashboard .progress-wrap>h3:first-of-type{display:none!important}
 body[data-view="progression"][data-progress-tab="records"] #dashboard .progress-wrap>h3:last-of-type{display:block!important;margin-top:8px!important}
 body[data-view="progression"][data-progress-tab="records"] #dashboard #personalRecords{display:block!important}
-body[data-view="progression"][data-progress-tab="general"] #dashboard .progress-wrap>label{display:block!important}
-body[data-view="progression"][data-progress-tab="general"] #dashboard #progressExercise{display:block!important}
-body[data-view="progression"][data-progress-tab="general"] #dashboard #personalRecords{display:block!important}
+/* Général : les trois cartes et Mensurations ; le détail vit dans les onglets Exercices et Records. */
+body[data-view="progression"][data-progress-tab="general"] #dashboard .progress-wrap{display:none!important}
 @media(max-width:520px){
  .progress-tab{font-size:12px;padding:10px 3px}
  .session-topbar{margin-left:-14px;margin-right:-14px}

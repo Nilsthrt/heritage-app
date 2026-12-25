@@ -65,12 +65,44 @@
     });
     body.append(list);
     if (pages > 1) body.append(pager(at, pages, home));
-    body.append(btn('body-primary custom-main', '+ NOUVELLE SÉANCE', create));
+    body.append(btn('custom-import-open', 'IMPORTER UNE SÉANCE', () => importer(home)), btn('body-primary custom-main', '+ NOUVELLE SÉANCE', create));
   }
   function pager(at, pages, go) {
     const p = h('div', 'body-pager'), prev = btn('', '‹', () => go(at - 1), 'Page précédente'), next = btn('', '›', () => go(at + 1), 'Page suivante');
     prev.disabled = at === 0; next.disabled = at === pages - 1;
     p.append(prev, h('span', '', (at + 1) + ' / ' + pages), next); return p;
+  }
+
+  // Importer une séance écrite ailleurs : fichier ou texte collé, vérifiée avant d'être enregistrée.
+  function importer(returnTo) {
+    screen('IMPORTER', () => returnTo());
+    const area = h('textarea', 'custom-paste');
+    area.placeholder = 'Colle ta séance ici\n\nTitre: Haut du corps\nDéveloppé couché | 4 | 6-8 | 180\nTractions 4x8 repos 2 min';
+    area.setAttribute('aria-label', 'Séance à importer');
+    const note = h('p', 'custom-empty custom-import-note');
+    const file = h('input'); file.type = 'file'; file.accept = '.txt,.json,.csv,.md,text/plain,application/json,text/csv'; file.hidden = true;
+    file.onchange = async () => {
+      const f = file.files[0]; file.value = '';
+      if (!f) return;
+      if (f.size > 100000) { note.textContent = 'Fichier trop volumineux pour une séance.'; return; }
+      area.value = await f.text(); load();
+    };
+    const load = () => {
+      const found = window.heritageParseSession(area.value);
+      if (!found.exercises.length) { note.textContent = 'Aucun exercice reconnu. Chaque ligne doit indiquer les séries et les répétitions (ex. 4x8).'; return; }
+      if (found.ignored && !confirm(found.exercises.length + ' exercice(s) lu(s), ' + found.ignored + ' ligne(s) non reconnue(s). Continuer ?')) return;
+      // Même orthographe que le catalogue quand l'exercice existe déjà, pour garder son historique.
+      const known = new Map(catalog().map(e => [plain(e.name), e.name])), data = read();
+      found.exercises.forEach(e => { const k = plain(e.name); if (known.has(k)) e.name = known.get(k); else { data.exercises.push(e.name); known.set(k, e.name); } });
+      if (!write(data)) return;
+      draft = { id: null, name: found.name, exercises: found.exercises };
+      settings(draft.exercises.length);
+    };
+    const paste = btn('custom-import-open', 'COLLER', async () => { try { area.value = await navigator.clipboard.readText(); note.textContent = ''; } catch (e) { note.textContent = 'Appuie longuement dans la case, puis « Coller ».'; area.focus(); } });
+    const pickFile = btn('custom-import-open', 'CHOISIR UN FICHIER', () => file.click());
+    const tools = h('div', 'custom-two'); tools.append(paste, pickFile);
+    const copy = btn('custom-later', 'COPIER LA CONSIGNE POUR CLAUDE', async () => { try { await navigator.clipboard.writeText(window.HERITAGE_IMPORT_PROMPT); copy.textContent = 'CONSIGNE COPIÉE ✓'; } catch (e) { note.textContent = 'Copie impossible sur cet appareil.'; } });
+    body.append(area, tools, note, file, btn('body-primary custom-main', 'IMPORTER', load), copy);
   }
 
   // Étape 1 : cocher les exercices
@@ -91,7 +123,7 @@
     FILTERS.forEach(f => chips.append(btn(f === filter ? 'is-on' : '', f, () => { select(f); query = search.value = ''; page = 0; fill(); })));
     const list = h('div', 'custom-list custom-pick'), nav = h('div', 'custom-nav-pages');
     const next = btn('body-primary custom-main', '', () => { if (draft.exercises.length) settings(0); });
-    body.append(bar2, chips, list, nav, next);
+    body.append(btn('custom-import-open', 'IMPORTER UNE SÉANCE', () => importer(pick)), bar2, chips, list, nav, next);
     const chosen = name => draft.exercises.findIndex(e => e.name === name);
     const count = () => { const n = draft.exercises.length; next.textContent = n ? 'RÉGLER ' + n + (n > 1 ? ' EXERCICES' : ' EXERCICE') : 'COCHE TES EXERCICES'; next.disabled = !n; };
     const toggle = name => { const i = chosen(name); if (i < 0) draft.exercises.push({ name, sets: 3, reps: '8-12', rest: 120, tempo: '', note: '' }); else draft.exercises.splice(i, 1); fill(); };
