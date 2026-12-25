@@ -603,7 +603,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
   <link rel="stylesheet" href="./heritage-refresh.css?v=2">
   <link rel="stylesheet" href="./heritage-ui-v3.css?v=28">
 <link rel="stylesheet" href="./heritage-calendar.css?v=12">
-<link rel="stylesheet" href="./heritage-fit.css?v=11">
+<link rel="stylesheet" href="./heritage-fit.css?v=12">
 </head>
 <body data-view="home">
 <header class="brand-header"><img class="brand-banner" src="./heritage-banner.jpg?v=1" width="1500" height="500" alt="HÉRITAGE — Si tu n’as pas tout donné, c’est que tu n’as rien donné."></header>
@@ -918,6 +918,26 @@ $('exercises').addEventListener('change',saveWorkoutDraft);
 $('notes').addEventListener('input',saveWorkoutDraft);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveWorkoutDraft()});
 window.addEventListener('pagehide',saveWorkoutDraft);
+// Semaine précédente : charges et répétitions proposées en grisé, jamais saisies à la place de l'utilisateur.
+function showWeekSuggestions(program,slides){
+ const labels=weekLabels(program),title=removeWeekdayLabels(DATA.p[selected][0]).toUpperCase();
+ const same=history.filter(s=>s.kind!=='running'&&String(s.title||'').split(' · ')[0].toUpperCase()===title);
+ const earlier=labels.slice(0,labels.indexOf(phaseSelect.value)).reverse();
+ slides.forEach((slide,i)=>{
+  const name=DATA.p[selected][3][i][0];
+  let found;
+  for(const week of earlier){
+   found=[...same].reverse().filter(s=>s.phase===week).flatMap(s=>(s.items||[]).filter(x=>x.name===name&&x.sets?.length))[0];
+   if(found){found={week,sets:found.sets};break}
+  }
+  if(!found)return;
+  const week='S'+(labels.indexOf(found.week)+1);
+  slide.querySelectorAll('.entry-set-row').forEach((row,j)=>{
+   const set=found.sets.find(x=>Number(x.set)===j+1);if(!set)return;
+   ['load','reps'].forEach(key=>{const input=row._fields[key];if(set[key]==null||set[key]==='')return;input.placeholder=String(set[key]);input.classList.add('suggested');input.title='Proposé d’après '+week});
+  });
+ });
+}
 function renderWorkout(){
   const sessionDetails=$('sessionDetails');if(sessionDetails)sessionDetails.open=true;
  setPhases(selected);const program=programOf(selected);
@@ -991,6 +1011,7 @@ function renderWorkout(){
  const resumeIndex=workoutSlideIndex;requestAnimationFrame(()=>goTo(resumeIndex));
  const first=DATA.p[selected][3][0]?.[4].find(x=>DATA.ph[x[0]]===phaseSelect.value);$('phaseInfo').textContent=first?'Charges prescrites · phase sélectionnée.':'Saisis directement tes performances, série par série.';
  restoreWorkoutDraft();
+ if(program)showWeekSuggestions(program,slides);
  slides.forEach(s=>s.suggestBackoff?.());
 }
 phaseSelect.onchange=()=>{saveWorkoutDraft();renderWorkout()};
