@@ -1314,7 +1314,9 @@ function bathBox(key){
  const name=document.createElement('strong');name.textContent='\u2744\uFE0E BAIN FROID';
  toggle.append(input,name);
  const fields=document.createElement('div');fields.className='bath-fields';
- const make=(label,unit)=>{const wrap=document.createElement('label'),small=document.createElement('small'),i=document.createElement('input');small.textContent=unit;i.type='text';i.inputMode='decimal';i.autocomplete='off';i.placeholder='–';i.setAttribute('aria-label',label);i.onfocus=()=>i.select();wrap.append(i,small);fields.append(wrap);return i};
+ const make=(label,unit)=>{const wrap=document.createElement('label'),small=document.createElement('small'),i=document.createElement('input');small.textContent=unit;i.type='text';i.inputMode='decimal';i.autocomplete='off';i.placeholder='–';i.setAttribute('aria-label',label);
+  // Au toucher, le champ se vide pour ressaisir ; sans saisie, l'ancienne valeur revient.
+  let old='',typed=false;i.addEventListener('focus',()=>{old=i.value;typed=false;i.placeholder=old||'–';i.value=''});i.addEventListener('input',()=>{typed=true});i.addEventListener('blur',()=>{if(!typed)i.value=old;i.placeholder='–'});wrap.append(i,small);fields.append(wrap);return i};
  const temp=make('Température de l’eau','°C'),min=make('Durée du bain','min');
  const parse=v=>{const n=Number(v.trim().replace(',','.'));return v.trim()&&n>=0&&n<=120?Math.round(n*10)/10:null};
  const show=v=>v==null?'':String(v).replace('.',',');
@@ -1326,14 +1328,17 @@ function bathBox(key){
  const lift=on=>box.closest('.month-picker-overlay')?.classList.toggle('is-typing',on);
  fields.addEventListener('focusin',()=>lift(true));
  fields.addEventListener('focusout',()=>setTimeout(()=>{if(!fields.contains(document.activeElement))lift(false)},150));
- temp.oninput=min.oninput=store;
+ // Un champ vidé par le toucher mais pas encore retapé garde sa valeur enregistrée.
+ temp.oninput=min.oninput=()=>{const saved=findBath(key)||{};saveBath(key,{temp:temp===document.activeElement?parse(temp.value):saved.temp??null,min:min===document.activeElement?parse(min.value):saved.min??null})};
  sync();box.append(toggle,fields);return box;
 }
 function openMonthSessionPicker(key,date){
  closeMonthSessionPicker();
  let current=readMonthAssignment(homeAssignments[key]);
  const overlay=document.createElement('div');overlay.className='month-picker-overlay';
- overlay.addEventListener('click',event=>{if(event.target===overlay)closeMonthSessionPicker();});
+ // Ne fermer que si le doigt s'est posé sur le fond : la fiche peut remonter entre l'appui et le relâchement.
+ let onBackdrop=false;overlay.addEventListener('pointerdown',event=>{onBackdrop=event.target===overlay;});
+ overlay.addEventListener('click',event=>{if(onBackdrop&&event.target===overlay)closeMonthSessionPicker();});
  const sheet=document.createElement('section');sheet.className='month-picker-sheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-labelledby','monthPickerTitle');
  const top=document.createElement('div');top.className='month-picker-top';
  const copy=document.createElement('div');copy.className='month-picker-copy';
