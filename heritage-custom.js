@@ -42,18 +42,20 @@
     if (!old || old.deleted) return;
     const next = { ...old, name: draft.name.trim() || old.name, exercises: draft.exercises.map(e => ({ ...e, reps: String(e.reps).trim() || '8-12' })) };
     if (JSON.stringify(next) === JSON.stringify(old)) return;
-    data.sessions[draft.id] = next; write(data);
+    data.sessions[draft.id] = { ...next, updated: Date.now() }; write(data);
   }
   function close() { keep(); root?.remove(); root = null; draft = null; }
   function screen(name, onBack) { title.textContent = name; back.onclick = onBack; body.replaceChildren(); }
-  function open() {
+  function open(mode) {
     close();
     root = h('section', 'body-screen custom-screen'); root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Créer ma séance');
     const head = h('div', 'body-head'); back = btn('body-back', '‹', close, 'Retour'); title = h('h2'); head.append(back, title, h('span'));
     body = h('div', 'body-content'); root.append(head, body); document.body.append(root);
-    saved().length ? home() : create();
+    mode === 'list' ? home() : create();
   }
-  const saved = () => Object.entries(read().sessions).filter(([, s]) => !s.deleted);
+  // Dernière modification d'abord ; les anciennes séances prennent la date de leur création.
+  const changed = (id, s) => s.updated || parseInt(id.split(':')[1], 36) || 0;
+  const saved = () => Object.entries(read().sessions).filter(([, s]) => !s.deleted).sort((a, b) => changed(...b) - changed(...a));
   function create() { draft = { id: null, name: '', exercises: [] }; filter = 'TOUS'; query = ''; page = 0; pick(); }
   function launch(id) { close(); window.heritageStart(id); }
   const edit = id => { const s = read().sessions[id]; draft = { id, name: s.name, exercises: s.exercises.map(e => ({ ...e })) }; filter = 'TOUS'; query = ''; page = 0; };
@@ -68,7 +70,8 @@
     all.slice(at * size, at * size + size).forEach((ex, k) => {
       const i = at * size + k, row = h('div', 'custom-saved custom-exo');
       const go = btn('custom-go', null, () => settings(i), 'Régler ' + ex.name);
-      go.append(h('b', '', ex.name), h('small', '', ex.sets + ' × ' + ex.reps + ' · repos ' + restText(ex.rest)));
+      const thumb = h('span', 'exo-mini'); thumb.innerHTML = window.heritageExos?.svg(ex.name) || '';
+      go.append(thumb, h('b', '', ex.name), h('small', '', ex.sets + ' × ' + ex.reps + ' · repos ' + restText(ex.rest)));
       row.append(go, btn('custom-del', '×', () => {
         if (all.length === 1) { alert('Une séance garde au moins un exercice. Ajoutes-en un autre, ou supprime la séance.'); return; }
         if (!confirm('Retirer « ' + ex.name + ' » de la séance ?')) return;
@@ -84,14 +87,14 @@
   // Mes séances enregistrées
   function home(at = 0) {
     draft = null;
-    screen('MES SÉANCES', close);
+    screen('AUTRE SÉANCE', close);
     const all = saved(), size = innerHeight < 700 ? 6 : 8, pages = Math.max(1, Math.ceil(all.length / size));
     at = Math.min(at, pages - 1);
     const list = h('div', 'custom-list');
     all.slice(at * size, at * size + size).forEach(([id, s]) => {
       const row = h('div', 'custom-saved');
       const go = btn('custom-go', null, () => view(id), 'Ouvrir ' + s.name);
-      go.append(h('b', '', s.name), h('small', '', s.exercises.length + (s.exercises.length > 1 ? ' exercices' : ' exercice')));
+      go.append(h('b', '', s.name), h('small', '', s.exercises.length + (s.exercises.length > 1 ? ' exercices' : ' exercice') + ' · modifiée le ' + new Date(changed(id, s)).toLocaleDateString('fr-FR')));
       row.append(go,
         btn('', '✎', () => view(id), 'Modifier ' + s.name),
         btn('', '×', () => { if (!confirm('Supprimer la séance « ' + s.name + ' » ? L’historique est conservé.')) return; const d = read(); d.sessions[id].deleted = true; if (write(d)) home(at); }, 'Supprimer ' + s.name));
@@ -234,7 +237,7 @@
       const taken = saved().filter(([k]) => k !== id).map(([, s]) => s.name);
       const base = draft.name.trim() || 'Ma séance';
       let title = base; for (let n = 2; taken.includes(title); n++) title = base + ' ' + n;
-      data.sessions[id] = { name: title, exercises: draft.exercises.map(e => ({ ...e, reps: e.reps.trim() || '8-12' })) };
+      data.sessions[id] = { name: title, updated: Date.now(), exercises: draft.exercises.map(e => ({ ...e, reps: e.reps.trim() || '8-12' })) };
       draft.id = id;
       return write(data) ? id : null;
     };
@@ -258,7 +261,8 @@
   }
 
   document.addEventListener('click', e => {
-    if (e.target.closest('.program-custom')) open();
+    if (e.target.closest('.program-custom')) open('new');
+    else if (e.target.closest('.program-other')) open('list');
     else if (e.target.closest('.nav-item')) close();
   });
 })();

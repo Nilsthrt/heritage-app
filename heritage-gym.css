@@ -1,0 +1,57 @@
+.gym-screen .end-label{display:block;margin:12px 2px 6px}
+.gym-places{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.gym-places button{min-height:46px;border:1px solid rgba(177,199,226,.24);border-radius:12px;background:transparent;color:#aebdd0;font-weight:800;font-size:12px}
+.gym-places button.is-on{background:#f4f7fb;color:#061329}
+.gym-screen input[type=text]{width:100%;margin-top:7px;min-height:42px;font-size:16px}
+.gym-screen .gym-start{margin-top:auto;min-height:52px}
+.gym-screen{display:flex!important;flex-direction:column;overflow:hidden}
+.gym-screen .end-forms{display:flex;flex-direction:column;gap:6px}
+.gym-screen .end-check{min-height:clamp(34px,5.4dvh,46px)}
+.gym-screen .end-pre{margin-top:10px}
+.gym-screen.is-typing .end-forms,.gym-screen.is-typing .end-pre{display:none}
+@media(max-height:700px){.gym-screen .end-label{margin:6px 2px 3px}.gym-screen .gym-places button{min-height:36px}.gym-screen .end-forms{gap:3px}.gym-screen .end-check{min-height:31px}.gym-screen .gym-start{min-height:40px}.gym-screen .end-pre{margin-top:4px}}
+
+/* Chrono compact sous les séries */
+html body[data-view="training"].session-selected #exercises .slide-panel-sets{flex:0 1 auto}
+.rest-inline{flex:0 0 auto;margin:8px 0 0;padding:8px 10px;border-radius:16px;background:rgba(255,255,255,.05)}
+.rest-inline .rest-row{display:flex;align-items:center;gap:8px}
+.rest-inline button{min-height:42px;margin:0;border:0;border-radius:12px;background:rgba(255,255,255,.09);color:#f4f7fb;font-weight:800}
+.rest-inline .rest-time{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;background:none;padding:0 4px;text-align:left}
+.rest-inline .rest-time small{font-size:9px;letter-spacing:.2em;color:#7f93af}
+.rest-inline .rest-timer-display{font-size:30px;line-height:1.05;color:#fff}
+.rest-inline .rest-timer-display.finished{color:#a7d6a7}
+.rest-inline .rest-play{width:52px;background:#f4f7fb;color:#061329}
+.rest-inline .rest-reset{width:44px}
+.rest-inline .rest-quick{width:58px}
+.rest-inline .rest-edit{display:flex;justify-content:center;gap:14px;margin-top:6px}
+.rest-inline .rest-edit[hidden]{display:none}
+.rest-inline .rest-edit input{width:62px;text-align:center;font-size:16px;margin-right:4px}
+.superset-note{margin:8px 0 0;padding:10px;border-radius:14px;background:rgba(228,201,143,.12);color:#e4c98f;font-size:12px;font-weight:700;text-align:center}
+.gym-source{margin:2px 0 0;font-size:10px;color:#7f93af;text-align:center}
+@media(max-height:700px){.rest-inline{margin-top:3px;padding:3px 8px}.rest-inline button{min-height:30px}.rest-inline .rest-timer-display{font-size:20px}.rest-inline .rest-time small{display:none}.gym-source{font-size:9px;margin:0}.superset-note{margin-top:3px;padding:5px}}
+
+/* Intensification */
+html body[data-view="training"].session-selected #exercises .entry-sets.has-x th:nth-child(4),html body[data-view="training"].session-selected #exercises .entry-sets.has-x td:nth-child(4){display:table-cell!important;width:64px}
+html body .entry-sets .x-btn{width:100%;min-width:0;height:clamp(28px,5dvh,40px);margin:0;padding:0 2px;border:1px dashed rgba(228,201,143,.5);border-radius:11px;background:transparent;color:#e4c98f;font-size:11px;font-weight:800;white-space:nowrap}
+html body .entry-sets .x-btn.is-on{border-style:solid;background:rgba(228,201,143,.16)}
+.x-view{position:fixed;inset:0;z-index:95;background:rgba(3,10,22,.8);padding:calc(env(safe-area-inset-top) + 12px) 14px 14px}
+.x-card{max-width:420px;margin:auto;padding:14px;border-radius:18px;background:#0b1f3d;border:1px solid rgba(177,199,226,.2)}
+.x-card h3{margin:0;color:#fff;font-size:16px}
+.x-card p{margin:2px 0 10px;color:#8fa3bf;font-size:12px}
+.x-line{display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:center;margin-bottom:6px;color:#aebdd0;font-size:12px;font-weight:700}
+.x-line.is-drop{grid-template-columns:70px 1fr 1fr}
+.x-card input{width:100%;min-width:0;min-height:38px;margin:0;font-size:16px;text-align:center}
+.x-card .x-add{width:100%;min-height:34px;margin:0 0 8px;border:1px dashed rgba(177,199,226,.35);border-radius:10px;background:transparent;color:#cfe0f5;font-weight:800;font-size:11px}
+.x-card .x-note{margin-bottom:10px;text-align:left}
+.x-card .body-primary{width:100%}
+
+/* Passe devant les anciennes règles du grand chrono */
+html body[data-view="training"].session-selected #exercises .exercise-slide .rest-inline .rest-timer-display{font-size:30px!important;line-height:1.05}
+html body[data-view="training"].session-selected #exercises .exercise-slide .rest-inline button{white-space:nowrap}
+@media(max-height:700px){html body[data-view="training"].session-selected #exercises .exercise-slide .rest-inline .rest-timer-display{font-size:20px!important}}
+
+/* Cases à cocher de l'écran d'avant séance */
+.body-screen.gym-screen .end-check{display:flex;align-items:center;gap:12px;flex:0 0 auto;padding:0 14px;border:0;border-radius:12px;background:rgba(255,255,255,.06);color:#f4f7fb;font-size:15px;letter-spacing:0;text-align:left}
+.gym-screen .end-label{font-size:10px;letter-spacing:.16em;color:#7f93af}
+.x-view .x-card .body-primary{min-height:44px;border:0;border-radius:13px;background:#f4f7fb;color:#071224;font-weight:800}
+@media(max-height:700px){.body-screen.gym-screen .end-check{min-height:31px;font-size:13px}}

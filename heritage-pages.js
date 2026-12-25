@@ -132,7 +132,7 @@
 
   observer = new MutationObserver(records => {
     // Le chrono de repos change en continu : inutile de recalculer les pages.
-    if (records.every(r => r.target.closest && r.target.closest('.rest-timer, .slide-tabs'))) return;
+    if (records.every(r => r.target.closest && r.target.closest('.rest-inline'))) return;
     schedule();
   });
   // Guide : une seule fiche ouverte à la fois, et on reste sur sa page.
