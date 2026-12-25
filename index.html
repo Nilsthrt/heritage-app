@@ -606,7 +606,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <link rel="stylesheet" href="./heritage-fit.css?v=12">
 <link rel="stylesheet" href="./heritage-session.css?v=3">
 <link rel="stylesheet" href="./heritage-body.css?v=2">
-<link rel="stylesheet" href="./heritage-plan.css?v=1">
+<link rel="stylesheet" href="./heritage-plan.css?v=2">
 </head>
 <body data-view="home">
 <header class="brand-header"><img class="brand-banner" src="./heritage-banner.jpg?v=1" width="1500" height="500" alt="HÉRITAGE — Si tu n’as pas tout donné, c’est que tu n’as rien donné."></header>
@@ -1128,7 +1128,7 @@ function showBackupInfo(){
 }
 $('backupExport').onclick=async()=>{
  const now=new Date();
- const text=JSON.stringify({app:'HERITAGE',version:1,date:now.toISOString(),history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{}),body:readBody()});
+ const text=JSON.stringify({app:'HERITAGE',version:1,date:now.toISOString(),history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{}),body:readBody(),planWeek:readStore('heritage-plan-week',null)});
  const file=new File([text],'heritage-sauvegarde-'+todayISO()+'.json',{type:'application/json'});
  const done=()=>{try{localStorage.setItem(BACKUP_DATE_KEY,now.toISOString())}catch(e){}showBackupInfo()};
  if(navigator.canShare?.({files:[file]})){
@@ -1157,6 +1157,7 @@ function restoreData(data,beforeReload){
  const merged=[...readStore('heritage-overreaching-v2',[]),...added].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
  try{
   localStorage.setItem('heritage-overreaching-v2',JSON.stringify(merged));
+  if(Number.isInteger(data.planWeek)&&localStorage.getItem('heritage-plan-week')===null)localStorage.setItem('heritage-plan-week',String(data.planWeek));
   const body=readBody(),byDate=(a,b)=>a.date.localeCompare(b.date);
   localStorage.setItem('heritage-body-v1',JSON.stringify({weights:[...body.weights,...weights].sort(byDate),measures:[...body.measures,...measures].sort(byDate),baths:[...body.baths,...baths].sort(byDate)}));
   localStorage.setItem(DRAFT_KEY,JSON.stringify({...data.drafts,...readStore(DRAFT_KEY,{})}));
@@ -1180,7 +1181,7 @@ async function ghApi(token,path,options={}){
 const toBase64=text=>{let bin='';new TextEncoder().encode(text).forEach(c=>bin+=String.fromCharCode(c));return btoa(bin)};
 const fromBase64=b64=>new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 const hash=text=>{let h=5381;for(let i=0;i<text.length;i++)h=(h*33^text.charCodeAt(i))>>>0;return text.length+':'+h};
-const localData=()=>({history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{}),body:readBody()});
+const localData=()=>({history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{}),body:readBody(),planWeek:readStore('heritage-plan-week',null)});
 async function ghRemote(token){
  const meta=await ghApi(token,'/contents/'+GH_FILE,{missingOk:true});if(!meta)return null;
  const blob=await ghApi(token,'/git/blobs/'+meta.sha);
@@ -1559,7 +1560,7 @@ if ("serviceWorker" in navigator) {
 </script>
 <script src="./heritage-pages.js?v=2"></script>
 <script src="./heritage-body.js?v=2" defer></script>
-<script src="./heritage-plan.js?v=1" defer></script>
+<script src="./heritage-plan.js?v=2" defer></script>
 <script src="./heritage-screen.js?v=1"></script>
 <!-- HÉRITAGE calendar running update -->
 </body>
