@@ -1,0 +1,11 @@
+html body[data-view="training"] #dayPicker #days .day.preview-row{pointer-events:auto;min-height:72px!important;justify-content:center;padding:4px 0 4px 108px!important;cursor:pointer}
+html body[data-view="training"] #dayPicker #days .day.preview-row .exo-thumb{position:absolute;left:0;top:50%;transform:translateY(-50%);width:96px;height:66px;border-radius:12px;background:#0b1a31}
+html body[data-view="training"] #dayPicker #days .day.preview-row .exo-thumb svg{display:block;width:100%;height:100%}
+html body[data-view="training"] #dayPicker #days .day.preview-row::before{display:none}
+html body[data-view="training"] #dayPicker #days .day.preview-row strong{font-size:14.5px}
+@media(max-height:700px){html body[data-view="training"] #dayPicker #days .day.preview-row{min-height:58px!important;padding-left:88px!important}html body[data-view="training"] #dayPicker #days .day.preview-row .exo-thumb{width:76px;height:52px}}
+.exo-view{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;padding:16px;background:#020b18;color:#f4f7fb}
+.exo-view h3{margin:0;font-size:20px;text-align:center}
+.exo-art{width:100%;max-width:520px;border-radius:18px;background:#0b1a31;padding:10px}
+.exo-art svg{display:block;width:100%;height:auto}
+.exo-view button{width:100%;max-width:520px;min-height:48px;border:0;border-radius:14px;background:#f4f7fb;color:#071224;font:800 13px var(--font-body,system-ui);letter-spacing:.1em}
