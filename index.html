@@ -605,6 +605,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <link rel="stylesheet" href="./heritage-calendar.css?v=12">
 <link rel="stylesheet" href="./heritage-fit.css?v=12">
 <link rel="stylesheet" href="./heritage-session.css?v=3">
+<link rel="stylesheet" href="./heritage-body.css?v=1">
 </head>
 <body data-view="home">
 <header class="brand-header"><img class="brand-banner" src="./heritage-banner.jpg?v=1" width="1500" height="500" alt="HÉRITAGE — Si tu n’as pas tout donné, c’est que tu n’as rien donné."></header>
@@ -647,7 +648,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <section class="card" id="historyPanel"><h2>Historique</h2><div id="history"></div></section>
 <section class="card" id="techniquesPanel"><h2>TECHNIQUES</h2><div id="techniques"></div></section>
 <section class="card" id="rulesPanel"><h2>RÈGLES DU CYCLE</h2><div id="rules"></div></section>
-<section class="card" id="profilePanel"><h2>Profil</h2><div class="profile-mark">HÉRITAGE</div><p class="muted">Ton espace d’entraînement personnel.</p><div class="profile-row"><span>Programme actif</span><strong>OVERREACHING</strong></div><div class="profile-row"><span>Enregistrement</span><strong>Sur cet appareil</strong></div><button type="button" class="secondary" id="openHistory">VOIR L’HISTORIQUE</button><div class="backup-box"><button type="button" class="secondary" id="githubToggle">ACTIVER LA SAUVEGARDE AUTO</button><button type="button" class="secondary" id="githubRestore" hidden>RESTAURER DEPUIS GITHUB</button><button type="button" class="secondary" id="backupExport">EXPORTER MES DONNÉES</button><button type="button" class="secondary" id="backupImport">RESTAURER UNE SAUVEGARDE</button><input type="file" id="backupFile" accept=".json,application/json" hidden><p class="muted" id="backupInfo"></p></div></section>
+<section class="card" id="profilePanel"><h2>Profil</h2><div class="profile-mark">HÉRITAGE</div><p class="muted">Ton espace d’entraînement personnel.</p><div class="profile-row"><span>Programme actif</span><strong>OVERREACHING</strong></div><div class="profile-row"><span>Enregistrement</span><strong>Sur cet appareil</strong></div><button type="button" class="secondary" id="openBody">MENSURATIONS</button><button type="button" class="secondary" id="openHistory">VOIR L’HISTORIQUE</button><div class="backup-box"><button type="button" class="secondary" id="githubToggle">ACTIVER LA SAUVEGARDE AUTO</button><button type="button" class="secondary" id="githubRestore" hidden>RESTAURER DEPUIS GITHUB</button><button type="button" class="secondary" id="backupExport">EXPORTER MES DONNÉES</button><button type="button" class="secondary" id="backupImport">RESTAURER UNE SAUVEGARDE</button><input type="file" id="backupFile" accept=".json,application/json" hidden><p class="muted" id="backupInfo"></p></div></section>
 <div class="foot">HÉRITAGE · BUILT THROUGH DISCIPLINE</div>
 </main>
 <nav class="app-nav" aria-label="Navigation principale">
@@ -1125,7 +1126,7 @@ function showBackupInfo(){
 }
 $('backupExport').onclick=async()=>{
  const now=new Date();
- const text=JSON.stringify({app:'HERITAGE',version:1,date:now.toISOString(),history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{})});
+ const text=JSON.stringify({app:'HERITAGE',version:1,date:now.toISOString(),history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{}),body:readBody()});
  const file=new File([text],'heritage-sauvegarde-'+todayISO()+'.json',{type:'application/json'});
  const done=()=>{try{localStorage.setItem(BACKUP_DATE_KEY,now.toISOString())}catch(e){}showBackupInfo()};
  if(navigator.canShare?.({files:[file]})){
@@ -1139,6 +1140,9 @@ $('backupFile').onchange=async()=>{
  let data;try{data=JSON.parse(await file.text())}catch(e){}
  restoreData(data);
 };
+const readBody=()=>{const b=readStore('heritage-body-v1',null);return {weights:b?.weights||[],measures:b?.measures||[],baths:b?.baths||[]}};
+// Pesées et relevés présents dans la sauvegarde mais absents de ce téléphone (une entrée par date).
+const missingBody=(data,key)=>{const known=new Set(readBody()[key].map(x=>x.date));return (Array.isArray(data.body?.[key])?data.body[key]:[]).filter(x=>x&&typeof x.date==='string'&&!known.has(x.date)&&(key==='weights'?Number.isFinite(x.kg):key==='baths'||isObject(x.values)))};
 const isObject=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 function isBackup(data){return !!data&&data.app==='HERITAGE'&&Array.isArray(data.history)&&data.history.every(isObject)&&isObject(data.drafts)&&isObject(data.plan)}
 function missingSessions(data){const known=new Set(readStore('heritage-overreaching-v2',[]).map(x=>JSON.stringify(x)));return data.history.filter(x=>!known.has(JSON.stringify(x)))}
@@ -1146,10 +1150,13 @@ function missingSessions(data){const known=new Set(readStore('heritage-overreach
 function restoreData(data,beforeReload){
  if(!isBackup(data)){alert('Ce fichier n’est pas une sauvegarde HÉRITAGE.');return}
  const added=missingSessions(data);
- if(!confirm('Restaurer cette sauvegarde ? '+added.length+' séance(s) à ajouter. Les données déjà présentes sont conservées.'))return;
+ const weights=missingBody(data,'weights'),measures=missingBody(data,'measures'),baths=missingBody(data,'baths');
+ if(!confirm('Restaurer cette sauvegarde ? '+added.length+' séance(s), '+weights.length+' pesée(s) et '+measures.length+' relevé(s), '+baths.length+' bain(s) froid(s) à ajouter. Les données déjà présentes sont conservées.'))return;
  const merged=[...readStore('heritage-overreaching-v2',[]),...added].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
  try{
   localStorage.setItem('heritage-overreaching-v2',JSON.stringify(merged));
+  const body=readBody(),byDate=(a,b)=>a.date.localeCompare(b.date);
+  localStorage.setItem('heritage-body-v1',JSON.stringify({weights:[...body.weights,...weights].sort(byDate),measures:[...body.measures,...measures].sort(byDate),baths:[...body.baths,...baths].sort(byDate)}));
   localStorage.setItem(DRAFT_KEY,JSON.stringify({...data.drafts,...readStore(DRAFT_KEY,{})}));
   localStorage.setItem('heritage-month-plan-v1',JSON.stringify({...data.plan,...readStore('heritage-month-plan-v1',{})}));
  }catch(e){alert('Restauration impossible sur cet appareil.');return}
@@ -1171,7 +1178,7 @@ async function ghApi(token,path,options={}){
 const toBase64=text=>{let bin='';new TextEncoder().encode(text).forEach(c=>bin+=String.fromCharCode(c));return btoa(bin)};
 const fromBase64=b64=>new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 const hash=text=>{let h=5381;for(let i=0;i<text.length;i++)h=(h*33^text.charCodeAt(i))>>>0;return text.length+':'+h};
-const localData=()=>({history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{})});
+const localData=()=>({history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{}),body:readBody()});
 async function ghRemote(token){
  const meta=await ghApi(token,'/contents/'+GH_FILE,{missingOk:true});if(!meta)return null;
  const blob=await ghApi(token,'/git/blobs/'+meta.sha);
@@ -1193,8 +1200,8 @@ async function ghSync(){
  try{
   const remote=await ghRemote(state.token);
   // Fichier écrit par un autre appareil (ou avant réinstallation) : ne jamais l'écraser s'il contient plus de séances.
-  if(remote&&remote.sha!==state.sha&&(!isBackup(remote.data)||missingSessions(remote.data).length)){
-   ghStore({error:'GitHub contient des séances absentes de ce téléphone : touche « Restaurer depuis GitHub ».'});
+  if(remote&&remote.sha!==state.sha&&(!isBackup(remote.data)||missingSessions(remote.data).length||missingBody(remote.data,'weights').length||missingBody(remote.data,'measures').length||missingBody(remote.data,'baths').length)){
+   ghStore({error:'GitHub contient des données absentes de ce téléphone : touche « Restaurer depuis GitHub ».'});
   }else{
    const text=JSON.stringify({app:'HERITAGE',version:1,date:new Date().toISOString(),...data});
    const result=await ghApi(state.token,'/contents/'+GH_FILE,{method:'PUT',body:JSON.stringify({message:'Sauvegarde '+todayISO(),content:toBase64(text),...(remote?{sha:remote.sha}:{})})});
@@ -1287,6 +1294,34 @@ function saveMonthAssignment(key,value){
  else homeAssignments[key]=clean;
  try{localStorage.setItem('heritage-month-plan-v1',JSON.stringify(homeAssignments));window.dispatchEvent(new Event('heritage-saved'));return true;}
  catch(e){alert('Impossible d’enregistrer le calendrier sur cet appareil.');return false;}
+}
+// Bains d'eau froide : un par jour, rangés avec les mensurations.
+function bodyStore(){try{const d=JSON.parse(localStorage.getItem('heritage-body-v1'));return {weights:d?.weights||[],measures:d?.measures||[],baths:d?.baths||[]}}catch(e){return {weights:[],measures:[],baths:[]}}}
+const findBath=key=>bodyStore().baths.find(b=>b.date===key);
+function saveBath(key,bath){
+ const data=bodyStore();data.baths=data.baths.filter(b=>b.date!==key);
+ if(bath)data.baths.push({date:key,...bath});
+ data.baths.sort((a,b)=>a.date.localeCompare(b.date));
+ try{localStorage.setItem('heritage-body-v1',JSON.stringify(data));window.dispatchEvent(new Event('heritage-saved'));return true}
+ catch(e){alert('Impossible d’enregistrer le bain froid sur cet appareil.');return false}
+}
+function bathBox(key){
+ const box=document.createElement('div');box.className='bath-box';
+ const toggle=document.createElement('label');toggle.className='bath-toggle';
+ const input=document.createElement('input');input.type='checkbox';
+ const name=document.createElement('strong');name.textContent='\u2744\uFE0E BAIN FROID';
+ toggle.append(input,name);
+ const fields=document.createElement('div');fields.className='bath-fields';
+ const make=(label,unit)=>{const wrap=document.createElement('label'),small=document.createElement('small'),i=document.createElement('input');small.textContent=unit;i.type='text';i.inputMode='decimal';i.autocomplete='off';i.placeholder='–';i.setAttribute('aria-label',label);i.onfocus=()=>i.select();wrap.append(i,small);fields.append(wrap);return i};
+ const temp=make('Température de l’eau','°C'),min=make('Durée du bain','min');
+ const parse=v=>{const n=Number(v.trim().replace(',','.'));return v.trim()&&n>=0&&n<=120?Math.round(n*10)/10:null};
+ const show=v=>v==null?'':String(v).replace('.',',');
+ const bath=findBath(key);input.checked=!!bath;temp.value=show(bath?.temp);min.value=show(bath?.min);
+ const sync=()=>{fields.hidden=!input.checked;box.classList.toggle('is-active',input.checked)};
+ const store=()=>saveBath(key,input.checked?{temp:parse(temp.value),min:parse(min.value)}:null);
+ input.onchange=()=>{if(!store())input.checked=!input.checked;sync();renderHomeMonth()};
+ temp.oninput=min.oninput=store;
+ sync();box.append(toggle,fields);return box;
 }
 function openMonthSessionPicker(key,date){
  closeMonthSessionPicker();
@@ -1395,10 +1430,11 @@ function openMonthSessionPicker(key,date){
   }
   current.session='';current.running=false;
   if(!saveMonthAssignment(key,current))return;
+  if(findBath(key))saveBath(key,null);
   closeMonthSessionPicker();updateHomePanel();
  };
  footer.append(clear);
- sheet.append(top,intro,grid,runningToggle);if(activityLinks.childElementCount)sheet.append(activityLinks);sheet.append(footer);overlay.append(sheet);document.body.append(overlay);monthPickerOverlay=overlay;
+ sheet.append(top,intro,grid,runningToggle,bathBox(key));if(activityLinks.childElementCount)sheet.append(activityLinks);sheet.append(footer);overlay.append(sheet);document.body.append(overlay);monthPickerOverlay=overlay;
  updateRunningToggleState();
  const first=grid.querySelector('button');if(first)first.focus();
 }
@@ -1434,6 +1470,7 @@ function renderHomeMonth(){
   activities.forEach(name=>{const item=document.createElement('span');item.className='month-day-activity'+(name==='RUNNING'?' is-running-label':'')+(name==='Repos'?' is-rest-label':'');item.textContent=name;content.append(item);});
   const plus=document.createElement('span');plus.className='month-day-add';plus.setAttribute('aria-hidden','true');plus.textContent='+';
   cell.append(num,content,plus);
+  if(findBath(key)){const flake=document.createElement('span');flake.className='month-day-bath';flake.setAttribute('aria-hidden','true');flake.textContent='\u2744\uFE0E';cell.append(flake);cell.setAttribute('aria-label',cell.getAttribute('aria-label')+' ; bain froid')}
   if(showRunningDot){cell.setAttribute('data-running-done','true');const dot=document.createElement('span');dot.className='month-day-running-dot is-done';dot.setAttribute('aria-label','Running effectué');cell.append(dot);}
   cell.onclick=()=>openMonthSessionPicker(key,d);
   grid.append(cell);
@@ -1510,6 +1547,7 @@ if ("serviceWorker" in navigator) {
 })();
 </script>
 <script src="./heritage-pages.js?v=2"></script>
+<script src="./heritage-body.js?v=1" defer></script>
 <script src="./heritage-screen.js?v=1"></script>
 <!-- HÉRITAGE calendar running update -->
 </body>
