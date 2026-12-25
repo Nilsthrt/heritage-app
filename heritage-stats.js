@@ -44,7 +44,7 @@
   }
 
   let root, body, tabs, tab = 'sum', period = 0, place = '', exercise = '', criterion = 0;
-  const TABS = [['sum', 'BILAN'], ['curve', 'COURBE'], ['volume', 'TONNAGE'], ['by', 'CRITÈRES']];
+  const TABS = [['sum', 'BILAN'], ['curve', 'COURBE'], ['volume', 'TONNAGE'], ['by', 'CRITÈRES'], ['body', 'CORPS']];
   const PERIODS = [['4 SEM.', 28], ['3 MOIS', 91], ['TOUT', 0]];
 
   // Séances retenues par les filtres ; avec un exercice choisi, le score est celui de cet exercice.
@@ -79,6 +79,11 @@
     body.replaceChildren();
     const all = sessions(), places = new Map(), names = new Set();
     all.forEach(s => { if (s.key) places.set(s.key, placeName(s)); Object.keys(s.best).forEach(n => names.add(n)); });
+    if (tab === 'body' && window.heritageMuscles) {
+      const page = h('div', 'stats-page'); body.append(page);
+      window.heritageMuscles.render(page, all, render);
+      return;
+    }
     const ranges = h('div', 'body-ranges');
     PERIODS.forEach(([label], i) => ranges.append(btn(i === period ? 'is-on' : '', label, () => { period = i; render(); })));
     const filters = h('div', 'stats-filters');
