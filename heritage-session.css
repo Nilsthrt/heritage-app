@@ -52,8 +52,6 @@ html body[data-view="training"].session-selected #exercises .rest-timer-controls
 html body[data-view="training"].session-selected #exercises .exercise-nav{gap:8px}
 html body[data-view="training"].session-selected #exercises .exercise-nav button{min-height:46px!important;border-radius:14px!important;transition:transform .12s,opacity .2s}
 html body[data-view="training"].session-selected #exercises .exercise-nav .secondary{flex:0 0 58px;padding:0;font-size:26px;line-height:1;border:0!important;background:rgba(255,255,255,.07)!important}
-html body[data-view="training"].session-selected #exercises .exercise-nav .primary[hidden]{display:none!important}
-html body[data-view="training"].session-selected #exercises .exercise-nav .secondary:has(+ .primary[hidden]){flex:1}
 html body[data-view="training"].session-selected #workoutPanel #save{min-height:46px!important;border-radius:14px!important}
 html body[data-view="training"].session-selected #exercises .exercise-nav button:active,html body[data-view="training"].session-selected #workoutPanel #save:active,html body[data-view="training"].session-selected .week-chips button:active{transform:scale(.97)}
 
@@ -85,7 +83,6 @@ html body[data-view="training"].session-selected #exercises .rest-timer-display{
 html body[data-view="training"].session-selected #exercises .rest-timer-controls{margin-top:0!important;gap:14px!important}
 html body[data-view="training"].session-selected #exercises .program-target .program-chips em{display:inline-block!important}
 html body[data-view="training"].session-selected #exercises .exercise-track{margin:0!important;padding:0!important}
-html body[data-view="training"].session-selected #exercises .exercise-nav .secondary:has(+ .primary[hidden])::after{content:" Précédent";font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;vertical-align:3px;margin-left:6px}
 @media (max-height:700px){
 html body[data-view="training"].session-selected #exercises .rest-timer{gap:6px!important}
 html body[data-view="training"].session-selected #exercises .rest-timer-display{font-size:40px!important}
