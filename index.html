@@ -702,7 +702,7 @@ document.addEventListener('click', function(event) {
 });
 </script>
 <script src="./heritage-programs.js?v=1"></script>
-<script src="./heritage-notes.js?v=1"></script>
+<script src="./heritage-notes.js?v=2"></script>
 <script src="./heritage-cycles.js?v=3"></script>
 <script>
 'use strict';
@@ -993,11 +993,6 @@ function showWeekSuggestions(program,slides){
    extra=set.extra||extra;row._fields.prevExtra=extra;
    ['load','reps'].forEach(key=>{const value=set[key]!=null&&set[key]!==''?set[key]:carry[key];if(value==null||value==='')return;carry[key]=value;const input=row._fields[key];input.placeholder=String(value);input.classList.add('suggested')});
   });
-  if(!Object.keys(carry).length)return;
-  const from=gym?.placeName(best.s),when=program.id!=='custom'&&best.week>=0?'S'+(best.week+1):'la dernière fois';
-  const source=document.createElement('p');source.className='gym-source';
-  source.textContent='En grisé : '+when+(from?' · '+from:'')+(here&&best.rank[0]===2?' (autre salle)':'');
-  slide.querySelector('.slide-panel-sets').append(source);
  });
 }
 function renderWorkout(){
@@ -1039,18 +1034,24 @@ function renderWorkout(){
   // Les séries, puis le chrono juste en dessous.
   const setsPanel=document.createElement('div');setsPanel.className='slide-panel slide-panel-sets';setsPanel.append(table);
   if(program){
-   const info=document.createElement('div');info.className='program-target';
-   const goal=document.createElement('strong');goal.textContent=target;
-   const chips=document.createElement('div');chips.className='program-chips';
-   const chip=(label,value)=>{const c=document.createElement('span');c.className='chip';const k=document.createElement('small');k.textContent=label;c.append(k,' '+value);chips.append(c)};
-   const [tempo,rest]=ex[2].split(' · ');chip('Tempo',tempo);chip('Repos',rest);
-   const last=[...history].reverse().flatMap(s=>(s.items||[]).filter(x=>x.name===ex[0]&&x.load!==''))[0];
-   const memo=document.createElement('span');memo.className='program-memo';
-   memo.textContent=last?'':ex[6]?'Charge de départ : '+ex[6]+' kg':'Charge à calibrer';
+   // Fiche « cartes » : la consigne en blocs, la charge repère avec les séries.
+   const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+   const [tempo,rest]=ex[2].split(' · ');
+   const [main,...extra]=String(target).split(' · ');
+   const rir=extra.join(' · ').match(/^RIR\s*(.+)$/)?.[1];
+   const stats=mk('div','ex-stats');
+   [['SÉRIES',main.replace(/\s*reps\b/,'').replace(/\s*\/jambe/,'')],['RIR',rir],['TEMPO',tempo],['REPOS',rest]].forEach(([k,v])=>{if(!v)return;const c=mk('div');c.append(mk('small','',k),mk('strong',v.length>8?'is-long':'',v));stats.append(c)});
+   const tags=mk('div','ex-tags');
+   const variant=title.textContent.match(/^(.*?)\s+—\s+(.+)$/);
+   if(variant){title.textContent=variant[1];tags.append(mk('span','ex-tag is-load',variant[2]))}
+   if(/\/jambe/.test(main))tags.append(mk('span','ex-tag','PAR JAMBE'));
+   if(!rir&&extra.length)tags.append(mk('span','ex-tag',extra.join(' · ')));
    const note=String(ex[3]||'').replace(new RegExp('TEMPO\\s*'+String(tempo||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),'').replace(/^[\s·+,–-]+|[\s·+,–-]+$/g,'');
-   if(note){const tip=document.createElement('em');tip.textContent=note;chips.append(tip)}
-   info.append(goal,chips);if(memo.textContent)info.append(memo);
-   section.append(info);
+   if(note)tags.append(mk('span','ex-tag is-tech',note));
+   const last=[...history].reverse().flatMap(s=>(s.items||[]).filter(x=>x.name===ex[0]&&x.load!==''))[0];
+   const memo=mk('span','program-memo',last?'':ex[6]?'Charge de départ : '+ex[6]+' kg':'Charge à calibrer');
+   if(tags.childElementCount)section.append(tags);
+   section.append(stats);setsPanel.prepend(memo);
    // Back-off : 85 % de la charge la plus lourde saisie sur l'exercice lourd juste avant.
    if(/BACK-OFF/.test(ex[0])&&slides.length){
     const heavy=slides[slides.length-1],base=memo.textContent;
@@ -1699,6 +1700,10 @@ function renderHomeMonth(){
  }
  window.heritageCycles?.decorate(grid,history||[],PROGRAMS,y+'-'+String(m+1).padStart(2,'0'),renderHomeMonth);
 }
+// Nouveau mois pendant que l'app était en arrière-plan : le calendrier suit.
+let seenMonth=todayISO().slice(0,7);
+function followMonth(){const now=todayISO().slice(0,7);if(now!==seenMonth){seenMonth=now;const d=new Date();homeMonthCursor=new Date(d.getFullYear(),d.getMonth(),1)}renderHomeMonth()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')followMonth()});
 $('homeMonthPrev').onclick=()=>{homeMonthCursor.setMonth(homeMonthCursor.getMonth()-1);renderHomeMonth()};
 $('homeMonthNext').onclick=()=>{homeMonthCursor.setMonth(homeMonthCursor.getMonth()+1);renderHomeMonth()};
 // Balayage du calendrier : vers la gauche = mois suivant, vers la droite = mois précédent.
@@ -1783,6 +1788,6 @@ if ("serviceWorker" in navigator) {
 <script src="./heritage-guide.js?v=3" defer></script>
 <script src="./heritage-screen.js?v=1"></script>
 <!-- HÉRITAGE calendar running update -->
-<link rel="stylesheet" href="./heritage-harmony.css?v=8">
+<link rel="stylesheet" href="./heritage-harmony.css?v=9">
 </body>
 </html>
