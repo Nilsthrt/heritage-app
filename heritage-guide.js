@@ -42,8 +42,7 @@
   const list = document.getElementById('techniques');
   techs.forEach((t, i) => {
     const row = btn('guide-row', null, () => open(i));
-    const copy = h('span'); copy.append(h('b', '', t.name), h('small', '', t.principle));
-    row.append(copy, h('em', '', '›')); list.append(row);
+    row.append(h('b', '', t.name), h('em', '', '›')); list.append(row);
   });
   const rules = document.getElementById('rules');
   const rulesTitle = document.querySelector('#rulesPanel > h2');
@@ -60,24 +59,44 @@
 
   // Règles communes aux quatre blocs, reprises de l'onglet « Infos » de chaque fichier.
   const COMMON = [
-    ['Progression', '+1 à 2,5 kg (haut) ou +2,5 à 5 kg (bas) quand toutes les séries passent avec au moins le RIR visé. Sinon, garder.'],
-    ['Tempo', '1er chiffre : retour (on retient) · 2e : pause en étirement · 3e : effort (X = explosif)'],
-    ['Cardio', 'Vélo Z2 : 25 min vendredi après la séance · 20 min samedi. Pas de mollets.'],
+    ['Progression', 'Toutes les séries passent avec au moins le RIR visé : +1 à 2,5 kg (haut) ou +2,5 à 5 kg (bas). Sinon, garder.'],
+    ['Tempo', '1er chiffre : retour (on retient) · 2e : pause en étirement · 3e : effort (X = explosif).'],
+    ['Cardio', 'Vélo Z2 : 25 min vendredi après la séance, 20 min samedi. Pas de mollets.'],
     ['Confort', 'Gêne sous la clavicule : haltères ou variante sans douleur. Gain de temps : enchaîner deux isolations de muscles différents.']
   ];
   const START = ['Charges de départ', 'Tirées de tes carnets. Ajuste dès la 1re série selon le RIR.'];
-  const DELOAD = 'mêmes séances, moitié des séries, charges -10 à -30 %, RIR 4, aucune technique';
   const BLOCKS = {
-    f1: [['Objectif', 'Force · 4 semaines · 5 séances de 70 à 85 min'], ['Intensité', 'S1 ~80 % 4×5 · S2 ~84 % 4×4 · S3 ~88 % 5×3 · S4 ~88 % 3×3 (indicatif)'], ['RIR (reps en réserve)', 'S1 2-3 · S2 2 · S3 1-2 · S4 2'], START, ['Ensuite', 'Semaine de test 3RM (affûtage, volume -50 %)']],
-    hy: [['Objectif', 'Hypertrophie · 5 semaines · 6 à 20 reps'], ['Intensité', '60 à 75 % (indicatif) · isolations proches de l’échec'], ['RIR (reps en réserve)', 'S1 3 · S2 2 · S3 2 · S4 1 · S5 0-1'], START, ['Ensuite', 'Deload : ' + DELOAD.replace('-10 à -30', '-10 à -20')]],
-    sm: [['Objectif', 'Stress mécanique · 4 semaines'], ['Reps', '6 à 10 sur les composés · 10 à 15 en isolation'], ['Intensité', '70 à 82 % (indicatif)'], ['RIR (reps en réserve)', 'S1 3 · S2 2 · S3 1-2 · S4 1'], START, ['Ensuite', 'Surcharge optionnelle (2 semaines max, à sauter si sommeil, douleurs ou perfs en baisse), puis deload obligatoire']],
-    f2: [['Objectif', 'Force · 5 semaines'], ['Intensité', 'S1 ~80 % 4×5 · S2 ~84 % 4×4 · S3 ~87 % 5×3 · S4 ~90 % 4×2-3 · S5 ~90 % 3×2 (indicatif)'], ['RIR (reps en réserve)', 'S1 3 · S2 2 · S3 2 · S4 1 · S5 2'], ['Charges de départ', 'Environ 80 % du meilleur 1RM estimé.'], ['Ensuite', 'Test 1RM ou 3RM, puis bilan et repos actif']]
+    f1: { sum: 'Force · 4 semaines · 70 à 85 min', load: ['80', '84', '88', '88'], scheme: ['4×5', '4×4', '5×3', '3×3'], rir: ['2-3', '2', '1-2', '2'], extra: [START, ['Ensuite', 'Semaine de test 3RM : affûtage, volume -50 %.']] },
+    hy: { sum: 'Hypertrophie · 5 semaines · 6 à 20 reps · 60 à 75 %', rir: ['3', '2', '2', '1', '0-1'], extra: [START, ['Ensuite', 'Deload : mêmes séances, moitié des séries, charges -10 à -20 %, RIR 4, aucune technique.']] },
+    sm: { sum: 'Stress mécanique · 4 semaines · 70 à 82 %', rir: ['3', '2', '1-2', '1'], extra: [['Reps', '6 à 10 sur les composés, 10 à 15 en isolation.'], START, ['Ensuite', 'Surcharge optionnelle (2 semaines max, à sauter si sommeil, douleurs ou perfs en baisse), puis deload obligatoire.']] },
+    f2: { sum: 'Force · 5 semaines', load: ['80', '84', '87', '90', '90'], scheme: ['4×5', '4×4', '5×3', '4×2-3', '3×2'], rir: ['3', '2', '2', '1', '2'], extra: [['Charges de départ', 'Environ 80 % du meilleur 1RM estimé.'], ['Ensuite', 'Test 1RM ou 3RM, puis bilan et repos actif.']] }
   };
   // Séries par semaine, comptées directement dans les séances de l'application.
   const volume = id => {
     const out = [];
     ['Push', 'Pull', 'Legs', 'Upper', 'Lower'].forEach(d => (window.HERITAGE_PROGRAMS?.p[id + ':' + d]?.[3] || []).forEach(ex => ex[5].forEach((t, w) => { out[w] = (out[w] || 0) + (parseInt(t, 10) || 0); })));
-    return out.map((n, i) => 'S' + (i + 1) + ' ' + n).join(' · ');
+    return out;
+  };
+
+  // Une règle = une ligne ; on touche pour lire, une seule ouverte à la fois.
+  const fold = (title, text) => {
+    const row = h('div', 'guide-rule'), head = btn('', null, () => {
+      const open = !row.classList.contains('is-open');
+      rules.querySelectorAll('.is-open').forEach(r => { r.classList.remove('is-open'); r.firstChild.setAttribute('aria-expanded', 'false'); });
+      row.classList.toggle('is-open', open); head.setAttribute('aria-expanded', String(open));
+    });
+    head.setAttribute('aria-expanded', 'false');
+    head.append(h('b', '', title), h('em', '', '›'));
+    row.append(head, h('p', '', text)); return row;
+  };
+  // Les chiffres qui changent chaque semaine, côte à côte.
+  const table = block => {
+    const lines = [block.load && ['% 1RM', block.load], block.scheme && ['Schéma', block.scheme], ['RIR', block.rir], ['Séries', block.total]].filter(Boolean);
+    const box = h('table', 'guide-weeks'), head = h('tr'); head.append(h('th'));
+    block.rir.forEach((_, i) => head.append(h('th', '', 'S' + (i + 1))));
+    box.append(head);
+    lines.forEach(([label, values]) => { const tr = h('tr'); tr.append(h('th', '', label)); values.forEach(v => tr.append(h('td', '', v))); box.append(tr); });
+    return box;
   };
 
   const TABS = [['tech', 'TECHNIQUES'], ['over', 'OVERREACHING'], ['f1', 'FORCE 1'], ['hy', 'HYPERTROPHIE'], ['sm', 'STRESS MÉCA'], ['f2', 'FORCE 2']];
@@ -86,9 +105,11 @@
   const select = id => {
     document.body.dataset.guideTab = id;
     [...bar.children].forEach((b, i) => { b.classList.toggle('is-on', TABS[i][0] === id); b.setAttribute('aria-pressed', TABS[i][0] === id); });
-    const list = id === 'over' || id === 'tech' ? over : [...BLOCKS[id], ['Séries par semaine', volume(id)], ...COMMON];
-    if (rulesTitle) rulesTitle.textContent = 'RÈGLES ' + (TABS.find(t => t[0] === (id === 'tech' ? 'over' : id))[1]);
-    rules.replaceChildren(...list.map(([title, text]) => { const row = h('div', 'guide-rule'); row.append(h('b', '', title), h('p', '', text)); return row; }));
+    const block = BLOCKS[id];
+    if (rulesTitle) rulesTitle.textContent = block ? block.sum : 'Règles du cycle';
+    rules.replaceChildren(...(block
+      ? [table({ ...block, total: volume(id) }), ...[...COMMON, ...block.extra].map(r => fold(...r))]
+      : over.map(r => fold(...r))));
   };
   TABS.forEach(([id, label]) => bar.append(btn('', label, () => select(id))));
   select('tech');
