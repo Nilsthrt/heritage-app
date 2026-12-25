@@ -53,3 +53,21 @@
 .muscle-info strong{font-size:13px;color:#fff}
 .muscle-info p{grid-column:1/-1;font-size:11px;color:#aebdd0}
 @media(max-height:700px){.muscle-info{min-height:44px;padding:4px 9px}.muscle-info p{font-size:9px}.muscle-legend{font-size:9px}}
+
+/* Aperçu dans Progression */
+#statsInline{display:none;flex-direction:column;gap:8px;margin-top:10px;overflow:hidden}
+body[data-view="progression"][data-progress-tab="general"] #statsInline{display:flex}
+#statsInline .stats-state{display:flex;justify-content:space-between;align-items:center;gap:8px;flex:0 0 auto;width:100%;margin:0;padding:9px 12px;border-width:0 0 0 4px;border-style:solid;border-color:#f4f7fb;color:#f4f7fb;text-align:left}
+#statsInline .stats-state.up{border-left-color:#2f7de1}
+#statsInline .stats-state.down{border-left-color:#e63946}
+#statsInline .stats-state strong{font-size:14px}
+#statsInline .stats-state span{font-size:12px;color:#aebdd0}
+.inline-grid{flex:1;min-height:0;display:grid;grid-template-columns:1.25fr 1fr;gap:8px}
+.inline-tile{display:flex;flex-direction:column;gap:4px;min-width:0;min-height:0;padding:8px;border-radius:14px;background:rgba(255,255,255,.06)}
+.inline-tile button{margin:0;padding:0;min-height:0;border:0;background:none;color:#8fa3bf;font-size:10px;font-weight:800;letter-spacing:.08em;text-align:left}
+.inline-tile p{margin:auto;font-size:11px;color:#8fa3bf;text-align:center}
+.inline-tile .stats-chart{min-height:0}
+.inline-tile button.inline-body{flex:1;min-height:0;display:flex;flex-direction:column}
+#statsInline.is-low{gap:5px;margin-top:6px}
+#statsInline.is-low .stats-state{padding:5px 10px}
+#statsInline.is-low .inline-tile{padding:5px;gap:2px}

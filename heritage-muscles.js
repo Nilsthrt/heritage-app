@@ -46,7 +46,7 @@
   const filled = x => !!x.done || String(x.load ?? '') !== '' || String(x.reps ?? '') !== '';
 
   // sessions : historique hors running. Rend la page dans le conteneur donné.
-  function render(page, sessions, redraw) {
+  function render(page, sessions, redraw, mini) {
     const days = RANGES[range][1], from = new Date(Date.now() - (days - 1) * 864e5).toISOString().slice(0, 10);
     const total = {}, detail = {};
     sessions.filter(s => s.date >= from).forEach(s => (s.items || []).forEach(item => {
@@ -84,9 +84,10 @@
           make('title', {}, p).textContent = NAMES[m] + ' : ' + fr(weekly(m)) + ' séries par semaine';
         });
       });
-      make('text', { x: 50, y: 240, 'text-anchor': 'middle' }, g).textContent = caption;
+      if (!mini) make('text', { x: 50, y: 240, 'text-anchor': 'middle' }, g).textContent = caption;
     });
 
+    if (mini) { page.append(figure); return; }
     const legend = h('div', 'muscle-legend');
     [['#22344f', 'Aucune'], ['#6fa8f5', 'Moins de 10'], ['#1f5fd0', '10 à 20'], ['#e63946', 'Plus de 20']].forEach(([c, t]) => { const s = h('span'), dot = h('i'); dot.style.background = c; s.append(dot, t); legend.append(s); });
     page.append(chips, figure, legend, info);
