@@ -603,7 +603,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
   <link rel="stylesheet" href="./heritage-refresh.css?v=2">
   <link rel="stylesheet" href="./heritage-ui-v3.css?v=28">
 <link rel="stylesheet" href="./heritage-calendar.css?v=12">
-<link rel="stylesheet" href="./heritage-fit.css?v=12">
+<link rel="stylesheet" href="./heritage-fit.css?v=14">
 <link rel="stylesheet" href="./heritage-session.css?v=3">
 <link rel="stylesheet" href="./heritage-body.css?v=3">
 <link rel="stylesheet" href="./heritage-plan.css?v=2">
@@ -753,6 +753,11 @@ function programPercent(p){
  return Math.min(100,Math.floor(done.size*100/(p.weeks*p.sessions.length)));
 }
 window.addEventListener('heritage-saved',()=>renderDays());
+// Dans un programme, glisser vers la droite ramène à la liste.
+{let x=0,y=0,on=false;
+ document.addEventListener('touchstart',e=>{on=!!openProgram&&document.body.dataset.view==='training'&&!!e.target.closest('main')&&!e.target.closest('#workoutPanel');x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
+ document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(on&&dx>60&&dx>Math.abs(dy)*1.5){openProgram=null;renderDays()}on=false},{passive:true});
+}
 function renderDays(){
  const box=$('days');box.replaceChildren();document.querySelector('.programs-banner').hidden=!!openProgram;
  const button=(className,title,hint,onclick)=>{const b=document.createElement('button');b.type='button';b.className='day '+className;const t=document.createElement('strong');t.textContent=title;b.append(t);if(hint){const h=document.createElement('small');h.textContent=hint;b.append(h)}b.onclick=onclick;box.append(b);return b};
@@ -770,10 +775,10 @@ function renderDays(){
   return;
  }
  const program=PROGRAMS.find(p=>p.id===openProgram);
- button('program-back','← PROGRAMMES','',()=>open(null));
  const heading=document.createElement('div');heading.className='program-heading';
+ const back=document.createElement('button');back.type='button';back.className='program-back';back.textContent='‹';back.setAttribute('aria-label','Retour aux programmes');back.onclick=()=>open(null);
  const h=document.createElement('h3');h.textContent=program.name;
- heading.append(h);box.append(heading);
+ heading.append(back,h);box.append(heading);
  program.sessions.forEach(key=>{const w=DATA.p[key];button('program-session',removeWeekdayLabels(w[0]).toUpperCase(),w[3].length+' exercices',()=>start(key))});
 }
  function selectedRows(ex){return ex[4].filter(x=>DATA.ph[x[0]]===phaseSelect.value)}
