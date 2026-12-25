@@ -234,3 +234,9 @@ html body .month-picker-sheet .month-session-option.is-custom .month-option-icon
  html body .month-picker-sheet .month-option-icon svg{width:32px;height:40px}
  html body .month-picker-sheet .month-session-options .month-session-option.is-custom{min-height:32px!important}
 }
+
+/* Portrait uniquement : iOS ignore le verrouillage du manifest, on masque donc l'app en paysage (téléphones).
+   min-width évite de se déclencher quand le clavier réduit la hauteur en portrait. */
+@media (orientation:landscape) and (pointer:coarse) and (max-height:500px) and (min-width:540px){
+  html::after{content:"↻\A Tourne ton téléphone\A HÉRITAGE s’utilise en mode portrait";white-space:pre;position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;text-align:center;background:#020b18;color:#f4f7fb;font:800 20px/2 var(--font-body,system-ui);touch-action:none}
+}
