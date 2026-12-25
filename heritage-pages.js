@@ -81,8 +81,8 @@
 
     if (view === 'training') {
       if (document.body.classList.contains('session-selected')) return; // la séance a sa propre mise en page
-      const items = $$('#sessionPreview:not([hidden]) .session-preview-item');
-      paginate('preview-' + (items[0] ? items[0].textContent : ''), main, items.map(el => [el]));
+      const items = $$('#days > .day');
+      paginate('programs-' + items.length + (items[1] ? items[1].textContent : ''), main, items.map(el => [el]));
     } else if (view === 'guide') {
       paginate('guide', main, $$('#techniques > details, #rules > details').map(el => [el]),
         $$('#techniquesPanel, #rulesPanel'));

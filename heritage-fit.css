@@ -137,3 +137,36 @@ html body[data-view="history"] #history .history-edit-item{display:flex!importan
 }
 /* Aucun glissement vertical, même élastique ; le balayage entre exercices reste possible */
 html,html body,html body main,html body .month-picker-overlay{touch-action:pan-x!important}
+
+/* Programmes */
+html body[data-view="training"] #dayPicker #days{display:flex!important;flex-direction:column!important;gap:8px!important;margin:0!important}
+html body[data-view="training"] #dayPicker #days > .day{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important;width:100%!important;min-height:58px!important;height:auto!important;margin:0!important;padding:10px 16px!important;text-align:left!important}
+html body[data-view="training"] #days .day strong{font-size:17px}
+html body[data-view="training"] #days .day small{font-size:11px;opacity:.7;font-weight:500}
+html body[data-view="training"] #dayPicker #days > .day.is-current{border-color:#f4f7fb!important;box-shadow:inset 3px 0 0 #f4f7fb}
+html body[data-view="training"] #dayPicker #days > .day.program-back{min-height:30px!important;padding:2px 4px!important;background:none!important;border:0!important;font-size:11px!important}
+html body[data-view="training"] #days .day.program-back strong{font-size:11px;letter-spacing:.08em}
+.program-heading h3{margin:0;font-size:24px}.program-heading p{margin:2px 0 4px;font-size:12px;opacity:.65}
+.week-chips{flex:0 0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;padding-top:6px}
+.week-chips button{min-height:30px;border:1px solid rgba(177,199,226,.24);border-radius:8px;background:transparent;color:#aebdd0;font-weight:800;font-size:11px}
+.week-chips button.active{background:#f4f7fb;color:#061329}
+.program-target{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 10px;margin:0 2px 4px;font-size:11px;color:#aebdd0}
+.program-target strong{font-size:14px;color:#fff;width:100%}
+.program-target .program-memo{color:#e4c98f;font-weight:700}
+.program-target em{width:100%;font-size:10px}
+html body[data-view="training"] #dayPicker > h2{display:block!important;margin:0 0 10px!important}
+@media (max-height:700px){
+  .program-target{gap:0 8px;font-size:10px;margin-bottom:1px}
+  .program-target strong{width:auto;font-size:12px}
+  .program-target em{display:none}
+  .week-chips{padding-top:3px}.week-chips button{min-height:24px}
+  html body[data-view="training"].session-selected #exercises .exercise-progress{padding:2px 0!important}
+  html body[data-view="training"].session-selected #exercises .exercise-slide{padding:5px!important}
+  html body[data-view="training"].session-selected #exercises .exercise-slide-top{padding:4px 10px!important;margin-bottom:3px!important}
+  html body[data-view="training"].session-selected #exercises .exercise-title{font-size:13px!important;line-height:1.15!important}
+  html body[data-view="training"].session-selected #exercises .slide-tabs button{min-height:28px}
+  html body[data-view="training"].session-selected #exercises .slide-tabs{margin-bottom:3px}
+  html body[data-view="training"].session-selected #exercises .exercise-nav button,html body[data-view="training"].session-selected #workoutPanel #save{min-height:32px!important}
+  html body[data-view="training"].session-selected #exercises .entry-sets input:not([type="checkbox"]){height:26px!important}
+  html body[data-view="training"].session-selected #exercises .entry-sets th,html body[data-view="training"].session-selected #exercises .entry-sets td{padding:1px 2px!important}
+}
