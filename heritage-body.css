@@ -92,3 +92,7 @@ html body .month-picker-overlay.is-typing .month-picker-sheet{display:flex;flex-
 .body-screen .body-head{background:#020b18}
 .body-screen .body-tabs{background:#121c2b}
 .body-content{transition:transform .2s ease,clip-path .2s ease}
+/* Mensurations, accessible depuis Progression */
+html body[data-view="progression"] #openBody{display:block;width:100%;min-height:46px;margin:0 0 14px;border:0;border-radius:14px;background:#f4f7fb;color:#071224;font:800 13px var(--font-body,system-ui);letter-spacing:.1em}
+html body:not([data-view="progression"]) #openBody,html body[data-progress-tab="exercises"] #openBody,html body[data-progress-tab="records"] #openBody{display:none!important}
+@media(max-height:700px){html body[data-view="progression"] #openBody{min-height:36px;margin-bottom:6px}}
