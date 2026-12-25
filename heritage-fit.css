@@ -192,3 +192,6 @@ html body .brand-header:before,html body .brand-header:after{display:none!import
 .backup-box{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .backup-box button{width:100%;margin:0!important}
 .backup-box p{margin:0;font-size:11px;text-align:center}
+.backup-box button[hidden]{display:none!important}
+html body[data-view] nav.app-nav .nav-item.backup-alert{position:relative}
+.nav-item.backup-alert:after{content:"";position:absolute;top:6px;right:22%;width:9px;height:9px;border-radius:50%;background:#e8344e}

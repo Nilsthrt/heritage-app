@@ -603,7 +603,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
   <link rel="stylesheet" href="./heritage-refresh.css?v=2">
   <link rel="stylesheet" href="./heritage-ui-v3.css?v=28">
 <link rel="stylesheet" href="./heritage-calendar.css?v=12">
-<link rel="stylesheet" href="./heritage-fit.css?v=9">
+<link rel="stylesheet" href="./heritage-fit.css?v=10">
 </head>
 <body data-view="home">
 <header class="brand-header"><img class="brand-banner" src="./heritage-banner.jpg?v=1" width="1500" height="500" alt="HÉRITAGE — Si tu n’as pas tout donné, c’est que tu n’as rien donné."></header>
@@ -646,7 +646,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <section class="card" id="historyPanel"><h2>Historique</h2><div id="history"></div></section>
 <section class="card" id="techniquesPanel"><h2>TECHNIQUES</h2><div id="techniques"></div></section>
 <section class="card" id="rulesPanel"><h2>RÈGLES DU CYCLE</h2><div id="rules"></div></section>
-<section class="card" id="profilePanel"><h2>Profil</h2><div class="profile-mark">HÉRITAGE</div><p class="muted">Ton espace d’entraînement personnel.</p><div class="profile-row"><span>Programme actif</span><strong>OVERREACHING</strong></div><div class="profile-row"><span>Enregistrement</span><strong>Sur cet appareil</strong></div><button type="button" class="secondary" id="openHistory">VOIR L’HISTORIQUE</button><div class="backup-box"><button type="button" class="secondary" id="backupExport">EXPORTER MES DONNÉES</button><button type="button" class="secondary" id="backupImport">RESTAURER UNE SAUVEGARDE</button><input type="file" id="backupFile" accept=".json,application/json" hidden><p class="muted" id="backupInfo"></p></div></section>
+<section class="card" id="profilePanel"><h2>Profil</h2><div class="profile-mark">HÉRITAGE</div><p class="muted">Ton espace d’entraînement personnel.</p><div class="profile-row"><span>Programme actif</span><strong>OVERREACHING</strong></div><div class="profile-row"><span>Enregistrement</span><strong>Sur cet appareil</strong></div><button type="button" class="secondary" id="openHistory">VOIR L’HISTORIQUE</button><div class="backup-box"><button type="button" class="secondary" id="githubToggle">ACTIVER LA SAUVEGARDE AUTO</button><button type="button" class="secondary" id="githubRestore" hidden>RESTAURER DEPUIS GITHUB</button><button type="button" class="secondary" id="backupExport">EXPORTER MES DONNÉES</button><button type="button" class="secondary" id="backupImport">RESTAURER UNE SAUVEGARDE</button><input type="file" id="backupFile" accept=".json,application/json" hidden><p class="muted" id="backupInfo"></p></div></section>
 <div class="foot">HÉRITAGE · BUILT THROUGH DISCIPLINE</div>
 </main>
 <nav class="app-nav" aria-label="Navigation principale">
@@ -1022,7 +1022,7 @@ function openHistoryEditor(index,container){
  const cancel=document.createElement('button');cancel.className='secondary';cancel.textContent='Annuler';cancel.onclick=renderHistory;
  actions.append(save,cancel);container.append(actions);
 }
-function persist(){try{localStorage.setItem('heritage-overreaching-v2',JSON.stringify(history));return true}catch(e){alert('Enregistrement local impossible sur cet appareil.');return false}}
+function persist(){try{localStorage.setItem('heritage-overreaching-v2',JSON.stringify(history));window.dispatchEvent(new Event('heritage-saved'));return true}catch(e){alert('Enregistrement local impossible sur cet appareil.');return false}}
 
 
 function renderDashboard(){
@@ -1067,7 +1067,16 @@ $('save').onclick=()=>{
 // Sauvegarde : toutes les données dans un fichier, à ranger dans Fichiers / iCloud.
 const BACKUP_DATE_KEY='heritage-last-backup';
 function readStore(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback}catch(e){return fallback}}
-function showBackupInfo(){let d=null;try{d=localStorage.getItem(BACKUP_DATE_KEY)}catch(e){}$('backupInfo').textContent=d?'Dernière sauvegarde : '+new Date(d).toLocaleDateString('fr-FR'):'Aucune sauvegarde pour le moment.'}
+function showBackupInfo(){
+ let d=null;try{d=localStorage.getItem(BACKUP_DATE_KEY)}catch(e){}
+ const gh=readStore('heritage-github-backup',null);
+ $('githubToggle').textContent=gh?'DÉSACTIVER LA SAUVEGARDE AUTO':'ACTIVER LA SAUVEGARDE AUTO';
+ $('githubRestore').hidden=!gh;
+ const file=d?'Dernier export : '+new Date(d).toLocaleDateString('fr-FR'):'Aucun export pour le moment.';
+ const auto=!gh?'':gh.error||(gh.date?'Sauvegarde auto : '+new Date(gh.date).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'Sauvegarde auto en attente.');
+ $('backupInfo').textContent=auto?auto+' · '+file:file;
+ document.querySelector('.nav-item[data-view=profile]').classList.toggle('backup-alert',!!gh?.error);
+}
 $('backupExport').onclick=async()=>{
  const now=new Date();
  const text=JSON.stringify({app:'HERITAGE',version:1,date:now.toISOString(),history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{})});
@@ -1081,23 +1090,97 @@ $('backupExport').onclick=async()=>{
 $('backupImport').onclick=()=>$('backupFile').click();
 $('backupFile').onchange=async()=>{
  const file=$('backupFile').files[0];$('backupFile').value='';if(!file)return;
- const isObject=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
  let data;try{data=JSON.parse(await file.text())}catch(e){}
- if(!data||data.app!=='HERITAGE'||!Array.isArray(data.history)||!data.history.every(isObject)||!isObject(data.drafts)||!isObject(data.plan)){alert('Ce fichier n’est pas une sauvegarde HÉRITAGE.');return}
- // Fusion : rien de ce qui est déjà sur le téléphone n'est effacé ni remplacé.
- const current=readStore('heritage-overreaching-v2',[]),known=new Set(current.map(x=>JSON.stringify(x)));
- const added=data.history.filter(x=>!known.has(JSON.stringify(x)));
+ restoreData(data);
+};
+const isObject=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+function isBackup(data){return !!data&&data.app==='HERITAGE'&&Array.isArray(data.history)&&data.history.every(isObject)&&isObject(data.drafts)&&isObject(data.plan)}
+function missingSessions(data){const known=new Set(readStore('heritage-overreaching-v2',[]).map(x=>JSON.stringify(x)));return data.history.filter(x=>!known.has(JSON.stringify(x)))}
+// Fusion : rien de ce qui est déjà sur le téléphone n'est effacé ni remplacé.
+function restoreData(data,beforeReload){
+ if(!isBackup(data)){alert('Ce fichier n’est pas une sauvegarde HÉRITAGE.');return}
+ const added=missingSessions(data);
  if(!confirm('Restaurer cette sauvegarde ? '+added.length+' séance(s) à ajouter. Les données déjà présentes sont conservées.'))return;
- const merged=[...current,...added].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+ const merged=[...readStore('heritage-overreaching-v2',[]),...added].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
  try{
   localStorage.setItem('heritage-overreaching-v2',JSON.stringify(merged));
   localStorage.setItem(DRAFT_KEY,JSON.stringify({...data.drafts,...readStore(DRAFT_KEY,{})}));
   localStorage.setItem('heritage-month-plan-v1',JSON.stringify({...data.plan,...readStore('heritage-month-plan-v1',{})}));
  }catch(e){alert('Restauration impossible sur cet appareil.');return}
  rendered=null; // empêche le rechargement d'écraser un brouillon restauré
+ beforeReload?.();
  alert('Sauvegarde restaurée.');location.reload();
+}
+
+// Sauvegarde automatique dans un dépôt GitHub privé. La clé reste sur ce téléphone et n'est jamais exportée.
+const GH_KEY='heritage-github-backup',GH_REPO='Nilsthrt/heritage-sauvegardes',GH_FILE='heritage-sauvegarde.json';
+const ghState=()=>readStore(GH_KEY,null);
+function ghStore(patch){const s=ghState();if(s)try{localStorage.setItem(GH_KEY,JSON.stringify({...s,...patch}))}catch(e){}}
+async function ghApi(token,path,options={}){
+ const r=await fetch('https://api.github.com/repos/'+GH_REPO+path,{...options,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}});
+ if(r.status===404&&options.missingOk)return null;
+ if(!r.ok){const e=new Error('GitHub '+r.status);e.status=r.status;throw e}
+ return r.json();
+}
+const toBase64=text=>{let bin='';new TextEncoder().encode(text).forEach(c=>bin+=String.fromCharCode(c));return btoa(bin)};
+const fromBase64=b64=>new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const hash=text=>{let h=5381;for(let i=0;i<text.length;i++)h=(h*33^text.charCodeAt(i))>>>0;return text.length+':'+h};
+const localData=()=>({history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{})});
+async function ghRemote(token){
+ const meta=await ghApi(token,'/contents/'+GH_FILE,{missingOk:true});if(!meta)return null;
+ const blob=await ghApi(token,'/git/blobs/'+meta.sha);
+ let data;try{data=JSON.parse(fromBase64(blob.content))}catch(e){}
+ return {sha:meta.sha,data};
+}
+function ghErrorText(e){
+ if(e.status===401)return 'Clé refusée ou expirée : reconnecte la sauvegarde.';
+ if(e.status===403||e.status===404)return 'La clé n’a pas accès au dépôt (droit « Contents » en écriture requis).';
+ return 'Envoi en attente : pas de réseau ou GitHub indisponible.';
+}
+let ghRunning=false,ghAgain=false,ghTimer=0;
+async function ghSync(){
+ const state=ghState();if(!state)return;
+ if(ghRunning){ghAgain=true;return}
+ const data=localData(),signature=hash(JSON.stringify(data));
+ if(signature===state.signature&&!state.error)return;
+ ghRunning=true;
+ try{
+  const remote=await ghRemote(state.token);
+  // Fichier écrit par un autre appareil (ou avant réinstallation) : ne jamais l'écraser s'il contient plus de séances.
+  if(remote&&remote.sha!==state.sha&&(!isBackup(remote.data)||missingSessions(remote.data).length)){
+   ghStore({error:'GitHub contient des séances absentes de ce téléphone : touche « Restaurer depuis GitHub ».'});
+  }else{
+   const text=JSON.stringify({app:'HERITAGE',version:1,date:new Date().toISOString(),...data});
+   const result=await ghApi(state.token,'/contents/'+GH_FILE,{method:'PUT',body:JSON.stringify({message:'Sauvegarde '+todayISO(),content:toBase64(text),...(remote?{sha:remote.sha}:{})})});
+   ghStore({sha:result.content.sha,signature,date:new Date().toISOString(),error:''});
+  }
+ }catch(e){ghStore({error:ghErrorText(e)})}
+ ghRunning=false;showBackupInfo();
+ if(ghAgain){ghAgain=false;ghSync()}
+}
+const ghSoon=()=>{clearTimeout(ghTimer);ghTimer=setTimeout(ghSync,1500)};
+$('githubToggle').onclick=async()=>{
+ if(ghState()){if(confirm('Désactiver la sauvegarde automatique sur ce téléphone ?')){localStorage.removeItem(GH_KEY);showBackupInfo()}return}
+ const token=(prompt('Colle ta clé d’accès GitHub (dépôt '+GH_REPO+') :')||'').trim();if(!token)return;
+ try{
+  const repo=await ghApi(token,'');
+  if(!repo.private){alert('Ce dépôt est public : rends-le privé avant d’y envoyer tes données.');return}
+  localStorage.setItem(GH_KEY,JSON.stringify({token}));
+ }catch(e){alert(e.status?ghErrorText(e):'Connexion à GitHub impossible. Vérifie le réseau.');return}
+ await ghSync();showBackupInfo();
+ alert(ghState().error||'Sauvegarde automatique activée.');
 };
+$('githubRestore').onclick=async()=>{
+ const state=ghState();if(!state)return;
+ let remote;try{remote=await ghRemote(state.token)}catch(e){alert(ghErrorText(e));return}
+ if(!remote){alert('Aucune sauvegarde sur GitHub pour le moment.');return}
+ restoreData(remote.data,()=>ghStore({sha:remote.sha,signature:'',error:''}));
+};
+window.addEventListener('heritage-saved',ghSoon);
+window.addEventListener('online',ghSync);
+document.addEventListener('visibilitychange',ghSync);
 showBackupInfo();
+ghSoon();
 DATA.t.forEach(t=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent=t[0];const p=document.createElement('p');p.className='muted';p.textContent=[t[1],t[2],t[3]].filter(Boolean).join(' · ');div.append(h,p);$('techniques').append(div)});DATA.i.forEach((x,i)=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent='Règle '+(i+1);const p=document.createElement('p');p.className='muted';p.textContent=x;div.append(h,p);$('rules').append(div)});renderDays();renderWorkout();renderHistory();renderDashboard();
 
 /* Navigation principale HÉRITAGE */
@@ -1156,7 +1239,7 @@ function saveMonthAssignment(key,value){
  const clean={session:value.session||'',running:!!value.running};
  if(!clean.session&&!clean.running)delete homeAssignments[key];
  else homeAssignments[key]=clean;
- try{localStorage.setItem('heritage-month-plan-v1',JSON.stringify(homeAssignments));return true;}
+ try{localStorage.setItem('heritage-month-plan-v1',JSON.stringify(homeAssignments));window.dispatchEvent(new Event('heritage-saved'));return true;}
  catch(e){alert('Impossible d’enregistrer le calendrier sur cet appareil.');return false;}
 }
 function openMonthSessionPicker(key,date){
