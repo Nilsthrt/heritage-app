@@ -188,3 +188,7 @@ html body .brand-header:before,html body .brand-header:after{display:none!import
 .brand-banner{max-width:760px;margin:0 auto}
 .programs-banner{aspect-ratio:3/1;border-radius:10px;margin:0 0 10px}
 .programs-banner[hidden]{display:none}
+
+.backup-box{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.backup-box button{width:100%;margin:0!important}
+.backup-box p{margin:0;font-size:11px;text-align:center}

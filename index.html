@@ -603,7 +603,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
   <link rel="stylesheet" href="./heritage-refresh.css?v=2">
   <link rel="stylesheet" href="./heritage-ui-v3.css?v=28">
 <link rel="stylesheet" href="./heritage-calendar.css?v=12">
-<link rel="stylesheet" href="./heritage-fit.css?v=8">
+<link rel="stylesheet" href="./heritage-fit.css?v=9">
 </head>
 <body data-view="home">
 <header class="brand-header"><img class="brand-banner" src="./heritage-banner.jpg?v=1" width="1500" height="500" alt="HÉRITAGE — Si tu n’as pas tout donné, c’est que tu n’as rien donné."></header>
@@ -646,7 +646,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <section class="card" id="historyPanel"><h2>Historique</h2><div id="history"></div></section>
 <section class="card" id="techniquesPanel"><h2>TECHNIQUES</h2><div id="techniques"></div></section>
 <section class="card" id="rulesPanel"><h2>RÈGLES DU CYCLE</h2><div id="rules"></div></section>
-<section class="card" id="profilePanel"><h2>Profil</h2><div class="profile-mark">HÉRITAGE</div><p class="muted">Ton espace d’entraînement personnel.</p><div class="profile-row"><span>Programme actif</span><strong>OVERREACHING</strong></div><div class="profile-row"><span>Enregistrement</span><strong>Sur cet appareil</strong></div><button type="button" class="secondary" id="openHistory">VOIR L’HISTORIQUE</button></section>
+<section class="card" id="profilePanel"><h2>Profil</h2><div class="profile-mark">HÉRITAGE</div><p class="muted">Ton espace d’entraînement personnel.</p><div class="profile-row"><span>Programme actif</span><strong>OVERREACHING</strong></div><div class="profile-row"><span>Enregistrement</span><strong>Sur cet appareil</strong></div><button type="button" class="secondary" id="openHistory">VOIR L’HISTORIQUE</button><div class="backup-box"><button type="button" class="secondary" id="backupExport">EXPORTER MES DONNÉES</button><button type="button" class="secondary" id="backupImport">RESTAURER UNE SAUVEGARDE</button><input type="file" id="backupFile" accept=".json,application/json" hidden><p class="muted" id="backupInfo"></p></div></section>
 <div class="foot">HÉRITAGE · BUILT THROUGH DISCIPLINE</div>
 </main>
 <nav class="app-nav" aria-label="Navigation principale">
@@ -1064,6 +1064,40 @@ $('save').onclick=()=>{
  if(!persist()){history.pop();return;}
  renderHistory();finishSession();alert('Séance enregistrée sur cet appareil.');
 };
+// Sauvegarde : toutes les données dans un fichier, à ranger dans Fichiers / iCloud.
+const BACKUP_DATE_KEY='heritage-last-backup';
+function readStore(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback}catch(e){return fallback}}
+function showBackupInfo(){let d=null;try{d=localStorage.getItem(BACKUP_DATE_KEY)}catch(e){}$('backupInfo').textContent=d?'Dernière sauvegarde : '+new Date(d).toLocaleDateString('fr-FR'):'Aucune sauvegarde pour le moment.'}
+$('backupExport').onclick=async()=>{
+ const now=new Date();
+ const text=JSON.stringify({app:'HERITAGE',version:1,date:now.toISOString(),history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{})});
+ const file=new File([text],'heritage-sauvegarde-'+todayISO()+'.json',{type:'application/json'});
+ const done=()=>{try{localStorage.setItem(BACKUP_DATE_KEY,now.toISOString())}catch(e){}showBackupInfo()};
+ if(navigator.canShare?.({files:[file]})){
+  try{await navigator.share({files:[file]});done();return}catch(e){if(e.name==='AbortError')return}
+ }
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);done();
+};
+$('backupImport').onclick=()=>$('backupFile').click();
+$('backupFile').onchange=async()=>{
+ const file=$('backupFile').files[0];$('backupFile').value='';if(!file)return;
+ const isObject=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+ let data;try{data=JSON.parse(await file.text())}catch(e){}
+ if(!data||data.app!=='HERITAGE'||!Array.isArray(data.history)||!data.history.every(isObject)||!isObject(data.drafts)||!isObject(data.plan)){alert('Ce fichier n’est pas une sauvegarde HÉRITAGE.');return}
+ // Fusion : rien de ce qui est déjà sur le téléphone n'est effacé ni remplacé.
+ const current=readStore('heritage-overreaching-v2',[]),known=new Set(current.map(x=>JSON.stringify(x)));
+ const added=data.history.filter(x=>!known.has(JSON.stringify(x)));
+ if(!confirm('Restaurer cette sauvegarde ? '+added.length+' séance(s) à ajouter. Les données déjà présentes sont conservées.'))return;
+ const merged=[...current,...added].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+ try{
+  localStorage.setItem('heritage-overreaching-v2',JSON.stringify(merged));
+  localStorage.setItem(DRAFT_KEY,JSON.stringify({...data.drafts,...readStore(DRAFT_KEY,{})}));
+  localStorage.setItem('heritage-month-plan-v1',JSON.stringify({...data.plan,...readStore('heritage-month-plan-v1',{})}));
+ }catch(e){alert('Restauration impossible sur cet appareil.');return}
+ rendered=null; // empêche le rechargement d'écraser un brouillon restauré
+ alert('Sauvegarde restaurée.');location.reload();
+};
+showBackupInfo();
 DATA.t.forEach(t=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent=t[0];const p=document.createElement('p');p.className='muted';p.textContent=[t[1],t[2],t[3]].filter(Boolean).join(' · ');div.append(h,p);$('techniques').append(div)});DATA.i.forEach((x,i)=>{const div=document.createElement('details');div.className='tech';const h=document.createElement('summary');h.textContent='Règle '+(i+1);const p=document.createElement('p');p.className='muted';p.textContent=x;div.append(h,p);$('rules').append(div)});renderDays();renderWorkout();renderHistory();renderDashboard();
 
 /* Navigation principale HÉRITAGE */
