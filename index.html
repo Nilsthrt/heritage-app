@@ -606,6 +606,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <link rel="stylesheet" href="./heritage-fit.css?v=12">
 <link rel="stylesheet" href="./heritage-session.css?v=3">
 <link rel="stylesheet" href="./heritage-body.css?v=2">
+<link rel="stylesheet" href="./heritage-plan.css?v=2">
 </head>
 <body data-view="home">
 <header class="brand-header"><img class="brand-banner" src="./heritage-banner.jpg?v=1" width="1500" height="500" alt="HÉRITAGE — Si tu n’as pas tout donné, c’est que tu n’as rien donné."></header>
@@ -646,6 +647,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <button class="primary" id="save">VALIDER LA SÉANCE</button>
 </section>
 <section class="card" id="historyPanel"><h2>Historique</h2><div id="history"></div></section>
+<button type="button" id="openPlan">PLAN 6 MOIS</button>
 <section class="card" id="techniquesPanel"><h2>TECHNIQUES</h2><div id="techniques"></div></section>
 <section class="card" id="rulesPanel"><h2>RÈGLES DU CYCLE</h2><div id="rules"></div></section>
 <section class="card" id="profilePanel"><h2>Profil</h2><div class="profile-mark">HÉRITAGE</div><p class="muted">Ton espace d’entraînement personnel.</p><div class="profile-row"><span>Programme actif</span><strong>OVERREACHING</strong></div><div class="profile-row"><span>Enregistrement</span><strong>Sur cet appareil</strong></div><button type="button" class="secondary" id="openBody">MENSURATIONS</button><button type="button" class="secondary" id="openHistory">VOIR L’HISTORIQUE</button><div class="backup-box"><button type="button" class="secondary" id="githubToggle">ACTIVER LA SAUVEGARDE AUTO</button><button type="button" class="secondary" id="githubRestore" hidden>RESTAURER DEPUIS GITHUB</button><button type="button" class="secondary" id="backupExport">EXPORTER MES DONNÉES</button><button type="button" class="secondary" id="backupImport">RESTAURER UNE SAUVEGARDE</button><input type="file" id="backupFile" accept=".json,application/json" hidden><p class="muted" id="backupInfo"></p></div></section>
@@ -1126,7 +1128,7 @@ function showBackupInfo(){
 }
 $('backupExport').onclick=async()=>{
  const now=new Date();
- const text=JSON.stringify({app:'HERITAGE',version:1,date:now.toISOString(),history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{}),body:readBody()});
+ const text=JSON.stringify({app:'HERITAGE',version:1,date:now.toISOString(),history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{}),body:readBody(),planWeek:readStore('heritage-plan-week',null)});
  const file=new File([text],'heritage-sauvegarde-'+todayISO()+'.json',{type:'application/json'});
  const done=()=>{try{localStorage.setItem(BACKUP_DATE_KEY,now.toISOString())}catch(e){}showBackupInfo()};
  if(navigator.canShare?.({files:[file]})){
@@ -1155,6 +1157,7 @@ function restoreData(data,beforeReload){
  const merged=[...readStore('heritage-overreaching-v2',[]),...added].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
  try{
   localStorage.setItem('heritage-overreaching-v2',JSON.stringify(merged));
+  if(Number.isInteger(data.planWeek)&&localStorage.getItem('heritage-plan-week')===null)localStorage.setItem('heritage-plan-week',String(data.planWeek));
   const body=readBody(),byDate=(a,b)=>a.date.localeCompare(b.date);
   localStorage.setItem('heritage-body-v1',JSON.stringify({weights:[...body.weights,...weights].sort(byDate),measures:[...body.measures,...measures].sort(byDate),baths:[...body.baths,...baths].sort(byDate)}));
   localStorage.setItem(DRAFT_KEY,JSON.stringify({...data.drafts,...readStore(DRAFT_KEY,{})}));
@@ -1178,7 +1181,7 @@ async function ghApi(token,path,options={}){
 const toBase64=text=>{let bin='';new TextEncoder().encode(text).forEach(c=>bin+=String.fromCharCode(c));return btoa(bin)};
 const fromBase64=b64=>new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 const hash=text=>{let h=5381;for(let i=0;i<text.length;i++)h=(h*33^text.charCodeAt(i))>>>0;return text.length+':'+h};
-const localData=()=>({history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{}),body:readBody()});
+const localData=()=>({history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{}),body:readBody(),planWeek:readStore('heritage-plan-week',null)});
 async function ghRemote(token){
  const meta=await ghApi(token,'/contents/'+GH_FILE,{missingOk:true});if(!meta)return null;
  const blob=await ghApi(token,'/git/blobs/'+meta.sha);
@@ -1312,7 +1315,9 @@ function bathBox(key){
  const name=document.createElement('strong');name.textContent='\u2744\uFE0E BAIN FROID';
  toggle.append(input,name);
  const fields=document.createElement('div');fields.className='bath-fields';
- const make=(label,unit)=>{const wrap=document.createElement('label'),small=document.createElement('small'),i=document.createElement('input');small.textContent=unit;i.type='text';i.inputMode='decimal';i.autocomplete='off';i.placeholder='–';i.setAttribute('aria-label',label);i.onfocus=()=>i.select();wrap.append(i,small);fields.append(wrap);return i};
+ const make=(label,unit)=>{const wrap=document.createElement('label'),small=document.createElement('small'),i=document.createElement('input');small.textContent=unit;i.type='text';i.inputMode='decimal';i.autocomplete='off';i.placeholder='–';i.setAttribute('aria-label',label);
+  // Au toucher, le champ se vide pour ressaisir ; sans saisie, l'ancienne valeur revient.
+  let old='',typed=false;i.addEventListener('focus',()=>{old=i.value;typed=false;i.placeholder=old||'–';i.value=''});i.addEventListener('input',()=>{typed=true});i.addEventListener('blur',()=>{if(!typed)i.value=old;i.placeholder='–'});wrap.append(i,small);fields.append(wrap);return i};
  const temp=make('Température de l’eau','°C'),min=make('Durée du bain','min');
  const parse=v=>{const n=Number(v.trim().replace(',','.'));return v.trim()&&n>=0&&n<=120?Math.round(n*10)/10:null};
  const show=v=>v==null?'':String(v).replace('.',',');
@@ -1324,14 +1329,17 @@ function bathBox(key){
  const lift=on=>box.closest('.month-picker-overlay')?.classList.toggle('is-typing',on);
  fields.addEventListener('focusin',()=>lift(true));
  fields.addEventListener('focusout',()=>setTimeout(()=>{if(!fields.contains(document.activeElement))lift(false)},150));
- temp.oninput=min.oninput=store;
+ // Un champ vidé par le toucher mais pas encore retapé garde sa valeur enregistrée.
+ temp.oninput=min.oninput=()=>{const saved=findBath(key)||{};saveBath(key,{temp:temp===document.activeElement?parse(temp.value):saved.temp??null,min:min===document.activeElement?parse(min.value):saved.min??null})};
  sync();box.append(toggle,fields);return box;
 }
 function openMonthSessionPicker(key,date){
  closeMonthSessionPicker();
  let current=readMonthAssignment(homeAssignments[key]);
  const overlay=document.createElement('div');overlay.className='month-picker-overlay';
- overlay.addEventListener('click',event=>{if(event.target===overlay)closeMonthSessionPicker();});
+ // Ne fermer que si le doigt s'est posé sur le fond : la fiche peut remonter entre l'appui et le relâchement.
+ let onBackdrop=false;overlay.addEventListener('pointerdown',event=>{onBackdrop=event.target===overlay;});
+ overlay.addEventListener('click',event=>{if(onBackdrop&&event.target===overlay)closeMonthSessionPicker();});
  const sheet=document.createElement('section');sheet.className='month-picker-sheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-labelledby','monthPickerTitle');
  const top=document.createElement('div');top.className='month-picker-top';
  const copy=document.createElement('div');copy.className='month-picker-copy';
@@ -1552,6 +1560,7 @@ if ("serviceWorker" in navigator) {
 </script>
 <script src="./heritage-pages.js?v=2"></script>
 <script src="./heritage-body.js?v=2" defer></script>
+<script src="./heritage-plan.js?v=2" defer></script>
 <script src="./heritage-screen.js?v=1"></script>
 <!-- HÉRITAGE calendar running update -->
 </body>
