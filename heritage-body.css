@@ -1,0 +1,73 @@
+/* HÉRITAGE — écran Mensurations, sans défilement */
+.body-screen{position:fixed;inset:0;z-index:2147483647!important;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 12px);background:#020b18;color:#f4f7fb;overflow:hidden}
+html.screen-stretch .body-screen{bottom:auto;height:var(--screen-height)}
+.body-screen *{box-sizing:border-box}
+.body-screen button{font:800 12px/1 var(--font-body,system-ui);letter-spacing:.06em;color:inherit;background:none;border:0;padding:0;min-height:0;margin:0}
+.body-screen button:disabled{opacity:.25}
+.body-screen .body-head{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;text-align:center}
+.body-screen .body-head h2{margin:0;font-size:15px;letter-spacing:.3em;color:#b9c6da}
+.body-screen .body-back{height:40px;font-size:32px;text-align:left}
+.body-tabs,.body-ranges{display:flex;gap:4px;padding:4px;background:rgba(255,255,255,.06);border-radius:14px}
+.body-screen .body-tabs button,.body-screen .body-ranges button{flex:1;height:34px;border-radius:10px;color:#91a1bc}
+.body-screen .body-ranges button{height:26px;font-size:10px}
+.body-screen .is-on{background:#f4f7fb!important;color:#071224!important}
+.body-content{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.body-summary{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.body-summary strong{font-size:40px;line-height:1.1}
+.body-summary span{font-size:12px;color:#e2c994}
+.body-chart{flex:1 1 0;min-height:70px;position:relative;display:flex;align-items:center;justify-content:center}
+.body-chart p{margin:0;font-size:13px;color:#7f93af;text-align:center}
+.body-chart svg{position:absolute;inset:0;width:100%;height:100%}
+.body-chart text{fill:#7f93af;font-size:10px}
+.body-chart .grid{stroke:rgba(255,255,255,.08)}
+.body-chart .line{fill:none;stroke:#f4f7fb;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.body-chart .dot{fill:#e63946}
+.body-screen input{width:100%;min-width:0;height:100%;border:0;border-radius:11px;background:rgba(255,255,255,.07);color:#fff;font:700 16px var(--font-body,system-ui);text-align:center;padding:0 4px;margin:0;-webkit-appearance:none;appearance:none;color-scheme:dark}
+.body-screen input::placeholder{color:#5d6d88;font-style:italic}
+.body-add{display:grid;grid-template-columns:1.25fr .8fr 1fr;gap:8px;height:44px;flex:0 0 auto}
+.body-screen .body-primary{background:#f4f7fb;color:#071224;border-radius:13px}
+.body-list{flex:0 0 auto;min-height:0}
+.body-entry{display:grid;grid-template-columns:1fr auto 48px 34px;align-items:center;gap:8px;height:36px;border-bottom:1px solid rgba(255,255,255,.07)}
+.body-screen .body-edit{text-align:left;height:100%;color:#91a1bc}
+.body-entry b{font-size:15px}
+.body-entry small{color:#7f93af;text-align:right}
+.body-screen .body-del{height:100%;font-size:20px;color:#7f93af}
+.body-pager{display:flex;justify-content:center;align-items:center;gap:16px;height:34px;font-size:12px;color:#7f93af}
+.body-screen .body-pager button{width:44px;height:34px;font-size:22px}
+.body-datebar{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;height:38px;flex:0 0 auto}
+.body-screen .body-datebar button{font-size:24px;border-radius:11px;background:rgba(255,255,255,.07)}
+.body-table{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:4px}
+.body-row{flex:1 1 0;min-height:0;max-height:48px;display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px;align-items:stretch}
+.body-row>span{align-self:center;font-size:13px;font-weight:700}
+.body-row.is-single label{grid-column:2/4}
+.body-row label{position:relative;display:block;min-height:0;margin:0}
+.body-row label small{position:absolute;right:5px;top:2px;font-size:9px;color:#e2c994;pointer-events:none}
+.body-row-head{flex:0 0 14px;text-align:center}
+.body-row-head>span{font-size:9px;letter-spacing:.14em;color:#7f93af}
+.body-row-head>span:first-child{text-align:left}
+.body-screen .body-save{flex:0 0 46px}
+@media(max-height:700px){
+ .body-screen,.body-content{gap:6px}
+ .body-summary strong{font-size:28px}
+ .body-screen .body-tabs button{height:28px}
+ .body-entry{height:30px}
+ .body-add{height:36px}
+ .body-screen .body-save{flex-basis:36px}
+ .body-row{gap:6px}
+ .body-table{gap:2px}
+}
+
+/* Bain d'eau froide : flocon sur le calendrier et réglage dans la fiche du jour */
+html body #homeWeek #homeWeekGrid button.home-month-day{position:relative}
+html body #homeWeek .home-month-day span.month-day-bath{position:absolute;top:1px;right:2px;font-size:11px!important;line-height:1!important;color:#4db5ff!important;pointer-events:none}
+.bath-box{margin:8px 0 12px;padding:10px 12px;border:1px solid rgba(77,181,255,.3);border-radius:13px;background:rgba(77,181,255,.07)}
+.bath-box .bath-toggle{display:flex;align-items:center;gap:11px;margin:0;cursor:pointer}
+.bath-box .bath-toggle input{width:20px;height:20px;margin:0;accent-color:#4db5ff}
+.bath-box strong{font-size:14px;color:#8fd0ff;letter-spacing:.06em}
+.bath-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.bath-fields[hidden]{display:none}
+.bath-fields label{display:flex;align-items:center;gap:6px;margin:0}
+.bath-fields input{width:100%;min-width:0;height:36px;margin:0!important;border:0!important;border-radius:10px;background:rgba(255,255,255,.08)!important;color:#fff;font-size:16px!important;font-weight:700;text-align:center;padding:0!important}
+.bath-fields small{font-size:12px;color:#8fd0ff;min-width:22px}
+.month-picker-sheet.is-history-view .bath-box{display:none}
+@media(max-width:360px){.body-screen .body-add{grid-template-columns:1.6fr .8fr 1fr;gap:6px}.body-screen .body-add input{font-size:14px}}
