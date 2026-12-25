@@ -1,0 +1,55 @@
+/* HÉRITAGE — une seule grammaire visuelle : titres, retours, onglets, listes, boutons. */
+
+/* 1. Titres : même taille, même casse, alignés à gauche */
+html body :is(#dayPicker,#dashboard,#profilePanel) > h2,
+html body .body-screen .body-head h2,
+html body .program-heading h3{font-size:22px!important;font-weight:800!important;letter-spacing:.03em!important;line-height:1.15!important;text-transform:uppercase!important;text-align:left!important}
+html body .program-heading h3{margin:0!important}
+
+/* 2. Retour : le même rond partout */
+html body :is(.body-back,.program-back){width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;display:grid!important;place-items:center;border:1px solid rgba(255,255,255,.14)!important;border-radius:50%!important;background:transparent!important;color:#f4f7fb!important;font-size:24px!important;line-height:1!important}
+html body .body-screen .body-head{display:grid!important;grid-template-columns:40px 1fr auto;align-items:center;gap:12px}
+
+/* 3. Onglets et filtres : un seul modèle */
+html body :is(.progress-tabs,.body-tabs,.body-ranges){border:0!important;border-radius:13px!important;background:rgba(255,255,255,.06)!important}
+html body :is(.progress-tabs,.body-tabs,.body-ranges) button{border:0!important;border-radius:10px!important;font-weight:800!important}
+html body :is(.progress-tabs,.body-tabs,.body-ranges) button:not(.active,.is-on){background:transparent!important;color:#8fa3bf!important}
+html body :is(.progress-tabs,.body-tabs,.body-ranges) button:is(.active,.is-on){background:#f4f7fb!important;color:#071224!important}
+html body #guideTabs button{border-radius:10px}
+html body #guideTabs button:not(.is-on){border-color:transparent;background:rgba(255,255,255,.06);color:#8fa3bf}
+
+/* 4. Listes : une ligne, un trait */
+html body #days .day:is(.program-card,.program-session),
+html body #personalRecords .record-item{margin:0!important;padding:0 4px!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.08)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html body #days .day:is(.program-card,.program-session){min-height:52px!important}
+html body #days .day.program-session > :first-child{font-size:17px!important;letter-spacing:.04em!important;line-height:1.25!important}
+html body #personalRecords{gap:0!important}
+html body #personalRecords .record-item{min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+html body #personalRecords .record-item span{font-size:13px!important}
+html body #personalRecords .record-item strong{font-size:15px!important}
+
+/* 5. Cartes : même surface, sans contour */
+html body #dashboard .stat,
+html body #dashboard .progress-wrap{border:0!important;box-shadow:none!important}
+html body #dashboard .progress-wrap{background:none!important;padding-left:0!important;padding-right:0!important}
+
+/* 6. Boutons secondaires : contour discret, le blanc reste réservé à l'action principale */
+html body #profilePanel button.secondary{min-height:46px;border:1px solid rgba(255,255,255,.14)!important;border-radius:14px!important;background:transparent!important;box-shadow:none!important}
+/* Détails */
+html body .program-heading .program-back{flex:0 0 40px!important;max-width:40px!important}
+html body #days .day.program-session *:first-child{font-size:17px!important;letter-spacing:.04em!important;line-height:1.25!important}
+html body #dashboard .stat-label{font-size:11px!important;line-height:1.25!important}
+html body #dashboard .stat-value{font-size:20px!important}
+html body #dashboard .progress-wrap > h3{display:none}
+html body #openBody{min-height:42px;font-size:11px}
+html body[data-view="training"] #days .day.program-card{min-height:46px!important}
+html body[data-view="training"] #days{gap:0!important}
+html body[data-view="training"] #days .day.program-card{margin:0!important;padding-top:0!important;padding-bottom:0!important;height:auto!important}
+html body[data-view="training"] .programs-banner{max-height:104px;object-fit:cover}
+/* Priorité sur les anciennes feuilles */
+html body #dayPicker #days#days .day.program-session strong{font-size:18px!important;letter-spacing:.05em!important;white-space:normal}
+html body[data-view="training"] #dayPicker #days#days{gap:0!important;row-gap:0!important}
+html body[data-view="training"] #dayPicker #days#days .day.program-card{min-height:46px!important;height:46px!important}
+html body #dashboard#dashboard .stat .stat-value{font-size:22px!important}
+html body #dayPicker #days#days .day.program-card.program-custom{border:0!important;border-bottom:1px solid rgba(255,255,255,.08)!important}
+@media(max-width:360px){html body .body-screen.stats-screen .body-tabs button{font-size:9px!important;padding:0 1px!important}}
