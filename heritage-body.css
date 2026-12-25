@@ -72,8 +72,15 @@ html body #homeWeek .home-month-day span.month-day-bath{position:absolute;top:1p
 .month-picker-sheet.is-history-view .bath-box{display:none}
 @media(max-width:360px){.body-screen .body-add{grid-template-columns:1.6fr .8fr 1fr;gap:6px}.body-screen .body-add input{font-size:14px}}
 
-/* Fiche du jour accrochée en haut : running et bain froid ne bougent jamais, même clavier ouvert */
-html body .month-picker-overlay.is-day{align-items:flex-start!important;padding-top:calc(env(safe-area-inset-top) + 10px)!important}
+/* Fiche du jour : pavé numérique posé sur les séances, rien ne bouge */
+.day-keypad{position:absolute;display:none;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,minmax(0,1fr));gap:6px;z-index:2;background:#0c1d35}
+.month-picker-overlay.is-keypad .day-keypad{display:grid}
+.month-picker-overlay.is-keypad .month-session-options{visibility:hidden}
+.day-keypad button{border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font:700 18px/1 inherit;padding:0;min-height:0;touch-action:manipulation}
+.day-keypad button:active{background:rgba(255,255,255,.25)}
+.day-keypad button:disabled{opacity:.3}
+.day-keypad button[data-key="OK"]{grid-column:1/-1;background:#f4f7fb;color:#081629;font-size:14px}
+.month-picker-sheet :is(.run-fields,.bath-fields) input:focus{outline:2px solid #fff!important}
 .run-fields.is-off,.bath-fields.is-off{opacity:.35}
 .run-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 4px;padding:10px 12px;border:1px solid rgba(255,89,100,.32);border-radius:13px;background:rgba(255,89,100,.07)}
 .run-fields[hidden]{display:none}

@@ -611,7 +611,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <link rel="stylesheet" href="./heritage-end.css?v=2">
 <link rel="stylesheet" href="./heritage-guide.css?v=3">
 <link rel="stylesheet" href="./heritage-session.css?v=3">
-<link rel="stylesheet" href="./heritage-body.css?v=6">
+<link rel="stylesheet" href="./heritage-body.css?v=7">
 <link rel="stylesheet" href="./heritage-plan.css?v=2">
 <link rel="stylesheet" href="./heritage-custom.css?v=6">
 <link rel="stylesheet" href="./heritage-stats.css?v=4">
@@ -1430,11 +1430,36 @@ function bathBox(key){
  temp.oninput=min.oninput=()=>{const saved=findBath(key)||{};saveBath(key,{temp:temp===document.activeElement?parse(temp.value):saved.temp??null,min:min===document.activeElement?parse(min.value):saved.min??null})};
  sync();box.append(toggle,fields);typingZone(box);return box;
 }
-// Saisie au clavier : la fiche est déjà en haut de l'écran, rien ne bouge quand le clavier s'ouvre.
+// Saisie : pas de clavier iPhone (il cacherait le bas de la fiche), un pavé numérique prend la place des séances.
+function keypad(input){
+ const overlay=input.closest('.month-picker-overlay'),grid=overlay.querySelector('.month-session-options');
+ let pad=overlay.querySelector('.day-keypad');
+ if(!pad){
+  pad=document.createElement('div');pad.className='day-keypad';
+  ['1','2','3','⌫','4','5','6',',','7','8','9','0','OK'].forEach(k=>{
+   const b=document.createElement('button');b.type='button';b.textContent=k;b.dataset.key=k;if(k==='⌫')b.setAttribute('aria-label','Effacer');
+   b.addEventListener('pointerdown',e=>e.preventDefault());
+   b.onclick=()=>{
+    const field=document.activeElement;if(!field?.matches('.month-picker-sheet input[type=text]'))return;
+    if(k==='OK'){field.blur();return}
+    if(k===','&&(field.value.includes(',')||field.value.includes(':')))return;
+    field.value=k==='⌫'?field.value.slice(0,-1):field.value+k;field.dispatchEvent(new Event('input',{bubbles:true}));
+   };
+   pad.append(b);
+  });
+  overlay.append(pad);
+ }
+ const at=grid.getBoundingClientRect(),base=overlay.getBoundingClientRect();
+ Object.assign(pad.style,{left:at.left-base.left+'px',top:at.top-base.top+'px',width:at.width+'px',height:at.height+'px'});
+ pad.querySelector('[data-key=","]').disabled=input.inputMode==='none'&&input.dataset.digits==='1';
+ overlay.classList.add('is-keypad');
+}
 function typingZone(box){
  const isField=el=>el?.matches?.('.month-picker-sheet input[type=text]');
+ box.querySelectorAll('input[type=text]').forEach(i=>{i.dataset.digits=i.inputMode==='numeric'?'1':'';i.inputMode='none'});
  box.addEventListener('touchend',e=>{if(isField(e.target)&&e.target!==document.activeElement){e.preventDefault();e.target.focus({preventScroll:true})}});
- box.addEventListener('focusin',e=>{if(isField(e.target))setTimeout(()=>window.scrollTo(0,0),300)});
+ box.addEventListener('focusin',e=>{if(isField(e.target))keypad(e.target)});
+ box.addEventListener('focusout',()=>{const overlay=box.closest('.month-picker-overlay');setTimeout(()=>{if(overlay&&!isField(document.activeElement))overlay.classList.remove('is-keypad')},0)});
 }
 // Les champs restent toujours à leur place ; décoché, ils sont seulement grisés.
 function enableFields(box,on){box.classList.toggle('is-off',!on);box.querySelectorAll('input').forEach(i=>{i.disabled=!on})}
@@ -1611,7 +1636,7 @@ function openMonthSessionPicker(key,date){
   closeMonthSessionPicker();updateHomePanel();
  };
  footer.append(clear);
- overlay.classList.add('is-day');sheet.append(top,intro,runningToggle,runFields,bathBox(key),grid);
+ overlay.classList.add('is-day');sheet.append(top,intro,grid,runningToggle,runFields,bathBox(key));
  dayWorkouts.forEach(({session})=>{
   const tag=document.createElement('label');tag.className='sess-note-label';tag.textContent='NOTE · '+String(session.title||'Séance').split(' · ')[0].toUpperCase();
   const area=document.createElement('textarea');area.className='sess-note';area.rows=2;area.placeholder='Écrire une note sur cette séance';area.value=session.notes||'';area.setAttribute('aria-label',tag.textContent);
