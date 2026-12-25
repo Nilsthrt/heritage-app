@@ -74,6 +74,7 @@
       el('text', { x: L, y: H - 3 }, day(points[0].date));
       if (points.length > 1) el('text', { x: W - R, y: H - 3, 'text-anchor': 'end' }, day(points[points.length - 1].date));
       box.append(svg);
+      window.heritageScrub?.(svg, points.map((p, i) => ({ x: x(i), y: y(p.kg), text: day(p.date) + ' · ' + txt(p.kg) + ' kg' })));
     });
     return box;
   }

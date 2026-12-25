@@ -147,6 +147,8 @@
       el('text', { x: L, y: H - 3 }, day(points[0].date));
       if (points.length > 1) el('text', { x: W - R, y: H - 3, 'text-anchor': 'end' }, day(points[points.length - 1].date));
       box.append(svg);
+      const full = iso => String(iso).slice(8, 10) + '/' + String(iso).slice(5, 7);
+      window.heritageScrub?.(svg, points.map((p, i) => ({ x: x(i), y: y(p.value), text: (bars ? 'Sem. du ' : '') + full(p.date) + ' · ' + fr(p.value, bars ? 0 : 1) + (bars || unit.includes('kg') ? ' kg' : '') })));
     });
     return box;
   }

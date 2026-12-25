@@ -1138,7 +1138,7 @@ const records=[...pinned,...others.filter(r=>!PRIORITY.some(([,re])=>re.test(r.n
  const pts=entries.map((x,i)=>({x:pad+(entries.length===1?(W-2*pad)/2:i*(W-2*pad)/(entries.length-1)),y:H-pad-((x.load-min)/range)*(H-2*pad)}));
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('class','progress-chart');svg.setAttribute('role','img');svg.setAttribute('aria-label','Évolution des charges pour '+name);
  const area=document.createElementNS(svg.namespaceURI,'polygon');area.setAttribute('points',pts.map(p=>p.x+','+p.y).join(' ')+' '+pts[pts.length-1].x+','+(H-pad)+' '+pts[0].x+','+(H-pad));area.setAttribute('fill','#9eb7d5');area.setAttribute('fill-opacity','.18');svg.append(area);const line=document.createElementNS(svg.namespaceURI,'polyline');line.setAttribute('points',pts.map(p=>p.x+','+p.y).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke','#f4f7fb');line.setAttribute('stroke-width','3');line.setAttribute('stroke-linecap','round');line.setAttribute('stroke-linejoin','round');svg.append(line);
- pts.forEach((p,i)=>{const dot=document.createElementNS(svg.namespaceURI,'circle');dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y);dot.setAttribute('r','4');dot.setAttribute('fill','#f4f7fb');svg.append(dot);if(entries.length<=8){const t=document.createElementNS(svg.namespaceURI,'text');t.setAttribute('x',p.x);t.setAttribute('y',Math.max(12,p.y-10));t.setAttribute('text-anchor','middle');t.setAttribute('font-size','9');t.setAttribute('fill','#f4f7fb');t.textContent=entries[i].load+' kg';svg.append(t)}});chart.append(svg);
+ pts.forEach((p,i)=>{const dot=document.createElementNS(svg.namespaceURI,'circle');dot.setAttribute('cx',p.x);dot.setAttribute('cy',p.y);dot.setAttribute('r','4');dot.setAttribute('fill','#f4f7fb');svg.append(dot);if(entries.length<=8){const t=document.createElementNS(svg.namespaceURI,'text');t.setAttribute('x',p.x);t.setAttribute('y',Math.max(12,p.y-10));t.setAttribute('text-anchor','middle');t.setAttribute('font-size','9');t.setAttribute('fill','#f4f7fb');t.textContent=entries[i].load+' kg';svg.append(t)}});chart.append(svg);window.heritageScrub?.(svg,pts.map((p,i)=>({x:p.x,y:p.y,text:String(entries[i].date).split('-').reverse().join('/')+' · '+entries[i].load+' kg × '+entries[i].reps})));
  [...entries].reverse().slice(0,6).forEach(x=>{const row=document.createElement('div');row.className='progress-row';const d=document.createElement('span');d.textContent=x.date+' · '+x.reps+' reps';const v=document.createElement('strong');v.textContent=x.load+' kg';row.append(d,v);list.append(row)});
 }
 $('progressExercise').onchange=renderDashboard;
@@ -1744,10 +1744,11 @@ if ("serviceWorker" in navigator) {
 })();
 </script>
 <script src="./heritage-pages.js?v=7"></script>
-<script src="./heritage-body.js?v=2" defer></script>
+<script src="./heritage-body.js?v=3" defer></script>
 <script src="./heritage-plan.js?v=3" defer></script>
 <script defer src="./heritage-import.js?v=1"></script>
-<script src="./heritage-stats.js?v=1" defer></script>
+<script src="./heritage-scrub.js?v=1"></script>
+<script src="./heritage-stats.js?v=2" defer></script>
 <script src="./heritage-gym.js?v=2" defer></script>
 <script src="./heritage-custom.js?v=6" defer></script>
 <script src="./heritage-end.js?v=5" defer></script>
