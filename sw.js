@@ -1,4 +1,4 @@
-const CACHE_NAME = "heritage-pwa-v72";
+const CACHE_NAME = "heritage-pwa-v73";
 const APP_FILES = ["./", "./index.html", "./manifest.json", "./icon.svg", "./heritage-refresh.css?v=2", "./heritage-ui-v3.css?v=28", "./heritage-calendar.css?v=12", "./heritage-fit.css?v=12", "./heritage-screen.js?v=1", "./heritage-banner.jpg?v=1", "./heritage-pages.js?v=2", "./heritage-programs.js?v=1"];
 
 self.addEventListener("install", event => {

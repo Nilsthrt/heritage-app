@@ -787,6 +787,8 @@ function makeSetRow(number,initial){
  const repsCell=document.createElement('td');const reps=document.createElement('input');reps.type='number';reps.step='1';reps.inputMode='numeric';reps.placeholder='reps';reps.value=initial?.reps??'';reps.setAttribute('aria-label','Répétitions série '+number);repsCell.append(reps);
  const noteCell=document.createElement('td');const note=document.createElement('input');note.placeholder='Note';note.value=initial?.note??'';note.setAttribute('aria-label','Note série '+number);noteCell.append(note);
  const doneCell=document.createElement('td');const done=document.createElement('input');done.type='checkbox';done.checked=!!initial?.done;done.setAttribute('aria-label','Série '+number+' terminée');doneCell.append(done);
+ // Série cochée dès que la charge et les répétitions sont remplies.
+ const autoCheck=()=>{done.checked=load.value!==''&&reps.value!==''};load.addEventListener('input',autoCheck);reps.addEventListener('input',autoCheck);
  tr.append(no,loadCell,repsCell,noteCell,doneCell);tr._fields={load,reps,note,done};return tr;
 }
 const restTimers=new Map();
