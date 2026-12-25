@@ -99,7 +99,7 @@
       const wrap = document.querySelector('#dashboard .progress-wrap');
       const titles = $$(':scope > h3', wrap);
       paginate('progression-' + document.body.dataset.progressTab, main, [
-        [document.querySelector('#dashboard .dashboard-grid')],
+        [document.querySelector('#dashboard .dashboard-grid'), document.querySelector('#openBody')],
         [titles[0], wrap.querySelector('label'), document.getElementById('progressExercise'), document.getElementById('progressChart')],
         ...$$('#progressList > *').map(el => [el]),
         [titles[1], document.getElementById('personalRecords')]
