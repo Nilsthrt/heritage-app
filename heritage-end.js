@@ -40,7 +40,9 @@
         forms.append(b);
       });
       const done = h('button', 'body-primary end-done', 'TERMINER'); done.type = 'button'; done.onclick = () => root.remove();
-      root.append(head, stats, h('small', 'end-label', 'MA NOTE'), forms, done); document.body.append(root);
+      const note = h('textarea', 'end-note'); note.rows = 2; note.maxLength = 600; note.placeholder = 'Quelque chose à retenir ?'; note.value = entry.notes || ''; note.setAttribute('aria-label', 'Commentaire sur la séance');
+      note.oninput = () => { entry.notes = note.value; save(); };
+      root.append(head, stats, h('small', 'end-label', 'MA NOTE'), forms, h('small', 'end-label', 'COMMENTAIRE'), note, done); document.body.append(root);
     }
   };
 })();

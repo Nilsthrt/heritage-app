@@ -80,7 +80,7 @@
       if (!chosen) { info.append(h('p', '', 'Touche un muscle pour voir le détail.')); return; }
       const top = Object.entries(detail[chosen] || {}).sort((a, b) => b[1] - a[1]).slice(0, 2);
       info.append(h('b', '', NAMES[chosen]), h('strong', '', fr(weekly(chosen)) + ' séries / sem.'),
-        h('p', '', top.length ? top.map(([n, v]) => n + ' (' + fr(v) + ')').join(' · ') : 'Aucune série sur la période.'));
+        h('p', '', top.length ? top.map(([n, v]) => (window.heritageNotes?.label(n) ?? n) + ' (' + fr(v) + ')').join(' · ') : 'Aucune série sur la période.'));
     };
     [[FRONT, 0, 'FACE'], [BACK, 120, 'DOS']].forEach(([shapes, x, caption]) => {
       const g = make('g', { transform: `translate(${x} 0)` }, svg);
