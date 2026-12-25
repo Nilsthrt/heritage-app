@@ -19,3 +19,13 @@
  .body-screen.end-screen .end-check{height:34px;flex-basis:34px;font-size:13px}.body-screen.end-screen .end-pre{margin-top:4px}.body-screen.end-screen .end-done{flex-basis:40px}
 }
 .history p.history-summary{font-weight:700;color:#e2c994;margin:4px 0}
+.end-place{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.end-places{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.body-screen.end-screen .end-places button{height:44px;border-radius:12px;background:rgba(255,255,255,.06);font-size:12px}
+.body-screen.end-screen .end-places button.is-on{background:#f4f7fb;color:#071224}
+.body-screen.end-screen .end-place input{height:44px;flex:0 0 44px}
+.body-screen.end-screen .end-place input[hidden]{display:none}
+.end-screen.is-typing .end-head{order:-2}
+.end-screen.is-typing .end-place{order:-1;margin:4px 0 8px}
+@media(max-height:700px){.end-place{gap:4px;margin-top:2px}.body-screen.end-screen .end-places button{height:34px}.body-screen.end-screen .end-place input{height:34px;flex-basis:34px}}
+.record-item.is-pinned strong{color:#e2c994}

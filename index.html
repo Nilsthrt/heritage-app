@@ -604,7 +604,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
   <link rel="stylesheet" href="./heritage-ui-v3.css?v=28">
 <link rel="stylesheet" href="./heritage-calendar.css?v=12">
 <link rel="stylesheet" href="./heritage-fit.css?v=15">
-<link rel="stylesheet" href="./heritage-end.css?v=1">
+<link rel="stylesheet" href="./heritage-end.css?v=2">
 <link rel="stylesheet" href="./heritage-session.css?v=3">
 <link rel="stylesheet" href="./heritage-body.css?v=3">
 <link rel="stylesheet" href="./heritage-plan.css?v=2">
@@ -768,7 +768,8 @@ function renderDays(){
  if(!openProgram){
   const today=todayISO();
   const active=[...PROGRAMS].reverse().find(p=>today>=p.start);
-  PROGRAMS.forEach(p=>{const end=new Date(p.start+'T00:00:00');end.setDate(end.getDate()+p.weeks*7);const running=p===active&&new Date(today+'T00:00:00')<end;
+  // Overreaching en tête de liste, les autres dans l'ordre du plan.
+  [...PROGRAMS].sort((a,b)=>(b.id==='over')-(a.id==='over')).forEach(p=>{const end=new Date(p.start+'T00:00:00');end.setDate(end.getDate()+p.weeks*7);const running=p===active&&new Date(today+'T00:00:00')<end;
    button('program-card'+(running?' is-current':''),p.name,'',()=>open(p.id));
    const pct=document.createElement('span');pct.className='program-pct';pct.textContent=programPercent(p)+' %';box.lastElementChild.append(pct)});
   button('program-card program-running','Running','',()=>start('RUNNING'));
@@ -1096,7 +1097,11 @@ function renderDashboard(){
  const volume=history.reduce((n,s)=>n+(s.items||[]).reduce((m,x)=>m+(Array.isArray(x.sets)&&x.sets.length?x.sets.reduce((z,set)=>{const load=numericValue(set.load),reps=numericValue(set.reps);return z+(Number.isFinite(load)&&Number.isFinite(reps)?load*reps:0)},0):(()=>{const load=numericValue(x.load),reps=numericValue(x.reps);return Number.isFinite(load)&&Number.isFinite(reps)?load*reps:0})()),0),0);
  $('statSessions').textContent=sessions;const loadChanges=[...new Set(history.flatMap(s=>(s.items||[]).map(x=>x.name)))].map(name=>{const entries=exerciseHistory(name).filter(x=>Number.isFinite(x.load));return entries.length>1&&entries[0].load>0?((entries[entries.length-1].load-entries[0].load)/entries[0].load)*100:null}).filter(x=>x!==null);const avgChange=loadChanges.length?loadChanges.reduce((a,b)=>a+b,0)/loadChanges.length:0;$('statWeek').textContent=(avgChange>=0?'+':'')+Math.round(avgChange)+' %';$('statVolume').innerHTML=Math.round(volume).toLocaleString('fr-FR')+' <span class="stat-unit">kg</span>';
  const selector=$('progressExercise');if(!selector.options.length){const exercises=[...new Set(Object.values(DATA.p).flatMap(w=>w[3].map(e=>e[0])))].sort((a,b)=>a.localeCompare(b,'fr'));exercises.forEach(name=>{const o=document.createElement('option');o.value=name;o.textContent=name;selector.append(o)})}
- const allNames=[...new Set(history.flatMap(s=>(s.items||[]).filter(x=>Number.isFinite(numericValue(x.load))).map(x=>x.name)))];const recBox=$('personalRecords');recBox.replaceChildren();const records=allNames.map(name=>({name,best:Math.max(...exerciseHistory(name).map(x=>x.load))})).sort((a,b)=>b.best-a.best);if(!records.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='Tes records apparaîtront après tes premières séances enregistrées.';recBox.append(empty)}else records.slice(0,5).forEach(r=>{const row=document.createElement('div');row.className='record-item';const nm=document.createElement('span');nm.textContent=r.name;const val=document.createElement('strong');val.textContent=r.best+' kg';row.append(nm,val);recBox.append(row)});$('statDone').textContent=records.length;const name=selector.value||selector.options[0]?.value;const entries=history.flatMap(s=>(s.items||[]).filter(x=>x.name===name&&String(x.load||'').trim()!=='').map(x=>({date:s.date,load:parseFloat(String(x.load).replace(',','.')),reps:x.reps||'—'}))).filter(x=>Number.isFinite(x.load)).sort((a,b)=>a.date.localeCompare(b.date));
+ const allNames=[...new Set(history.flatMap(s=>(s.items||[]).filter(x=>Number.isFinite(numericValue(x.load))).map(x=>x.name)))];const recBox=$('personalRecords');recBox.replaceChildren();const bestOf=name=>Math.max(...exerciseHistory(name).map(x=>x.load));const others=allNames.map(name=>({name,best:bestOf(name)})).sort((a,b)=>b.best-a.best);
+// Les quatre mouvements suivis en priorité (toutes leurs variantes), puis les plus lourds des autres.
+const PRIORITY=[['Développé incliné haltères',/^développé incliné haltères/i],['Développé militaire haltères',/^développé (militaire|épaules) haltères/i],['Squat',/^squat /i],['Rowing barre',/^rowing barre/i]];
+const pinned=PRIORITY.map(([name,re])=>{const found=others.filter(r=>re.test(r.name));return {name,best:found.length?Math.max(...found.map(r=>r.best)):null,pinned:true}});
+const records=[...pinned,...others.filter(r=>!PRIORITY.some(([,re])=>re.test(r.name))).slice(0,2)];if(!others.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='Tes records apparaîtront après tes premières séances enregistrées.';recBox.append(empty)}else records.forEach(r=>{const row=document.createElement('div');row.className='record-item'+(r.pinned?' is-pinned':'');const nm=document.createElement('span');nm.textContent=r.name;const val=document.createElement('strong');val.textContent=r.best==null?'—':r.best+' kg';row.append(nm,val);recBox.append(row)});$('statDone').textContent=others.length;const name=selector.value||selector.options[0]?.value;const entries=history.flatMap(s=>(s.items||[]).filter(x=>x.name===name&&String(x.load||'').trim()!=='').map(x=>({date:s.date,load:parseFloat(String(x.load).replace(',','.')),reps:x.reps||'—'}))).filter(x=>Number.isFinite(x.load)).sort((a,b)=>a.date.localeCompare(b.date));
  const chart=$('progressChart'),list=$('progressList');chart.replaceChildren();list.replaceChildren();
  if(!entries.length){const p=document.createElement('p');p.className='empty';p.textContent='Pas encore de charge enregistrée pour cet exercice. Renseigne tes charges pendant tes séances pour voir ta progression.';chart.append(p);return}
  const vals=entries.map(x=>x.load),min=Math.min(...vals),max=Math.max(...vals),range=Math.max(1,max-min),W=320,H=150,pad=24;
@@ -1657,7 +1662,7 @@ if ("serviceWorker" in navigator) {
 <script src="./heritage-body.js?v=2" defer></script>
 <script src="./heritage-plan.js?v=2" defer></script>
 <script src="./heritage-custom.js?v=2" defer></script>
-<script src="./heritage-end.js?v=1" defer></script>
+<script src="./heritage-end.js?v=2" defer></script>
 <script src="./heritage-screen.js?v=1"></script>
 <!-- HÉRITAGE calendar running update -->
 </body>

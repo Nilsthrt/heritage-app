@@ -1,6 +1,7 @@
 /* HÉRITAGE — bilan de fin de séance : poids total, durée, forme et pre-workout. */
 (() => {
   const TIMER = 'heritage-session-timer-v1', HOUR = 3600000;
+  const PLACES = ['SPORTFIT', 'BASIC-FIT', 'AUTRES'];
   const FORMS = ['Très fatigué', 'Fatigué', 'Normal', 'En forme', 'Très en forme'];
   const read = () => { try { return JSON.parse(localStorage.getItem(TIMER)) || {}; } catch (e) { return {}; } };
   const write = t => { try { localStorage.setItem(TIMER, JSON.stringify(t)); } catch (e) {} };
@@ -20,7 +21,7 @@
     summary(entry) {
       if (entry.kind === 'running') return '';
       const total = volume(entry);
-      return [total ? 'Poids total : ' + kg(total) : '', entry.duration ? 'Durée : ' + length(entry.duration) : '', entry.form ? 'Forme : ' + FORMS[entry.form - 1] : '', entry.preworkout ? 'Pre-workout' : ''].filter(Boolean).join(' · ');
+      return [total ? 'Poids total : ' + kg(total) : '', entry.duration ? 'Durée : ' + length(entry.duration) : '', entry.form ? 'Forme : ' + FORMS[entry.form - 1] : '', entry.preworkout ? 'Pre-workout' : '', entry.place ? 'Lieu : ' + (entry.place === 'AUTRES' && entry.placeNote || entry.place) : ''].filter(Boolean).join(' · ');
     },
     // La séance est déjà enregistrée : chaque case cochée ici la complète aussitôt.
     show(entry, save) {
@@ -38,8 +39,27 @@
       });
       const pre = check('checkbox', 'Pre-workout', !!entry.preworkout); pre.classList.add('end-pre');
       pre.onclick = () => { entry.preworkout = !entry.preworkout; mark(pre, entry.preworkout); save(); };
+      // Lieu de la séance ; « Autres » ouvre un champ libre.
+      const place = h('div', 'end-place'), row = h('div', 'end-places');
+      const where = h('input'); where.type = 'text'; where.autocomplete = 'off'; where.maxLength = 60; where.placeholder = 'Écris le lieu'; where.setAttribute('aria-label', 'Lieu de la séance');
+      where.value = entry.placeNote || ''; where.hidden = entry.place !== 'AUTRES';
+      where.oninput = () => { entry.placeNote = where.value.trim(); save(); };
+      // La fiche monte avant l'ouverture du clavier, pour que le champ reste visible.
+      const up = () => root.classList.add('is-typing');
+      where.addEventListener('touchend', e => { if (document.activeElement !== where) { e.preventDefault(); up(); where.focus({ preventScroll: true }); } });
+      where.onfocus = up; where.onblur = () => setTimeout(() => { if (document.activeElement !== where) root.classList.remove('is-typing'); }, 300);
+      where.onkeydown = e => { if (e.key === 'Enter') where.blur(); };
+      PLACES.forEach(name => {
+        const b = h('button', entry.place === name ? 'is-on' : '', name); b.type = 'button'; b.setAttribute('aria-pressed', entry.place === name);
+        b.onclick = () => {
+          entry.place = entry.place === name ? '' : name; where.hidden = entry.place !== 'AUTRES'; if (where.hidden) where.blur();
+          [...row.children].forEach(x => { const on = x.textContent === entry.place; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', on); }); save();
+        };
+        row.append(b);
+      });
+      place.append(h('small', 'end-label', 'LIEU'), row, where);
       const done = h('button', 'body-primary end-done', 'TERMINER'); done.type = 'button'; done.onclick = () => root.remove();
-      root.append(head, stats, h('small', 'end-label', 'MA FORME'), forms, pre, done); document.body.append(root);
+      root.append(head, stats, h('small', 'end-label', 'MA FORME'), forms, pre, place, done); document.body.append(root);
     }
   };
 })();
