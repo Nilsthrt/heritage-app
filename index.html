@@ -603,7 +603,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
   <link rel="stylesheet" href="./heritage-refresh.css?v=2">
   <link rel="stylesheet" href="./heritage-ui-v3.css?v=28">
 <link rel="stylesheet" href="./heritage-calendar.css?v=12">
-<link rel="stylesheet" href="./heritage-fit.css?v=4">
+<link rel="stylesheet" href="./heritage-fit.css?v=5">
 </head>
 <body data-view="home">
 <header class="brand-header"><div class="logo">HÉRITAGE</div><div class="flag" aria-label="Bleu blanc rouge"><i></i><i></i><i></i></div><p>SI TU N’AS PAS TOUT DONNÉ,<br>C’EST QUE TU N’AS RIEN DONNÉ.</p></header>
@@ -633,7 +633,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 </div>
 </section>
 
-<section class="card" id="dayPicker"><h2>SÉANCE</h2><div id="days" class="days"></div></section>
+<section class="card" id="dayPicker"><h2>PROGRAMMES</h2><div id="days" class="days"></div></section>
 <section class="card" id="workoutPanel"><div class="session-topbar"><button type="button" id="sessionBack" aria-label="Retour">‹</button><strong>Séance</strong><button type="button" class="session-more" aria-label="Options">•••</button></div>
 <details id="sessionDetails" class="session-details"><summary id="sessionSummary">DÉTAILS DE LA SÉANCE</summary><div class="session-details-content"><h2 id="title">Séance</h2><div id="description" class="sub"></div></div></details>
 <label for="phase">PHASE</label><select id="phase"></select>
@@ -651,7 +651,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 </main>
 <nav class="app-nav" aria-label="Navigation principale">
 <button type="button" onclick="window.heritageNavigate('home')" class="nav-item active" data-view="home" aria-label="Accueil"><span class="nav-icon">⌂</span><span>Accueil</span></button>
-<button type="button" onclick="window.heritageNavigate('training')" class="nav-item" data-view="training" aria-label="Séances"><span class="nav-icon">▤</span><span>Séances</span></button>
+<button type="button" onclick="window.heritageNavigate('training')" class="nav-item" data-view="training" aria-label="Programmes"><span class="nav-icon">▤</span><span>Programmes</span></button>
 <button type="button" onclick="window.heritageNavigate('progression')" class="nav-item" data-view="progression" aria-label="Progression"><span class="nav-icon">▥</span><span>Progression</span></button>
 <button type="button" onclick="window.heritageNavigate('guide')" class="nav-item" data-view="guide" aria-label="Guide"><span class="nav-icon">◫</span><span>Guide</span></button>
 <button type="button" onclick="window.heritageNavigate('profile')" class="nav-item" data-view="profile" aria-label="Profil"><span class="nav-icon">◎</span><span>Profil</span></button>
@@ -687,6 +687,7 @@ document.addEventListener('click', function(event) {
   window.scrollTo(0, 0);
 });
 </script>
+<script src="./heritage-programs.js?v=1"></script>
 <script>
 'use strict';
 // Navigation de secours : reste active même si une erreur survient pendant l'initialisation.
@@ -709,49 +710,42 @@ const DATA=await new Response(new Blob([bytes]).stream().pipeThrough(new Decompr
 const previousPhases=DATA.ph.slice();DATA.ph[2]='S3 — Pic de volume';DATA.ph[3]='S4 — Consolidation max';
 const $=id=>document.getElementById(id), names=Object.keys(DATA.p);
 let selected=names[0],history=[];
+// Programmes : leurs séances s'ajoutent à celles de l'Overreaching (« names » ne change pas).
+const PROGRAMS=window.HERITAGE_PROGRAMS?.programs||[];
+Object.assign(DATA.p,window.HERITAGE_PROGRAMS?.p||{});
+let openProgram=null;
+const programOf=key=>PROGRAMS.find(p=>p.sessions.includes(key));
+const weekLabels=program=>Array.from({length:program.weeks},(_,i)=>program.name+' · S'+(i+1));
+function currentWeek(program){const days=(new Date(todayISO()+'T00:00:00')-new Date(program.start+'T00:00:00'))/864e5;return Math.max(0,Math.min(program.weeks-1,Math.floor(Math.round(days)/7)))}
+function setPhases(key){const program=programOf(key),values=program?weekLabels(program):DATA.ph;if([...phaseSelect.options].map(o=>o.value).join()===values.join())return;phaseSelect.replaceChildren(...values.map(v=>new Option(v,v)));if(program)phaseSelect.selectedIndex=currentWeek(program)}
+const sessionPosition=key=>{const program=programOf(key),list=program?program.sessions:names;return 'Séance '+(list.indexOf(key)+1)+' / '+list.length};
 const phaseSelect=$('phase');DATA.ph.forEach(p=>{const o=document.createElement('option');o.value=p;o.textContent=p;phaseSelect.append(o)});
 function todayISO(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 $('today').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('date').value=todayISO();
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
  function removeWeekdayLabels(value){return String(value??'').replace(/\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/gi,' ').replace(/\s*([·|–—-])\s*/g,' ').replace(/\s{2,}/g,' ').replace(/^\s+|\s+$/g,'').replace(/^[,;:]+\s*|\s*[,;:]+$/g,'')}
 function renderDays(){
- const box=$('days'),panel=$('dayPicker');
- box.replaceChildren();
- let preview=panel.querySelector('#sessionPreview');
- if(!preview){preview=document.createElement('div');preview.id='sessionPreview';preview.hidden=true;panel.append(preview);}
- function showPreview(name){
-  saveWorkoutDraft();selected=name;
-  const running=name==='RUNNING',workout=running?null:DATA.p[name],exercises=running?[]:(workout?.[3]||[]);
-  box.hidden=true;preview.hidden=false;preview.replaceChildren();
-  const back=document.createElement('button');back.type='button';back.className='preview-back';back.textContent='← TOUTES LES SÉANCES';back.onclick=()=>{preview.hidden=true;box.hidden=false;};
-  const heading=document.createElement('div');heading.className='preview-heading';
-  const eyebrow=document.createElement('span');eyebrow.textContent='APERÇU DE LA SÉANCE';
-  const title=document.createElement('h3');title.textContent=running?'RUNNING':removeWeekdayLabels(workout[0]);
-  const count=document.createElement('p');count.textContent=running?'Suivi de ta sortie de course':exercises.length+' exercices au programme';
-  heading.append(eyebrow,title,count);
-  const list=document.createElement('div');list.className='session-preview-list';
-  if(running){
-   const item=document.createElement('div');item.className='session-preview-item';
-   const thumb=document.createElement('div');thumb.className='session-preview-thumb';thumb.textContent='RUN';
-   const info=document.createElement('div');info.innerHTML='<strong>Course à pied</strong><span>Distance · temps · allure</span>';item.append(thumb,info);list.append(item);
-  }else{
-   exercises.forEach((ex,i)=>{
-    const item=document.createElement('div');item.className='session-preview-item';
-    const thumb=buildExerciseIllustration(ex[0]);thumb.classList.add('session-preview-art');thumb.setAttribute('aria-hidden','true');
-    const info=document.createElement('div');info.className='session-preview-info';
-    const number=document.createElement('small');number.textContent='EXERCICE '+String(i+1).padStart(2,'0');
-    const name=document.createElement('strong');name.textContent=ex[0];
-    info.append(number,name);item.append(thumb,info);list.append(item);
-   });
-  }
-  const start=document.createElement('button');start.type='button';start.className='primary preview-start';start.textContent='COMMENCER LA SÉANCE';
-  start.onclick=()=>{sessionInProgress=true;workoutSlideIndex=0;persistSessionPosition();document.body.classList.add('session-selected');renderWorkout();};
-  preview.append(back,heading,list,start);
+ const box=$('days');box.replaceChildren();
+ const button=(className,title,hint,onclick)=>{const b=document.createElement('button');b.type='button';b.className='day '+className;const t=document.createElement('strong');t.textContent=title;b.append(t);if(hint){const h=document.createElement('small');h.textContent=hint;b.append(h)}b.onclick=onclick;box.append(b);return b};
+ const start=key=>{saveWorkoutDraft();selected=key;setPhases(key);const program=programOf(key);if(program)phaseSelect.selectedIndex=currentWeek(program);else if(key!=='RUNNING')phaseSelect.selectedIndex=0;sessionInProgress=true;workoutSlideIndex=0;persistSessionPosition();document.body.classList.add('session-selected');renderWorkout()};
+ const open=id=>{openProgram=id;renderDays()};
+ if(!openProgram){
+  const today=todayISO();
+  const active=[...PROGRAMS].reverse().find(p=>today>=p.start);
+  PROGRAMS.forEach(p=>{const end=new Date(p.start+'T00:00:00');end.setDate(end.getDate()+p.weeks*7);const running=p===active&&new Date(today+'T00:00:00')<end;
+   button('program-card'+(running?' is-current':''),p.name,(running?'En cours · S'+(currentWeek(p)+1)+' · ':'')+p.dates+' · '+p.weeks+' semaines',()=>open(p.id))});
+  button('program-card','Overreaching','Cycle actuel · 5 séances',()=>open('over'));
+  button('program-card program-running','Running','Distance · temps · allure',()=>start('RUNNING'));
+  return;
  }
- names.forEach(n=>{const b=document.createElement('button');b.className='day'+(n===selected?' active':'');b.textContent=n.toUpperCase();b.onclick=()=>showPreview(n);box.append(b)});
- const running=document.createElement('button');running.className='day'+(selected==='RUNNING'?' active':'');running.textContent='RUNNING';const hint=document.createElement('small');hint.textContent='Course · distance · temps · allure';running.append(hint);running.onclick=()=>showPreview('RUNNING');box.append(running);
- box.hidden=false;preview.hidden=true;
- }
+ const program=PROGRAMS.find(p=>p.id===openProgram);
+ button('program-back','← PROGRAMMES','',()=>open(null));
+ const heading=document.createElement('div');heading.className='program-heading';
+ const h=document.createElement('h3');h.textContent=program?program.name:'Overreaching';
+ const sub=document.createElement('p');sub.textContent=program?program.dates+' · '+program.weeks+' semaines':'Cycle actuel';
+ heading.append(h,sub);box.append(heading);
+ (program?program.sessions:names).forEach(key=>{const w=DATA.p[key];button('program-session',removeWeekdayLabels(w[0]).toUpperCase(),w[3].length+' exercices',()=>start(key))});
+}
  function selectedRows(ex){return ex[4].filter(x=>DATA.ph[x[0]]===phaseSelect.value)}
 
 function numericValue(v){const n=parseFloat(String(v??'').replace(',','.').replace(/[^0-9.,-]/g,''));return Number.isFinite(n)?n:NaN}
@@ -853,10 +847,12 @@ let workoutSlideIndex=0;
  let sessionInProgress=false;
  try{
   const saved=JSON.parse(localStorage.getItem(SESSION_STATE_KEY)||'null');
-  if(saved&&saved.active&&((names.includes(saved.selected))||saved.selected==='RUNNING')){
+  if(saved&&saved.active&&((DATA.p[saved.selected])||saved.selected==='RUNNING')){
    selected=saved.selected;
    sessionInProgress=true;
-   if(DATA.ph.includes(saved.phase))phaseSelect.value=saved.phase;
+   setPhases(selected);
+   if([...phaseSelect.options].some(o=>o.value===saved.phase))phaseSelect.value=saved.phase;
+   openProgram=programOf(selected)?.id||(selected==='RUNNING'?null:'over');
    workoutSlideIndex=Math.max(0,Number(saved.exerciseIndex)||0);
   }
  }catch(e){}
@@ -906,9 +902,10 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pagehide',saveWorkoutDraft);
 function renderWorkout(){
   const sessionDetails=$('sessionDetails');if(sessionDetails)sessionDetails.open=true;
+ setPhases(selected);const program=programOf(selected);
  const box=$('exercises');box.replaceChildren();$('notes').value='';rendered={selected,phase:phaseSelect.value};document.querySelector('main').scrollTop=0;document.querySelector('.session-topbar strong').textContent=selected==='RUNNING'?'RUNNING':removeWeekdayLabels(DATA.p[selected][0]);workoutSlideIndex=Math.max(0,Number((()=>{try{return JSON.parse(localStorage.getItem(SESSION_STATE_KEY)||'{}').exerciseIndex}catch(e){return 0}})())||0);const phaseLabel=phaseSelect.previousElementSibling;
  if(selected==='RUNNING'){$('title').textContent='RUNNING';$('description').textContent='Enregistre ta sortie course à pied.';$('sessionSummary').textContent='DÉTAILS DE RUNNING';if(phaseLabel)phaseLabel.style.display='none';phaseSelect.style.display='none';$('phaseInfo').style.display='none';const form=document.createElement('div');[['Distance parcourue (km)','runningKm','ex. 8,5','number'],['Temps réalisé','runningTime','ex. 00:42:30','text'],['Allure moyenne (min/km)','runningPace','ex. 5:00','text']].forEach(([label,id,placeholder,type])=>{const wrap=document.createElement('div');const l=document.createElement('label');l.htmlFor=id;l.textContent=label;const input=document.createElement('input');input.id=id;input.type=type;if(type==='number'){input.min='0';input.step='0.01'}input.placeholder=placeholder;wrap.append(l,input);form.append(wrap)});box.append(form);restoreWorkoutDraft();return;}if(phaseLabel)phaseLabel.style.display='';phaseSelect.style.display='';$('phaseInfo').style.display='';
- const w=DATA.p[selected];$('title').textContent=removeWeekdayLabels(w[0]);$('description').textContent='Séance '+(names.indexOf(selected)+1)+' / '+names.length;$('sessionSummary').textContent='DÉTAILS DE '+removeWeekdayLabels(w[0]);
+ const w=DATA.p[selected];$('title').textContent=removeWeekdayLabels(w[0]);$('description').textContent=sessionPosition(selected);$('sessionSummary').textContent='DÉTAILS DE '+removeWeekdayLabels(w[0]);
  const track=document.createElement('div');track.className='exercise-track';track.id='exerciseTrack';
  const progress=document.createElement('div');progress.className='exercise-progress';
  const count=document.createElement('span');count.className='exercise-count';
@@ -917,6 +914,11 @@ function renderWorkout(){
  const prev=document.createElement('button');prev.type='button';prev.className='secondary';prev.textContent='← PRÉCÉDENT';
  const next=document.createElement('button');next.type='button';next.className='primary';next.textContent='SUIVANT →';
  nav.append(prev,next);progress.append(count,bar);box.append(progress,track,nav);
+ if(program){
+  const weeks=document.createElement('div');weeks.className='week-chips';
+  weekLabels(program).forEach((label,i)=>{const b=document.createElement('button');b.type='button';b.textContent='S'+(i+1);b.classList.toggle('active',phaseSelect.value===label);b.onclick=()=>{if(phaseSelect.value===label)return;saveWorkoutDraft();phaseSelect.value=label;renderWorkout()};weeks.append(b)});
+  box.prepend(weeks);
+ }
  const slides=[];
  w[3].forEach((ex,i)=>{
   const section=document.createElement('article');section.className='exercise exercise-slide';
@@ -928,7 +930,8 @@ function renderWorkout(){
   [['OBJECTIF',ex[1]],['TEMPO / REPOS',ex[2]],['TECHNIQUE',ex[3]]].forEach(([k,v])=>{const pill=document.createElement('span');pill.className='pill';pill.innerHTML='<b>'+esc(k)+'</b> '+esc(v||'—');meta.append(pill)});section.append(meta);
   const restTimer=buildRestTimer(ex,section);
   const table=document.createElement('table');table.className='sets entry-sets';table.innerHTML='<thead><tr><th>Série</th><th>Charge (kg)</th><th>Répétitions</th><th>Note</th><th>✓</th></tr></thead>';
-  const body=document.createElement('tbody');const prescribed=selectedRows(ex);const rows=Math.max(3,prescribed.length);
+  const body=document.createElement('tbody');const target=program?ex[5][phaseSelect.selectedIndex]:'';
+  const prescribed=program?[]:selectedRows(ex);const rows=program?Number(target.match(/^\d+/)?.[0]||3):Math.max(3,prescribed.length);
   for(let n=1;n<=rows;n++)body.append(makeSetRow(n,{}));
   table.append(body);section.append(table,restTimer);
   const add=document.createElement('button');add.type='button';add.className='secondary add-set';add.textContent='+ AJOUTER UNE SÉRIE';add.onclick=()=>body.append(makeSetRow(body.children.length+1,{}));section.append(add);
@@ -942,6 +945,23 @@ function renderWorkout(){
   const timeDisplay=restTimer.querySelector('.rest-timer-display');
   new MutationObserver(()=>{tabButtons[1].textContent='REPOS · '+timeDisplay.textContent}).observe(timeDisplay,{childList:true});
   tabButtons[1].textContent='REPOS · '+timeDisplay.textContent;
+  if(program){
+   const info=document.createElement('div');info.className='program-target';
+   const goal=document.createElement('strong');goal.textContent=target;
+   const detail=document.createElement('span');detail.textContent='Tempo '+ex[2].split(' · ')[0]+' · Repos '+ex[2].split(' · ')[1];
+   const last=[...history].reverse().flatMap(s=>(s.items||[]).filter(x=>x.name===ex[0]&&x.load!==''))[0];
+   const memo=document.createElement('span');memo.className='program-memo';
+   memo.textContent=last?'Dernière fois : '+last.load+' kg'+(last.reps?' × '+last.reps:''):ex[6]?'Charge de départ : '+ex[6]+' kg':'Charge à calibrer';
+   info.append(goal,detail,memo);
+   if(ex[3]){const tip=document.createElement('em');tip.textContent=ex[3];info.append(tip)}
+   setsPanel.prepend(info);
+   // Back-off : 85 % de la charge la plus lourde saisie sur l'exercice lourd juste avant.
+   if(/BACK-OFF/.test(ex[0])&&slides.length){
+    const heavy=slides[slides.length-1],base=memo.textContent;
+    const suggest=()=>{const max=Math.max(0,...[...heavy.querySelectorAll('input[aria-label^="Charge"]')].map(i=>numericValue(i.value)).filter(Number.isFinite));memo.textContent=max?'Conseillé (-15 %) : '+String(Math.round(max*.85*2)/2).replace('.',',')+' kg':base};
+    heavy.addEventListener('input',suggest);section.suggestBackoff=suggest;
+   }
+  }
   section.append(tabs,setsPanel,restPanel);
   track.append(section);slides.push(section);
  });
@@ -953,6 +973,7 @@ function renderWorkout(){
  const resumeIndex=workoutSlideIndex;requestAnimationFrame(()=>goTo(resumeIndex));
  const first=DATA.p[selected][3][0]?.[4].find(x=>DATA.ph[x[0]]===phaseSelect.value);$('phaseInfo').textContent=first?'Charges prescrites · phase sélectionnée.':'Saisis directement tes performances, série par série.';
  restoreWorkoutDraft();
+ slides.forEach(s=>s.suggestBackoff?.());
 }
 phaseSelect.onchange=()=>{saveWorkoutDraft();renderWorkout()};
 function renderHistory(){
@@ -975,7 +996,7 @@ function openHistoryEditor(index,container){
  const meta=document.createElement('div');meta.className='history-edit-grid';
  const title=document.createElement('input');title.value=session.title||'';title.placeholder='Nom de la séance';
  const date=document.createElement('input');date.type='date';date.value=session.date||'';
- const phase=document.createElement('select');DATA.ph.forEach(value=>{const o=document.createElement('option');o.value=value;o.textContent=value;phase.append(o)});phase.value=session.phase||DATA.ph[0]||'';
+ const phase=document.createElement('select');DATA.ph.forEach(value=>{const o=document.createElement('option');o.value=value;o.textContent=value;phase.append(o)});if(session.phase&&!DATA.ph.includes(session.phase))phase.append(new Option(session.phase,session.phase));phase.value=session.phase||DATA.ph[0]||'';
  meta.append(title,date,phase);container.append(heading,meta);if(session.kind==='running'){phase.style.display='none';}
  const itemsBox=document.createElement('div');itemsBox.className='history-edit-items';const controls=[];let runningFields=null;
  if(session.kind==='running'){const running=session.running||{};runningFields={};[['Distance (km)','km','number'],['Temps','time','text'],['Allure moyenne (min/km)','pace','text']].forEach(([label,key,type])=>{const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.type=type;input.value=running[key]||'';if(type==='number'){input.min='0';input.step='0.01'}runningFields[key]=input;itemsBox.append(l,input)});}else (session.items||[]).forEach((item,itemIndex)=>{
@@ -1039,7 +1060,7 @@ $('save').onclick=()=>{
   return {name:DATA.p[selected][3][i][0],load:best.load||'',reps:best.reps||'',note:'',done:filled.length>0&&filled.every(x=>x.done),sets:filled};
  });
  if(!items.some(x=>x.sets.length)){alert('Saisis au moins une série avant de valider la séance.');return;}
- history.push({title:removeWeekdayLabels(DATA.p[selected][0]),date:todayISO(),phase:phaseSelect.value,items,notes:$('notes').value});
+ history.push({title:removeWeekdayLabels(DATA.p[selected][0])+(programOf(selected)?' · '+programOf(selected).name:''),date:todayISO(),phase:phaseSelect.value,items,notes:$('notes').value});
  if(!persist()){history.pop();return;}
  renderHistory();finishSession();alert('Séance enregistrée sur cet appareil.');
 };
@@ -1259,14 +1280,14 @@ $('homeMonthPrev').onclick=()=>{homeMonthCursor.setMonth(homeMonthCursor.getMont
 $('homeMonthNext').onclick=()=>{homeMonthCursor.setMonth(homeMonthCursor.getMonth()+1);renderHomeMonth()};
 function updateHomePanel(){
  renderHomeMonth();
- const w=DATA.p[selected];if(selected==='RUNNING'||!w){$('homeSessionName').textContent='RUNNING';$('homeSessionMeta').textContent='Course à pied · distance · temps · allure';}else{$('homeSessionName').textContent=removeWeekdayLabels(w[0]);$('homeSessionMeta').textContent='Séance '+(names.indexOf(selected)+1)+' / '+names.length;}$('homeSessions').textContent=history.length;$('homeRecords').textContent=new Set(history.flatMap(s=>(s.items||[]).filter(x=>Number.isFinite(numericValue(x.load))).map(x=>x.name))).size;const homeChanges=[...new Set(history.flatMap(s=>(s.items||[]).map(x=>x.name)))].map(name=>{const entries=exerciseHistory(name).filter(x=>Number.isFinite(x.load));return entries.length>1&&entries[0].load>0?((entries[entries.length-1].load-entries[0].load)/entries[0].load)*100:null}).filter(x=>x!==null);const homeAvg=homeChanges.length?homeChanges.reduce((a,b)=>a+b,0)/homeChanges.length:0;$('homeProgress').textContent=homeChanges.length?(homeAvg>=0?'+':'')+Math.round(homeAvg)+' %':'—';}
+ const w=DATA.p[selected];if(selected==='RUNNING'||!w){$('homeSessionName').textContent='RUNNING';$('homeSessionMeta').textContent='Course à pied · distance · temps · allure';}else{$('homeSessionName').textContent=removeWeekdayLabels(w[0]);$('homeSessionMeta').textContent=sessionPosition(selected);}$('homeSessions').textContent=history.length;$('homeRecords').textContent=new Set(history.flatMap(s=>(s.items||[]).filter(x=>Number.isFinite(numericValue(x.load))).map(x=>x.name))).size;const homeChanges=[...new Set(history.flatMap(s=>(s.items||[]).map(x=>x.name)))].map(name=>{const entries=exerciseHistory(name).filter(x=>Number.isFinite(x.load));return entries.length>1&&entries[0].load>0?((entries[entries.length-1].load-entries[0].load)/entries[0].load)*100:null}).filter(x=>x!==null);const homeAvg=homeChanges.length?homeChanges.reduce((a,b)=>a+b,0)/homeChanges.length:0;$('homeProgress').textContent=homeChanges.length?(homeAvg>=0?'+':'')+Math.round(homeAvg)+' %':'—';}
  $('homeStart').onclick=$('homeStartCta').onclick=()=>{sessionInProgress=true;workoutSlideIndex=0;persistSessionPosition();setView('training');document.body.classList.add('session-selected');renderWorkout();};
  $('openHistory').onclick=()=>setView('history');
  $('homeProgram').onclick=()=>setView('training');$('homeProgressLink').onclick=()=>setView('progression');
  let progressTab='general';
  document.querySelectorAll('.progress-tab').forEach(button=>button.addEventListener('click',()=>{progressTab=button.dataset.progressTab;document.body.dataset.progressTab=progressTab;document.querySelectorAll('.progress-tab').forEach(b=>b.classList.toggle('active',b===button));}));
  document.body.dataset.progressTab='general';
- $('sessionBack').onclick=()=>{sessionInProgress=false;workoutSlideIndex=0;try{localStorage.removeItem(SESSION_STATE_KEY)}catch(e){}document.body.classList.remove('session-selected');setView('training');};
+ $('sessionBack').onclick=()=>{sessionInProgress=false;workoutSlideIndex=0;try{localStorage.removeItem(SESSION_STATE_KEY)}catch(e){}document.body.classList.remove('session-selected');renderDays();setView('training');};
  function setView(view,animate=true){
  document.body.dataset.view=view;
  if(animate){
@@ -1307,7 +1328,7 @@ if ("serviceWorker" in navigator) {
   document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
 })();
 </script>
-<script src="./heritage-pages.js?v=1"></script>
+<script src="./heritage-pages.js?v=2"></script>
 <!-- HÉRITAGE calendar running update -->
 </body>
 </html>
