@@ -605,7 +605,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <link rel="stylesheet" href="./heritage-calendar.css?v=12">
 <link rel="stylesheet" href="./heritage-fit.css?v=12">
 <link rel="stylesheet" href="./heritage-session.css?v=3">
-<link rel="stylesheet" href="./heritage-body.css?v=2">
+<link rel="stylesheet" href="./heritage-body.css?v=3">
 <link rel="stylesheet" href="./heritage-plan.css?v=2">
 </head>
 <body data-view="home">
@@ -1325,13 +1325,63 @@ function bathBox(key){
  const sync=()=>{fields.hidden=!input.checked;box.classList.toggle('is-active',input.checked)};
  const store=()=>saveBath(key,input.checked?{temp:parse(temp.value),min:parse(min.value)}:null);
  input.onchange=()=>{if(!store())input.checked=!input.checked;sync();renderHomeMonth();if(input.checked)temp.focus()};
- // Saisie au clavier : la fiche remonte en haut de l'écran pour que les champs restent visibles.
- const lift=on=>box.closest('.month-picker-overlay')?.classList.toggle('is-typing',on);
- fields.addEventListener('focusin',()=>lift(true));
- fields.addEventListener('focusout',()=>setTimeout(()=>{if(!fields.contains(document.activeElement))lift(false)},150));
  // Un champ vidé par le toucher mais pas encore retapé garde sa valeur enregistrée.
  temp.oninput=min.oninput=()=>{const saved=findBath(key)||{};saveBath(key,{temp:temp===document.activeElement?parse(temp.value):saved.temp??null,min:min===document.activeElement?parse(min.value):saved.min??null})};
- sync();box.append(toggle,fields);return box;
+ sync();box.append(toggle,fields);typingZone(box);return box;
+}
+// Saisie au clavier : la fiche se cale en haut AVANT l'ouverture du clavier, et reste entière (on peut la faire glisser).
+function typingZone(box){
+ const raise=()=>{
+  const overlay=box.closest('.month-picker-overlay');if(!overlay)return;
+  overlay.classList.add('is-typing');
+  const sheet=overlay.querySelector('.month-picker-sheet');sheet.scrollTop=0;
+  const over=box.getBoundingClientRect().bottom-Math.min(window.visualViewport?.height||innerHeight,innerHeight*.52);
+  if(over>0)sheet.scrollTop+=over;
+ };
+ const isField=el=>el?.matches?.('.month-picker-sheet input[type=text]');
+ box.addEventListener('touchend',e=>{if(isField(e.target)&&e.target!==document.activeElement){e.preventDefault();raise();e.target.focus({preventScroll:true})}});
+ box.addEventListener('focusin',e=>{if(isField(e.target)){raise();setTimeout(()=>window.scrollTo(0,0),300)}});
+ box.addEventListener('focusout',()=>setTimeout(()=>{if(!isField(document.activeElement))box.closest('.month-picker-overlay')?.classList.remove('is-typing')},150));
+}
+// Course du jour : distance, temps et allure saisis directement depuis le calendrier.
+const findRun=key=>history.find(s=>historyDateKey(s.date)===key&&isRecordedRunningSession(s));
+function saveRun(key,running){
+ const before=history,old=findRun(key),empty=!running.km&&!running.time&&!running.pace;
+ if(!old&&empty)return true;
+ if(empty&&!old.notes)history=history.filter(s=>s!==old);
+ else{
+  const entry={...(old||{title:'RUNNING',date:key,phase:'Course',notes:''}),kind:'running',running,items:[{name:'Running',...running}]};
+  history=old?history.map(s=>s===old?entry:s):[...history,entry];
+ }
+ if(!persist()){history=before;return false}
+ return true;
+}
+// Chiffres tapés au pavé numérique : 4230 devient 42:30, 10530 devient 1:05:30.
+function clockText(value){
+ const d=value.replace(/\D/g,'').slice(0,6);
+ if(d.length<3)return d;
+ return d.length<5?d.slice(0,-2)+':'+d.slice(-2):d.slice(0,-4)+':'+d.slice(-4,-2)+':'+d.slice(-2);
+}
+function runBox(key){
+ const box=document.createElement('div');box.className='run-fields';
+ const make=(label,unit,mode,placeholder)=>{const wrap=document.createElement('label'),small=document.createElement('small'),i=document.createElement('input');small.textContent=unit;i.type='text';i.inputMode=mode;i.autocomplete='off';i.placeholder=placeholder;i.setAttribute('aria-label',label);wrap.append(small,i);box.append(wrap);return i};
+ const km=make('Distance en kilomètres','KM','decimal','–'),time=make('Temps de course','TEMPS','numeric','mm:ss'),pace=make('Allure en minutes par kilomètre','ALLURE /KM','numeric','auto');
+ const run=findRun(key)?.running||{};
+ km.value=String(run.km||'').replace('.',',');time.value=run.time||'';pace.value=run.pace||'';
+ const seconds=v=>v.split(':').reduce((t,n)=>t*60+Number(n),0);
+ let manualPace=!!run.pace;
+ const autoPace=()=>{
+  if(manualPace)return;
+  const d=Number(km.value.replace(',','.')),t=time.value.includes(':')?seconds(time.value):0;
+  const p=d>0&&t>0?Math.round(t/d):0;
+  pace.value=p?Math.floor(p/60)+':'+String(p%60).padStart(2,'0'):'';
+ };
+ const store=()=>saveRun(key,{km:km.value.trim().replace(',','.'),time:time.value,pace:pace.value});
+ km.oninput=()=>{autoPace();store()};
+ time.oninput=()=>{time.value=clockText(time.value);autoPace();store()};
+ pace.oninput=()=>{pace.value=clockText(pace.value);manualPace=!!pace.value;store()};
+ box.addEventListener('focusout',()=>setTimeout(()=>{if(!box.contains(document.activeElement)){renderHomeMonth();renderHistory()}},0));
+ typingZone(box);return box;
 }
 function openMonthSessionPicker(key,date){
  closeMonthSessionPicker();
@@ -1351,20 +1401,30 @@ function openMonthSessionPicker(key,date){
  top.append(copy,close);
  const intro=document.createElement('p');intro.className='month-picker-intro';intro.textContent='Sélectionne ta séance. Running reste indépendant.';
  const runningToggle=document.createElement('label');runningToggle.className='month-running-toggle';
- const runningInput=document.createElement('input');runningInput.type='checkbox';runningInput.checked=current.running;
+ const runningInput=document.createElement('input');runningInput.type='checkbox';runningInput.checked=current.running||!!findRun(key);
+ const runFields=runBox(key);runFields.hidden=!runningInput.checked;
  const runningCopy=document.createElement('span');runningCopy.className='month-running-toggle-copy';
  const runningTitle=document.createElement('strong');runningTitle.textContent='RUNNING';
  const runningHint=document.createElement('small');runningHint.textContent='Activer ou désactiver la course pour cette journée';
  runningCopy.append(runningTitle,runningHint);runningToggle.append(runningInput,runningCopy);
  runningInput.addEventListener('change',()=>{
+  const recordedRun=findRun(key);
+  if(!runningInput.checked&&recordedRun){
+   if(!confirm('Supprimer la course enregistrée ce jour ?')){runningInput.checked=true;return}
+   const before=history;history=history.filter(s=>s!==recordedRun);
+   if(!persist()){history=before;runningInput.checked=true;return}
+   renderHistory();runFields.querySelectorAll('input').forEach(i=>i.value='');
+  }
   current.running=runningInput.checked;
   if(!saveMonthAssignment(key,current)){runningInput.checked=!runningInput.checked;current.running=runningInput.checked;return;}
   renderHomeMonth();updateRunningToggleState();
+  runFields.hidden=!runningInput.checked;
+  if(runningInput.checked)runFields.querySelector('input').focus();
  });
  const grid=document.createElement('div');grid.className='month-session-options';
  const icons={PUSH:'↗',PULL:'↙',LEGS:'◆',UPPER:'◇',LOWER:'⬡',Repos:'○'};
  const options=['PUSH','PULL','LEGS','UPPER','LOWER','Repos'];
- function updateRunningToggleState(){runningToggle.classList.toggle('is-active',current.running);}
+ function updateRunningToggleState(){runningToggle.classList.toggle('is-active',runningInput.checked);}
  options.forEach(value=>{
   const button=document.createElement('button');button.type='button';button.className='month-session-option'+(current.session===value?' is-selected':'')+(value==='Repos'?' is-rest-option':'');
   const icon=document.createElement('span');icon.className='month-option-icon';icon.textContent=icons[value]||'＋';
@@ -1446,7 +1506,7 @@ function openMonthSessionPicker(key,date){
   closeMonthSessionPicker();updateHomePanel();
  };
  footer.append(clear);
- sheet.append(top,intro,grid,runningToggle,bathBox(key));if(activityLinks.childElementCount)sheet.append(activityLinks);sheet.append(footer);overlay.append(sheet);document.body.append(overlay);monthPickerOverlay=overlay;
+ sheet.append(top,intro,grid,runningToggle,runFields,bathBox(key));if(activityLinks.childElementCount)sheet.append(activityLinks);sheet.append(footer);overlay.append(sheet);document.body.append(overlay);monthPickerOverlay=overlay;
  updateRunningToggleState();
  const first=grid.querySelector('button');if(first)first.focus();
 }
@@ -1558,7 +1618,7 @@ if ("serviceWorker" in navigator) {
   document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
 })();
 </script>
-<script src="./heritage-pages.js?v=2"></script>
+<script src="./heritage-pages.js?v=3"></script>
 <script src="./heritage-body.js?v=2" defer></script>
 <script src="./heritage-plan.js?v=2" defer></script>
 <script src="./heritage-screen.js?v=1"></script>

@@ -112,7 +112,7 @@
   function layout() {
     reset();
     const sheet = document.querySelector('.month-picker-sheet');
-    if (sheet) paginate('day', sheet, $$('.month-day-history-exercise, .month-day-history-meta, .month-day-history-notes', sheet).map(el => [el]));
+    if (sheet && !sheet.closest('.is-typing')) paginate('day', sheet, $$('.month-day-history-exercise, .month-day-history-meta, .month-day-history-notes', sheet).map(el => [el]));
     layoutMain();
   }
 
