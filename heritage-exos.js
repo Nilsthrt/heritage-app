@@ -89,7 +89,29 @@
     'Gainage dynamique (planche)': floor + stroke('M14 52L82 29', '#4ea2ff', 1, ' stroke-dasharray="3 3"') + H(75, 33) + T('M64 40L41 47') + L('M41 47L17 57V60') + L('M64 41V58H77') + ANGLE(28, 30, 'ALIGNÉ')
   };
 
-  const svg = name => `<svg viewBox="0 -4 96 68" aria-hidden="true">${P[name]}</svg>`;
+  Object.assign(P, {
+    'machine inclinée': floor + E('M22 20L40 46H56M38 46V60', 3) + E('M70 60V14', 3) + H(25, 17) + T('M30 27L44 44') + L('M44 44L61 44L62 59H68') + L('M31 29L42 38L56 24') + C('M70 46L56 24') + disc(70, 46, 5) + A(52, 20, 66, 10),
+    'hack squat': floor + E('M20 14L58 56', 3.4) + E('M50 59L82 47', 4) + H(27, 12) + T('M31 21L46 37') + L('M46 37L66 36L68 52') + L('M32 22L39 17') + disc(22, 24, 5) + A(72, 12, 86, 34, null, null, true),
+    'oiseau machine': E('M48 6V60', 2) + seatFront + legsFront + T('M48 26V42') + H(48, 15) + L('M45 26L32 27L20 28') + L('M51 26L64 27L76 28') + A(40, 14, 16, 18, 26, 8) + A(56, 14, 80, 18, 70, 8),
+    'pull-over': post(84) + floor + C('M84 7L55 14') + F('M40 40L34 59H39') + L('M40 40L43 59H48') + T('M45 25L40 39') + H(42, 14) + L('M46 26L57 15') + roll(58, 14) + A(68, 17, 57, 46, 74, 36),
+    'tirage horizontal': floor + post(86) + E('M24 50H52M32 50V60', 3) + C('M86 38L54 36') + T('M34 26L36 46') + H(33, 16) + L('M36 47L56 40L68 56') + L('M35 29L27 38L52 36') + A(74, 27, 56, 27),
+    'écartés haltères': inclineBench(30) + H(22, 25) + T('M30 33L49 44') + L('M49 44L65 40L69 59H74') + L('M32 33L22 22L20 14') + L('M33 33L43 22L45 14') + db(20, 12) + db(45, 12) + A(16, 24, 30, 6, 14, 8) + A(50, 24, 36, 6, 52, 8),
+    'haltère': floor + db(48, 32) + stroke('M36 32H60', '#f4f7fb', 3) + disc(32, 32, 8) + disc(64, 32, 8)
+  });
+  // Toutes les variantes d'un même mouvement partagent son dessin.
+  const RULES = [[/oiseau|reverse/, 'oiseau machine'], [/pec deck|butterfly/, 'Pec deck / Butterfly machine'], [/pull.?over/, 'pull-over'], [/ecartes.*(haltere|inclin)/, 'écartés haltères'], [/ecartes/, 'Écartés câble bas → haut'],
+    [/convergent|chest press/, 'machine inclinée'], [/incline.*barre/, 'Développé incliné barre (45°)'], [/developpe (incline|couche)/, 'Développé incliné haltères (30°)'], [/developpe (militaire|epaule)|shoulder press/, 'Développé militaire haltères assis'],
+    [/laterales.*(cable.*penche|penche)/, 'Élévations latérales câble (penché 30°)'], [/laterales.*cable/, 'Élévations latérales câble unilatéral'], [/laterales/, 'Élévations latérales haltères (assis)'],
+    [/abduction/, 'Abduction câble debout'], [/bulgar|fente/, 'Bulgarian split squat haltères'], [/hack/, 'hack squat'], [/presse/, 'Presse à cuisses (pieds centre)'], [/squat/, 'Squat barre haut'],
+    [/leg extension/, 'Leg extension machine'], [/leg curl allonge/, 'Leg curl allongé (machine)'], [/leg curl/, 'Leg curl assis (machine)'], [/souleve|rdl|deadlift/, 'Soulevé de terre roumain (RDL)'], [/hip.?thrust/, 'Hip thrust barre'],
+    [/face pull/, 'Face pull câble (corde, poulie haute)'], [/traction|pull.?up/, 'Tractions prise large (pronation)'], [/tirage vertical|lat pulldown/, 'Tirage vertical poulie prise neutre'], [/tirage horizontal/, 'tirage horizontal'],
+    [/rowing.*(chest|machine|support)/, 'Rowing machine chest supported'], [/rowing haltere/, 'Rowing haltère unilatéral'], [/rowing|tirage/, 'Rowing barre pronation (penché)'],
+    [/push.?down|pushdown/, 'Pushdown câble barre droite'], [/skull|barre au front/, 'Skull crushers EZ barre'], [/triceps/, 'Extension triceps overhead câble (corde)'],
+    [/marteau/, 'Curl marteau câble (corde)'], [/curl.*inclin/, 'Curl haltères incliné (45°)'], [/curl|biceps/, 'Curl EZ barre (prise large)'],
+    [/crunch/, 'Crunch poulie haute (corde à genoux)'], [/releve/, 'Relevés de jambes en suspension'], [/gainage|planche/, 'Gainage dynamique (planche)']];
+  const plain = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const find = name => P[name] ? name : (RULES.find(([re]) => re.test(plain(name))) || [0, 'haltère'])[1];
+  const svg = name => `<svg viewBox="0 -4 96 68" aria-hidden="true">${P[find(name)]}</svg>`;
   function open(name) {
     const box = document.createElement('div');
     box.className = 'exo-view'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', name);
@@ -102,7 +124,6 @@
   window.heritageExos = {
     names: Object.keys(P), svg,
     decorate(row, name) {
-      if (!P[name]) return;
       const thumb = document.createElement('span'); thumb.className = 'exo-thumb'; thumb.innerHTML = svg(name);
       row.prepend(thumb); row.onclick = () => open(name);
     }
