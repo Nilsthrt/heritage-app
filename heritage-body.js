@@ -38,6 +38,17 @@
     });
     body = h('div', 'body-content');
     root.append(head, tabs, body);
+    // Saisie au clavier : la ligne touchée remonte dans le haut de l'écran.
+    body.addEventListener('focusin', e => {
+      if (e.target.type !== 'text') return;
+      const shift = parseFloat(body.dataset.shift || 0);
+      const next = Math.max(0, e.target.getBoundingClientRect().top + shift - innerHeight * .3);
+      body.dataset.shift = next; body.style.transform = next ? `translateY(${-next}px)` : ''; body.style.clipPath = next ? `inset(${next}px 0 0 0)` : '';
+    });
+    body.addEventListener('focusout', () => setTimeout(() => {
+      if (body.contains(document.activeElement) && document.activeElement.type === 'text') return;
+      delete body.dataset.shift; body.style.transform = body.style.clipPath = '';
+    }, 150));
     document.body.append(root);
     render();
   }
