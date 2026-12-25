@@ -53,3 +53,16 @@ html body[data-view="training"] #dayPicker #days#days .day.program-card{min-heig
 html body #dashboard#dashboard .stat .stat-value{font-size:22px!important}
 html body #dayPicker #days#days .day.program-card.program-custom{border:0!important;border-bottom:1px solid rgba(255,255,255,.08)!important}
 @media(max-width:360px){html body .body-screen.stats-screen .body-tabs button{font-size:9px!important;padding:0 1px!important}}
+
+/* Accueil : démarrer, ou choisir autre chose */
+html body:not([data-view="home"]) #todayOther{display:none!important}
+html body[data-view="home"] #homePanel > #todayOther{display:block!important;width:100%;flex:none;margin:2px 0 0;padding:4px;min-height:28px;border:0;background:none;color:#8fa3bf;font-size:12px;font-weight:600}
+html body[data-view="home"] #homePanel > #todayOther[hidden]{display:none!important}
+/* Records : date sous le nom, toute la ligne ouvre la courbe */
+html body #personalRecords .record-item{width:100%;color:#f4f7fb;text-align:left;text-transform:none;letter-spacing:0;opacity:1}
+html body #personalRecords .record-item small{display:block;margin-top:2px;font-size:11px;color:#6f819e}
+/* Progression : plus d'onglet Stats (l'aperçu le remplace), chiffres plus grands */
+html body .progress-tabs #openStats{display:none!important}
+html body .progress-tabs{grid-template-columns:repeat(3,1fr)!important}
+html body #dashboard#dashboard .stat .stat-value{font-size:28px!important}
+html body #dashboard#dashboard .stat .stat-label{font-size:11px!important}
