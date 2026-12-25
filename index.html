@@ -614,6 +614,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <link rel="stylesheet" href="./heritage-body.css?v=5">
 <link rel="stylesheet" href="./heritage-plan.css?v=2">
 <link rel="stylesheet" href="./heritage-custom.css?v=6">
+<link rel="stylesheet" href="./heritage-stats.css?v=1">
 <link rel="stylesheet" href="./heritage-gym.css?v=2">
 </head>
 <body data-view="home">
@@ -627,7 +628,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <section class="cycle-banner" aria-label="Cycle actuel"><div class="cycle-kicker">CYCLE EN COURS</div><div class="cycle-name">OVERREACHING</div><div class="cycle-caption">Intensification · dépassement maîtrisé</div><span class="cycle-mark">HÉRITAGE TRAINING SYSTEM</span></section>
 
 <section class="card" id="dashboard">
-<h2>Progression</h2><div class="progress-tabs" role="tablist" aria-label="Progression"><button type="button" class="progress-tab active" data-progress-tab="general">Général</button><button type="button" class="progress-tab" data-progress-tab="exercises">Exercices</button><button type="button" class="progress-tab" data-progress-tab="records">Records</button></div>
+<h2>Progression</h2><div class="progress-tabs" role="tablist" aria-label="Progression"><button type="button" class="progress-tab active" data-progress-tab="general">Général</button><button type="button" class="progress-tab" data-progress-tab="exercises">Exercices</button><button type="button" class="progress-tab" data-progress-tab="records">Records</button><button type="button" id="openStats">Stats</button></div>
 <div class="dashboard-grid">
 <div class="stat"><div class="stat-label">Séances enregistrées</div><div class="stat-value" id="statSessions">0</div></div>
 <div class="stat"><div class="stat-label">Évolution des charges</div><div class="stat-value" id="statWeek">0</div></div>
@@ -1184,6 +1185,7 @@ $('save').onclick=()=>{
  });
  if(!items.some(x=>x.sets.length)){alert('Saisis au moins une série avant de valider la séance.');return;}
  const entry={title:removeWeekdayLabels(DATA.p[selected][0])+(programOf(selected)?' · '+programOf(selected).name:''),date:todayISO(),phase:phaseSelect.value,items,notes:$('notes').value};
+ entry.time=window.heritageEnd.startedAt(selected)||new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
  entry.duration=window.heritageEnd.stop(selected);
  const meta=window.heritageGym?.meta(selected);if(meta){const {place,placeNote,form,preworkout}=meta;Object.assign(entry,{place,placeNote,form,preworkout});window.heritageGym.clear(selected)}
  history.push(entry);
@@ -1745,9 +1747,10 @@ if ("serviceWorker" in navigator) {
 <script src="./heritage-body.js?v=2" defer></script>
 <script src="./heritage-plan.js?v=3" defer></script>
 <script defer src="./heritage-import.js?v=1"></script>
+<script src="./heritage-stats.js?v=1" defer></script>
 <script src="./heritage-gym.js?v=2" defer></script>
 <script src="./heritage-custom.js?v=6" defer></script>
-<script src="./heritage-end.js?v=4" defer></script>
+<script src="./heritage-end.js?v=5" defer></script>
 <script src="./heritage-guide.js?v=1" defer></script>
 <script src="./heritage-screen.js?v=1"></script>
 <!-- HÉRITAGE calendar running update -->

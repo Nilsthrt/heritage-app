@@ -15,14 +15,15 @@
   window.heritageEnd = {
     // Le chrono part à l'ouverture de la séance et reste enregistré si l'on quitte l'application.
     pause(key) { const t = read(); if (t[key]) { t['pause:' + key] = Date.now() - t[key]; delete t[key]; write(t); } },
-    start(key) { const t = read(); const held = t['pause:' + key]; if (held != null) { t[key] = Date.now() - held; delete t['pause:' + key]; write(t); } if (!t[key] || Date.now() - t[key] > 5 * HOUR) { t[key] = Date.now(); write(t); } },
-    cancel(key) { const t = read(); delete t[key]; delete t['pause:' + key]; write(t); },
+    start(key) { const t = read(); const held = t['pause:' + key]; if (held != null) { t[key] = Date.now() - held; delete t['pause:' + key]; write(t); } if (!t[key] || Date.now() - t[key] > 5 * HOUR) { t[key] = t['first:' + key] = Date.now(); write(t); } },
+    cancel(key) { const t = read(); delete t[key]; delete t['pause:' + key]; delete t['first:' + key]; write(t); },
+    startedAt(key) { const at = read()['first:' + key]; return at ? new Date(at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : ''; },
     // Minutes écoulées, ou rien si le départ remonte à trop longtemps pour être fiable.
     stop(key) { const t = read(), from = t[key]; this.cancel(key); return from && Date.now() - from < 6 * HOUR ? Math.max(1, Math.round((Date.now() - from) / 60000)) : null; },
     summary(entry) {
       if (entry.kind === 'running') return '';
       const total = volume(entry);
-      return [total ? 'Poids total : ' + kg(total) : '', entry.duration ? 'Durée : ' + length(entry.duration) : '', entry.form ? 'Forme : ' + FORMS[entry.form - 1] : '', entry.rating ? RATINGS[entry.rating - 1] : '', entry.preworkout ? 'Pre-workout' : '', entry.place ? 'Lieu : ' + (entry.place === 'AUTRES' && entry.placeNote || entry.place) : ''].filter(Boolean).join(' · ');
+      return [entry.time ? 'Début : ' + entry.time : '', total ? 'Poids total : ' + kg(total) : '', entry.duration ? 'Durée : ' + length(entry.duration) : '', entry.form ? 'Forme : ' + FORMS[entry.form - 1] : '', entry.rating ? RATINGS[entry.rating - 1] : '', entry.preworkout ? 'Pre-workout' : '', entry.place ? 'Lieu : ' + (entry.place === 'AUTRES' && entry.placeNote || entry.place) : ''].filter(Boolean).join(' · ');
     },
     // La séance est déjà enregistrée : chaque case cochée ici la complète aussitôt.
     show(entry, save) {
