@@ -604,6 +604,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
   <link rel="stylesheet" href="./heritage-ui-v3.css?v=28">
 <link rel="stylesheet" href="./heritage-calendar.css?v=12">
 <link rel="stylesheet" href="./heritage-fit.css?v=12">
+<link rel="stylesheet" href="./heritage-session.css?v=2">
 </head>
 <body data-view="home">
 <header class="brand-header"><img class="brand-banner" src="./heritage-banner.jpg?v=1" width="1500" height="500" alt="HÉRITAGE — Si tu n’as pas tout donné, c’est que tu n’as rien donné."></header>
@@ -789,6 +790,8 @@ function makeSetRow(number,initial){
  const doneCell=document.createElement('td');const done=document.createElement('input');done.type='checkbox';done.checked=!!initial?.done;done.setAttribute('aria-label','Série '+number+' terminée');doneCell.append(done);
  // Série cochée dès que la charge et les répétitions sont remplies.
  const autoCheck=()=>{done.checked=load.value!==''&&reps.value!==''};load.addEventListener('input',autoCheck);reps.addEventListener('input',autoCheck);
+ // Toucher une case déjà remplie sélectionne sa valeur : la nouvelle saisie la remplace.
+ [load,reps].forEach(input=>input.addEventListener('focus',()=>input.select()));
  tr.append(no,loadCell,repsCell,noteCell,doneCell);tr._fields={load,reps,note,done};return tr;
 }
 const restTimers=new Map();
@@ -951,8 +954,8 @@ function renderWorkout(){
  const count=document.createElement('span');count.className='exercise-count';
  const bar=document.createElement('div');bar.className='exercise-progress-bar';const fill=document.createElement('span');bar.append(fill);
  const nav=document.createElement('div');nav.className='exercise-nav';
- const prev=document.createElement('button');prev.type='button';prev.className='secondary';prev.textContent='← PRÉCÉDENT';
- const next=document.createElement('button');next.type='button';next.className='primary';next.textContent='SUIVANT →';
+ const prev=document.createElement('button');prev.type='button';prev.className='secondary';prev.textContent='‹';prev.setAttribute('aria-label','Exercice précédent');
+ const next=document.createElement('button');next.type='button';next.className='primary';next.textContent='SUIVANT';
  nav.append(prev,next);progress.append(count,bar);box.append(progress,track,nav);
  if(program){
   const weeks=document.createElement('div');weeks.className='week-chips';
@@ -988,13 +991,15 @@ function renderWorkout(){
   if(program){
    const info=document.createElement('div');info.className='program-target';
    const goal=document.createElement('strong');goal.textContent=target;
-   const detail=document.createElement('span');detail.textContent='Tempo '+ex[2].split(' · ')[0]+' · Repos '+ex[2].split(' · ')[1];
+   const chips=document.createElement('div');chips.className='program-chips';
+   const chip=(label,value)=>{const c=document.createElement('span');c.className='chip';const k=document.createElement('small');k.textContent=label;c.append(k,' '+value);chips.append(c)};
+   const [tempo,rest]=ex[2].split(' · ');chip('Tempo',tempo);chip('Repos',rest);
    const last=[...history].reverse().flatMap(s=>(s.items||[]).filter(x=>x.name===ex[0]&&x.load!==''))[0];
    const memo=document.createElement('span');memo.className='program-memo';
-   memo.textContent=last?'Dernière fois : '+last.load+' kg'+(last.reps?' × '+last.reps:''):ex[6]?'Charge de départ : '+ex[6]+' kg':'Charge à calibrer';
-   info.append(goal,detail,memo);
-   if(ex[3]){const tip=document.createElement('em');tip.textContent=ex[3];info.append(tip)}
-   setsPanel.prepend(info);
+   memo.textContent=last?'':ex[6]?'Charge de départ : '+ex[6]+' kg':'Charge à calibrer';
+   if(ex[3]){const tip=document.createElement('em');tip.textContent=ex[3];chips.append(tip)}
+   info.append(goal,chips);if(memo.textContent)info.append(memo);
+   section.append(info);
    // Back-off : 85 % de la charge la plus lourde saisie sur l'exercice lourd juste avant.
    if(/BACK-OFF/.test(ex[0])&&slides.length){
     const heavy=slides[slides.length-1],base=memo.textContent;
@@ -1006,7 +1011,7 @@ function renderWorkout(){
   track.append(section);slides.push(section);
  });
  function goTo(index){workoutSlideIndex=Math.max(0,Math.min(slides.length-1,index));persistSessionPosition();track.scrollTo({left:slides[workoutSlideIndex].offsetLeft-track.offsetLeft,behavior:'smooth'});updateNav()}
- function updateNav(){count.textContent=(workoutSlideIndex+1)+' / '+slides.length+' exercices';fill.style.width=((workoutSlideIndex+1)/slides.length*100)+'%';prev.disabled=workoutSlideIndex===0;next.textContent=workoutSlideIndex===slides.length-1?'FIN DE SÉANCE':'SUIVANT →';next.disabled=workoutSlideIndex===slides.length-1;$('save').hidden=workoutSlideIndex!==slides.length-1}
+ function updateNav(){count.textContent=(workoutSlideIndex+1)+' / '+slides.length+' exercices';fill.style.width=((workoutSlideIndex+1)/slides.length*100)+'%';prev.disabled=workoutSlideIndex===0;next.hidden=next.disabled=workoutSlideIndex===slides.length-1;$('save').hidden=workoutSlideIndex!==slides.length-1}
  prev.onclick=()=>goTo(workoutSlideIndex-1);next.onclick=()=>goTo(workoutSlideIndex+1);
  let scrollFrame=false;track.addEventListener('scroll',()=>{if(scrollFrame)return;scrollFrame=true;requestAnimationFrame(()=>{const center=track.scrollLeft+track.clientWidth/2;let nearest=0,best=Infinity;slides.forEach((slide,i)=>{const d=Math.abs(slide.offsetLeft+slide.offsetWidth/2-center);if(d<best){best=d;nearest=i}});workoutSlideIndex=nearest;persistSessionPosition();updateNav();scrollFrame=false})},{passive:true});
  updateNav();
