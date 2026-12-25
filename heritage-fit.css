@@ -195,3 +195,7 @@ html body .brand-header:before,html body .brand-header:after{display:none!import
 .backup-box button[hidden]{display:none!important}
 html body[data-view] nav.app-nav .nav-item.backup-alert{position:relative}
 .nav-item.backup-alert:after{content:"";position:absolute;top:6px;right:22%;width:9px;height:9px;border-radius:50%;background:#e8344e}
+
+/* Cartes programme : titre à gauche, avancement à droite */
+html body[data-view="training"] #dayPicker #days > .day.program-card{flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}
+.program-pct{color:#45d66b;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}

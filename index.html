@@ -603,7 +603,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
   <link rel="stylesheet" href="./heritage-refresh.css?v=2">
   <link rel="stylesheet" href="./heritage-ui-v3.css?v=28">
 <link rel="stylesheet" href="./heritage-calendar.css?v=12">
-<link rel="stylesheet" href="./heritage-fit.css?v=10">
+<link rel="stylesheet" href="./heritage-fit.css?v=11">
 </head>
 <body data-view="home">
 <header class="brand-header"><img class="brand-banner" src="./heritage-banner.jpg?v=1" width="1500" height="500" alt="HÉRITAGE — Si tu n’as pas tout donné, c’est que tu n’as rien donné."></header>
@@ -724,6 +724,13 @@ function todayISO(){const d=new Date();return new Date(d.getTime()-d.getTimezone
 $('today').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('date').value=todayISO();
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
  function removeWeekdayLabels(value){return String(value??'').replace(/\b(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/gi,' ').replace(/\s*([·|–—-])\s*/g,' ').replace(/\s{2,}/g,' ').replace(/^\s+|\s+$/g,'').replace(/^[,;:]+\s*|\s*[,;:]+$/g,'')}
+// Avancement d'un bloc : séances différentes validées (séance + semaine) sur le total prévu.
+function programPercent(p){
+ const weeks=new Set(weekLabels(p)),done=new Set();
+ history.forEach(s=>{if(weeks.has(s.phase)&&s.kind!=='running')done.add(s.phase+'|'+String(s.title||'').split(' · ')[0].toUpperCase())});
+ return Math.min(100,Math.floor(done.size*100/(p.weeks*p.sessions.length)));
+}
+window.addEventListener('heritage-saved',()=>renderDays());
 function renderDays(){
  const box=$('days');box.replaceChildren();document.querySelector('.programs-banner').hidden=!!openProgram;
  const button=(className,title,hint,onclick)=>{const b=document.createElement('button');b.type='button';b.className='day '+className;const t=document.createElement('strong');t.textContent=title;b.append(t);if(hint){const h=document.createElement('small');h.textContent=hint;b.append(h)}b.onclick=onclick;box.append(b);return b};
@@ -733,17 +740,17 @@ function renderDays(){
   const today=todayISO();
   const active=[...PROGRAMS].reverse().find(p=>today>=p.start);
   PROGRAMS.forEach(p=>{const end=new Date(p.start+'T00:00:00');end.setDate(end.getDate()+p.weeks*7);const running=p===active&&new Date(today+'T00:00:00')<end;
-   button('program-card'+(running?' is-current':''),p.name,(running?'En cours · S'+(currentWeek(p)+1)+' · ':'')+p.dates+' · '+p.weeks+' semaines',()=>open(p.id))});
-  button('program-card','Overreaching','Cycle actuel · 5 séances',()=>open('over'));
-  button('program-card program-running','Running','Distance · temps · allure',()=>start('RUNNING'));
+   button('program-card'+(running?' is-current':''),p.name,'',()=>open(p.id));
+   const pct=document.createElement('span');pct.className='program-pct';pct.textContent=programPercent(p)+' %';box.lastElementChild.append(pct)});
+  button('program-card','Overreaching','',()=>open('over'));
+  button('program-card program-running','Running','',()=>start('RUNNING'));
   return;
  }
  const program=PROGRAMS.find(p=>p.id===openProgram);
  button('program-back','← PROGRAMMES','',()=>open(null));
  const heading=document.createElement('div');heading.className='program-heading';
  const h=document.createElement('h3');h.textContent=program?program.name:'Overreaching';
- const sub=document.createElement('p');sub.textContent=program?program.dates+' · '+program.weeks+' semaines':'Cycle actuel';
- heading.append(h,sub);box.append(heading);
+ heading.append(h);box.append(heading);
  (program?program.sessions:names).forEach(key=>{const w=DATA.p[key];button('program-session',removeWeekdayLabels(w[0]).toUpperCase(),w[3].length+' exercices',()=>start(key))});
 }
  function selectedRows(ex){return ex[4].filter(x=>DATA.ph[x[0]]===phaseSelect.value)}
