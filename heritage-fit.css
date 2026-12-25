@@ -2,7 +2,8 @@
    Seul le contenu trop long (séance, guide, historique) défile entre le haut et le menu. */
 html,html:has(body){height:100%!important;overflow:hidden!important;overscroll-behavior:none!important}
 html body[data-view]{
-  --nav-space:calc(80px + env(safe-area-inset-bottom));
+  --nav-gap:max(8px,calc(env(safe-area-inset-bottom) - 14px));
+  --nav-space:calc(76px + var(--nav-gap));
   position:fixed!important;inset:0!important;width:100%!important;
   height:100%!important;min-height:0!important;margin:0!important;padding:0!important;
   display:flex!important;flex-direction:column!important;overflow:hidden!important;overscroll-behavior:none!important;
@@ -170,3 +171,12 @@ html body[data-view="training"] #dayPicker > h2{display:block!important;margin:0
   html body[data-view="training"].session-selected #exercises .entry-sets input:not([type="checkbox"]){height:26px!important}
   html body[data-view="training"].session-selected #exercises .entry-sets th,html body[data-view="training"].session-selected #exercises .entry-sets td{padding:1px 2px!important}
 }
+
+/* Menu au plus près du bas, et page étirée sur tout l'écran (app installée) */
+html body[data-view] nav.app-nav{bottom:max(8px,calc(env(safe-area-inset-bottom) - 14px))!important}
+html.screen-stretch,html.screen-stretch:has(body){height:var(--screen-height)!important}
+html.screen-stretch body[data-view]{bottom:auto!important;height:var(--screen-height)!important;max-height:none!important}
+html.screen-stretch body[data-view] nav.app-nav{top:calc(var(--screen-height) - 70px - max(8px,calc(env(safe-area-inset-bottom) - 14px)))!important;bottom:auto!important}
+html.screen-stretch .month-picker-overlay{bottom:auto!important;height:var(--screen-height)!important}
+/* « Valider la séance » uniquement sur le dernier exercice */
+html body[data-view="training"].session-selected #workoutPanel #save[hidden]{display:none!important}
