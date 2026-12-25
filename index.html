@@ -703,7 +703,7 @@ document.addEventListener('click', function(event) {
 </script>
 <script src="./heritage-programs.js?v=1"></script>
 <script src="./heritage-notes.js?v=1"></script>
-<script src="./heritage-cycles.js?v=2"></script>
+<script src="./heritage-cycles.js?v=3"></script>
 <script>
 'use strict';
 // Navigation de secours : reste active même si une erreur survient pendant l'initialisation.
@@ -1219,7 +1219,7 @@ function showBackupInfo(){
 }
 $('backupExport').onclick=async()=>{
  const now=new Date();
- const text=JSON.stringify({app:'HERITAGE',version:1,date:now.toISOString(),history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{}),body:readBody(),planWeek:readStore('heritage-plan-week',null),custom:readCustom(),renames:readStore('heritage-renames-v1',{})});
+ const text=JSON.stringify({app:'HERITAGE',version:1,date:now.toISOString(),history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{}),body:readBody(),planWeek:readStore('heritage-plan-week',null),custom:readCustom(),renames:readStore('heritage-renames-v1',{}),cycleDays:readStore('heritage-cycle-days-v1',{})});
  const file=new File([text],'heritage-sauvegarde-'+todayISO()+'.json',{type:'application/json'});
  const done=()=>{try{localStorage.setItem(BACKUP_DATE_KEY,now.toISOString())}catch(e){}showBackupInfo()};
  if(navigator.canShare?.({files:[file]})){
@@ -1251,6 +1251,7 @@ function restoreData(data,beforeReload){
   localStorage.setItem('heritage-overreaching-v2',JSON.stringify(merged));
   if(Number.isInteger(data.planWeek)&&localStorage.getItem('heritage-plan-week')===null)localStorage.setItem('heritage-plan-week',String(data.planWeek));
   localStorage.setItem('heritage-renames-v1',JSON.stringify({...(isObject(data.renames)?data.renames:{}),...readStore('heritage-renames-v1',{})}));
+  localStorage.setItem('heritage-cycle-days-v1',JSON.stringify({...(isObject(data.cycleDays)?data.cycleDays:{}),...readStore('heritage-cycle-days-v1',{})}));
   const custom=readCustom();
   localStorage.setItem('heritage-custom-v1',JSON.stringify({sessions:{...Object.fromEntries(missingCustom(data)),...custom.sessions},exercises:[...new Set([...custom.exercises,...(data.custom?.exercises||[])])]}));
   const body=readBody(),byDate=(a,b)=>a.date.localeCompare(b.date);
@@ -1276,7 +1277,7 @@ async function ghApi(token,path,options={}){
 const toBase64=text=>{let bin='';new TextEncoder().encode(text).forEach(c=>bin+=String.fromCharCode(c));return btoa(bin)};
 const fromBase64=b64=>new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 const hash=text=>{let h=5381;for(let i=0;i<text.length;i++)h=(h*33^text.charCodeAt(i))>>>0;return text.length+':'+h};
-const localData=()=>({history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{}),body:readBody(),planWeek:readStore('heritage-plan-week',null),custom:readCustom(),renames:readStore('heritage-renames-v1',{})});
+const localData=()=>({history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{}),body:readBody(),planWeek:readStore('heritage-plan-week',null),custom:readCustom(),renames:readStore('heritage-renames-v1',{}),cycleDays:readStore('heritage-cycle-days-v1',{})});
 async function ghRemote(token){
  const meta=await ghApi(token,'/contents/'+GH_FILE,{missingOk:true});if(!meta)return null;
  const blob=await ghApi(token,'/git/blobs/'+meta.sha);
@@ -1696,7 +1697,7 @@ function renderHomeMonth(){
   cell.dataset.date=key;
   grid.append(cell);
  }
- window.heritageCycles?.decorate(grid,history||[],PROGRAMS,y+'-'+String(m+1).padStart(2,'0'));
+ window.heritageCycles?.decorate(grid,history||[],PROGRAMS,y+'-'+String(m+1).padStart(2,'0'),renderHomeMonth);
 }
 $('homeMonthPrev').onclick=()=>{homeMonthCursor.setMonth(homeMonthCursor.getMonth()-1);renderHomeMonth()};
 $('homeMonthNext').onclick=()=>{homeMonthCursor.setMonth(homeMonthCursor.getMonth()+1);renderHomeMonth()};
@@ -1782,6 +1783,6 @@ if ("serviceWorker" in navigator) {
 <script src="./heritage-guide.js?v=3" defer></script>
 <script src="./heritage-screen.js?v=1"></script>
 <!-- HÉRITAGE calendar running update -->
-<link rel="stylesheet" href="./heritage-harmony.css?v=6">
+<link rel="stylesheet" href="./heritage-harmony.css?v=8">
 </body>
 </html>
