@@ -703,6 +703,7 @@ document.addEventListener('click', function(event) {
 </script>
 <script src="./heritage-programs.js?v=1"></script>
 <script src="./heritage-notes.js?v=1"></script>
+<script src="./heritage-cycles.js?v=1"></script>
 <script>
 'use strict';
 // Navigation de secours : reste active même si une erreur survient pendant l'initialisation.
@@ -1679,8 +1680,8 @@ function renderHomeMonth(){
   const primarySession=ownDone||sessionName||recordedWorkout||'';
   const hasWorkout=!!primarySession&&primarySession!=='Repos';
   const isRest=assignment.session==='Repos';
-  const showRunningDot=isRest?(assignment.running||runningDone):(hasWorkout&&(assignment.running||runningDone));
-  const showRunningLabel=!isRest&&!hasWorkout&&(!!assignment.running||runningDone);
+  const showRunningDot=runningDone||((isRest||hasWorkout)&&!!assignment.running);
+  const showRunningLabel=!isRest&&!hasWorkout&&!!assignment.running&&!runningDone;
   const activities=[...(primarySession?[primarySession]:[]),...(showRunningLabel?['RUNNING']:[])];
   const cell=document.createElement('button');cell.type='button';cell.className='home-week-day home-month-day'+(d.getMonth()!==m?' is-outside':'')+(key===today?' is-today':'')+(activities.length?' has-workout':'')+(isRest?' is-rest':'')+(showRunningLabel?' has-running':'')+(showRunningDot?' running-done':'');
   cell.setAttribute('aria-label',d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+(activities.length?' : '+activities.join(', '):' : aucune séance')+(showRunningDot?' ; course effectuée':''));
@@ -1692,8 +1693,10 @@ function renderHomeMonth(){
   if(findBath(key)){const flake=document.createElement('span');flake.className='month-day-bath';flake.setAttribute('aria-hidden','true');flake.textContent='\u2744\uFE0E';cell.append(flake);cell.setAttribute('aria-label',cell.getAttribute('aria-label')+' ; bain froid')}
   if(showRunningDot){cell.setAttribute('data-running-done','true');const dot=document.createElement('span');dot.className='month-day-running-dot is-done';dot.setAttribute('aria-label','Running effectué');cell.append(dot);}
   cell.onclick=()=>openMonthSessionPicker(key,d);
+  cell.dataset.date=key;
   grid.append(cell);
  }
+ window.heritageCycles?.decorate(grid,history||[],PROGRAMS);
 }
 $('homeMonthPrev').onclick=()=>{homeMonthCursor.setMonth(homeMonthCursor.getMonth()-1);renderHomeMonth()};
 $('homeMonthNext').onclick=()=>{homeMonthCursor.setMonth(homeMonthCursor.getMonth()+1);renderHomeMonth()};
@@ -1779,6 +1782,6 @@ if ("serviceWorker" in navigator) {
 <script src="./heritage-guide.js?v=3" defer></script>
 <script src="./heritage-screen.js?v=1"></script>
 <!-- HÉRITAGE calendar running update -->
-<link rel="stylesheet" href="./heritage-harmony.css?v=4">
+<link rel="stylesheet" href="./heritage-harmony.css?v=5">
 </body>
 </html>
