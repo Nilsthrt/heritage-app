@@ -604,7 +604,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
   <link rel="stylesheet" href="./heritage-ui-v3.css?v=28">
 <link rel="stylesheet" href="./heritage-calendar.css?v=12">
 <link rel="stylesheet" href="./heritage-fit.css?v=12">
-<link rel="stylesheet" href="./heritage-session.css?v=2">
+<link rel="stylesheet" href="./heritage-session.css?v=3">
 </head>
 <body data-view="home">
 <header class="brand-header"><img class="brand-banner" src="./heritage-banner.jpg?v=1" width="1500" height="500" alt="HÉRITAGE — Si tu n’as pas tout donné, c’est que tu n’as rien donné."></header>
@@ -1011,8 +1011,8 @@ function renderWorkout(){
   track.append(section);slides.push(section);
  });
  function goTo(index){workoutSlideIndex=Math.max(0,Math.min(slides.length-1,index));persistSessionPosition();track.scrollTo({left:slides[workoutSlideIndex].offsetLeft-track.offsetLeft,behavior:'smooth'});updateNav()}
- function updateNav(){count.textContent=(workoutSlideIndex+1)+' / '+slides.length+' exercices';fill.style.width=((workoutSlideIndex+1)/slides.length*100)+'%';prev.disabled=workoutSlideIndex===0;next.hidden=next.disabled=workoutSlideIndex===slides.length-1;$('save').hidden=workoutSlideIndex!==slides.length-1}
- prev.onclick=()=>goTo(workoutSlideIndex-1);next.onclick=()=>goTo(workoutSlideIndex+1);
+ function updateNav(){count.textContent=(workoutSlideIndex+1)+' / '+slides.length+' exercices';fill.style.width=((workoutSlideIndex+1)/slides.length*100)+'%';prev.disabled=workoutSlideIndex===0;const atEnd=workoutSlideIndex===slides.length-1;next.textContent=atEnd?'VALIDER LA SÉANCE':'SUIVANT';$('save').hidden=true}
+ prev.onclick=()=>goTo(workoutSlideIndex-1);next.onclick=()=>workoutSlideIndex===slides.length-1?$('save').click():goTo(workoutSlideIndex+1);
  let scrollFrame=false;track.addEventListener('scroll',()=>{if(scrollFrame)return;scrollFrame=true;requestAnimationFrame(()=>{const center=track.scrollLeft+track.clientWidth/2;let nearest=0,best=Infinity;slides.forEach((slide,i)=>{const d=Math.abs(slide.offsetLeft+slide.offsetWidth/2-center);if(d<best){best=d;nearest=i}});workoutSlideIndex=nearest;persistSessionPosition();updateNav();scrollFrame=false})},{passive:true});
  updateNav();
  const resumeIndex=workoutSlideIndex;requestAnimationFrame(()=>goTo(resumeIndex));
@@ -1441,6 +1441,24 @@ function renderHomeMonth(){
 }
 $('homeMonthPrev').onclick=()=>{homeMonthCursor.setMonth(homeMonthCursor.getMonth()-1);renderHomeMonth()};
 $('homeMonthNext').onclick=()=>{homeMonthCursor.setMonth(homeMonthCursor.getMonth()+1);renderHomeMonth()};
+// Balayage du calendrier : vers la gauche = mois suivant, vers la droite = mois précédent.
+(()=>{
+ const zone=$('homeWeek');let x=0,y=0,tracking=false,swipedAt=0;
+ zone.style.touchAction='pan-y';
+ zone.addEventListener('touchstart',e=>{tracking=e.touches.length===1;if(tracking){x=e.touches[0].clientX;y=e.touches[0].clientY}},{passive:true});
+ zone.addEventListener('touchcancel',()=>{tracking=false},{passive:true});
+ zone.addEventListener('touchend',e=>{
+  if(!tracking)return;tracking=false;
+  const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;
+  if(Math.abs(dx)<45||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  swipedAt=Date.now();
+  $(dx<0?'homeMonthNext':'homeMonthPrev').click();
+  const grid=zone.querySelector('.home-month-weekdays')?.nextElementSibling;
+  grid?.animate?.([{transform:'translateX('+(dx<0?36:-36)+'px)',opacity:.2},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'});
+ },{passive:true});
+ // Un balayage ne doit pas ouvrir le jour sur lequel le doigt s'est posé.
+ zone.addEventListener('click',e=>{if(e.target.closest('.home-month-day')&&Date.now()-swipedAt<400){e.preventDefault();e.stopPropagation()}},true);
+})();
 function updateHomePanel(){
  renderHomeMonth();
  const w=DATA.p[selected];if(selected==='RUNNING'||!w){$('homeSessionName').textContent='RUNNING';$('homeSessionMeta').textContent='Course à pied · distance · temps · allure';}else{$('homeSessionName').textContent=removeWeekdayLabels(w[0]);$('homeSessionMeta').textContent=sessionPosition(selected);}$('homeSessions').textContent=history.length;$('homeRecords').textContent=new Set(history.flatMap(s=>(s.items||[]).filter(x=>Number.isFinite(numericValue(x.load))).map(x=>x.name))).size;const homeChanges=[...new Set(history.flatMap(s=>(s.items||[]).map(x=>x.name)))].map(name=>{const entries=exerciseHistory(name).filter(x=>Number.isFinite(x.load));return entries.length>1&&entries[0].load>0?((entries[entries.length-1].load-entries[0].load)/entries[0].load)*100:null}).filter(x=>x!==null);const homeAvg=homeChanges.length?homeChanges.reduce((a,b)=>a+b,0)/homeChanges.length:0;$('homeProgress').textContent=homeChanges.length?(homeAvg>=0?'+':'')+Math.round(homeAvg)+' %':'—';}
