@@ -1,5 +1,5 @@
-const CACHE_NAME = "heritage-pwa-v85";
-const APP_FILES = ["./", "./index.html", "./manifest.json", "./icon.svg", "./heritage-refresh.css?v=2", "./heritage-ui-v3.css?v=28", "./heritage-calendar.css?v=12", "./heritage-fit.css?v=13", "./heritage-body.css?v=3", "./heritage-body.js?v=2",  "./heritage-plan.css?v=2", "./heritage-plan.js?v=2", "./heritage-custom.css?v=2", "./heritage-custom.js?v=2", "./heritage-screen.js?v=1", "./heritage-session.css?v=3", "./heritage-banner.jpg?v=1", "./heritage-pages.js?v=3", "./heritage-programs.js?v=1"];
+const CACHE_NAME = "heritage-pwa-v86";
+const APP_FILES = ["./", "./index.html", "./manifest.json", "./icon.svg", "./heritage-refresh.css?v=2", "./heritage-ui-v3.css?v=28", "./heritage-calendar.css?v=12", "./heritage-fit.css?v=14", "./heritage-body.css?v=3", "./heritage-body.js?v=2",  "./heritage-plan.css?v=2", "./heritage-plan.js?v=2", "./heritage-custom.css?v=2", "./heritage-custom.js?v=2", "./heritage-screen.js?v=1", "./heritage-session.css?v=3", "./heritage-banner.jpg?v=1", "./heritage-pages.js?v=3", "./heritage-programs.js?v=1"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES.map(url => new Request(url, { cache: "reload" })))));

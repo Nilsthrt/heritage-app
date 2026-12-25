@@ -201,12 +201,17 @@ html body[data-view="training"] #dayPicker #days > .day.program-card{flex-direct
 /* Valeurs de la semaine précédente : proposées, pas saisies */
 html body[data-view] #exercises .entry-sets input.suggested::placeholder{color:#8fa6c6!important;-webkit-text-fill-color:#8fa6c6!important;opacity:.6!important;font-style:italic;font-weight:600}
 
-/* Dans un programme : grande flèche retour à côté du titre, cartes de séance faciles à toucher */
+/* Dans un programme : grande flèche retour, liste épurée en grands titres */
+html body[data-view="training"] #dayPicker:has(.program-heading){background:none!important;border:0!important;box-shadow:none!important}
 html body[data-view="training"] #dayPicker:has(.program-heading) > h2{display:none!important}
-html body[data-view="training"] #days .program-heading{display:flex;align-items:center;gap:14px;margin:0 0 4px}
-html body[data-view="training"] #days .program-heading h3{margin:0;font-size:26px;line-height:1.1;min-width:0}
-html body[data-view="training"] #days .program-back{flex:0 0 56px;height:56px;padding:0 0 6px;display:grid;place-items:center;border-radius:16px;border:1px solid rgba(244,247,251,.35);background:rgba(255,255,255,.1);color:#fff;font-size:40px;line-height:1}
-html body[data-view="training"] #days .program-back:active{background:rgba(255,255,255,.24);transform:scale(.96)}
-html body[data-view="training"] #dayPicker #days > .day.program-session{position:relative;padding-right:46px!important}
-html body[data-view="training"] #days > .day.program-session::after{content:"›";position:absolute;right:18px;top:50%;transform:translateY(-54%);font-size:28px;color:#91a1bc}
-@media(min-height:700px){html body[data-view="training"] #dayPicker #days > .day.program-session{min-height:80px!important}}
+html body[data-view="training"] #dayPicker #days:has(.program-heading){gap:0!important}
+html body[data-view="training"] #dayPicker #days .program-heading{display:flex;align-items:center;gap:14px;margin:0 0 6px}
+html body[data-view="training"] #dayPicker #days .program-heading h3{margin:0;font-size:30px;line-height:1.1;min-width:0;text-transform:uppercase;letter-spacing:.06em}
+html body[data-view="training"] #dayPicker #days .program-back{flex:0 0 56px;width:56px;height:56px;padding:0 0 6px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(244,247,251,.35);background:rgba(255,255,255,.08);color:#fff;font-size:40px;line-height:1}
+html body[data-view="training"] #dayPicker #days .program-back:active{background:rgba(255,255,255,.24);transform:scale(.96)}
+html body[data-view="training"] #dayPicker #days > .day.program-session{position:relative;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-height:64px!important;padding:0 40px 0 6px!important;background:none!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.12)!important;border-radius:0!important;box-shadow:none!important}
+html body[data-view="training"] #dayPicker #days > .day.program-session:active{background:rgba(255,255,255,.07)!important}
+html body[data-view="training"] #dayPicker #days > .day.program-session strong{font-size:25px!important;letter-spacing:.08em}
+html body[data-view="training"] #dayPicker #days > .day.program-session small{font-size:12px!important;white-space:nowrap}
+html body[data-view="training"] #dayPicker #days > .day.program-session::after{content:"›";position:absolute;right:12px;top:50%;transform:translateY(-54%);font-size:28px;color:#91a1bc}
+@media(min-height:700px){html body[data-view="training"] #dayPicker #days > .day.program-session{min-height:92px!important}html body[data-view="training"] #dayPicker #days > .day.program-session strong{font-size:30px!important}}
