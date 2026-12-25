@@ -38,3 +38,18 @@
 .stats-row.is-thin{opacity:.65}
 .body-screen.stats-screen .body-ranges{flex:0 0 auto}
 @media(max-height:700px){.stats-filters select{height:30px}.stats-state{padding:8px 10px}.stats-state strong{font-size:16px}.stats-state p,.stats-alert{font-size:10px}.stats-grid{gap:5px}.stats-grid div,.stats-best{padding:5px 9px;gap:0}.stats-page b{font-size:13px}.stats-page{gap:5px}.stats-big{font-size:17px}.stats-rows{gap:4px}.stats-row{padding:4px 9px;gap:2px 8px}.stats-row i{height:4px}}
+
+/* Corps : silhouettes face et dos */
+.body-screen.stats-screen .body-tabs button{letter-spacing:0;font-size:11px}
+.body-figure{flex:1;min-height:0}
+.body-figure svg{display:block;width:100%;height:100%}
+.body-figure .skin{fill:#111f36}
+.body-figure .muscle{stroke:#020b18;stroke-width:.8;cursor:pointer}
+.body-figure .muscle.is-on{stroke:#fff;stroke-width:1.8}
+.body-figure text{fill:#7f93af;font-size:9px;font-weight:800;letter-spacing:.2em}
+.muscle-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:3px 10px;font-size:10px;color:#8fa3bf}
+.muscle-legend i{display:inline-block;width:8px;height:8px;margin-right:4px;border-radius:2px}
+.muscle-info{display:grid;grid-template-columns:1fr auto;align-content:center;gap:2px 8px;min-height:66px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.06)}
+.muscle-info strong{font-size:13px;color:#fff}
+.muscle-info p{grid-column:1/-1;font-size:11px;color:#aebdd0}
+@media(max-height:700px){.muscle-info{min-height:44px;padding:4px 9px}.muscle-info p{font-size:9px}.muscle-legend{font-size:9px}}
