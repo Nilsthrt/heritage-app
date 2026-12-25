@@ -118,4 +118,7 @@ html body .x-view .x-card .cycle-choice{display:flex;align-items:center;gap:12px
 html body .x-view .x-card .cycle-choice.is-selected{border-color:#f4f7fb}
 html body .x-view .x-card .cycle-choice i{width:16px;height:5px;border-radius:3px;flex:none}
 @media(max-height:700px){html body .x-view .x-card .cycle-choice{min-height:32px;margin-bottom:4px}}
-html body .x-view:has(.cycle-card){z-index:10000}
+html body .x-view:has(.cycle-card){z-index:2147483647}
+/* Programmes : la même bannière qu'à l'accueil, au même endroit et à la même taille */
+html body[data-view="training"]:not(.session-selected):has(.programs-banner:not([hidden])) header.brand-header{display:block!important;height:auto!important;min-height:0!important;padding:calc(env(safe-area-inset-top) + 8px) 0 0!important;border:0!important;background:#01162b!important}
+html body[data-view="training"] #dayPicker img.programs-banner{display:none!important}
