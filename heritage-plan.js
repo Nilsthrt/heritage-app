@@ -11,6 +11,12 @@
   const BLOCKS = [];
   PLAN.weeks.forEach((w, i) => { const b = BLOCKS[BLOCKS.length - 1]; if (b && b.name === w[0]) b.to = i; else BLOCKS.push({ name: w[0], from: i, to: i }); });
 
+  // Cycle actuel affiché en haut du Guide ; sans semaine choisie, l'en-tête garde l'Overreaching.
+  window.heritageCycle = () => {
+    if (localStorage.getItem(KEY) === null) return null;
+    const n = current(), block = BLOCKS.find(b => n >= b.from && n <= b.to), [name, content] = PLAN.weeks[n];
+    return { name, caption: block.to > block.from ? content : content + ' · semaine ' + (n + 1) + ' sur ' + PLAN.weeks.length };
+  };
   let root, body, tabs, week = 0;
   const TABS = [['week', 'SEMAINE'], ['blocks', 'BLOCS'], ['tests', 'TESTS'], ['why', 'POURQUOI']];
 
