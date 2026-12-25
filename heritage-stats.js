@@ -55,9 +55,9 @@
   }
 
   function close() { root?.remove(); root = null; }
-  function open() {
+  function open(start) {
     close();
-    period = 2; place = ''; exercise = ''; tab = 'sum';
+    period = 2; place = ''; exercise = ''; tab = start || 'sum';
     root = h('section', 'body-screen stats-screen'); root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Statistiques');
     const head = h('div', 'body-head'); head.append(btn('body-back', '‹', close, 'Retour'), h('h2', '', 'STATISTIQUES'), h('span'));
     tabs = h('div', 'body-tabs');
@@ -103,7 +103,8 @@
   };
   const scores = list => list.map(s => s.score).filter(x => x != null);
 
-  function sum(page, list) {
+  // Diagnostic partagé entre le Bilan et l'aperçu de Progression.
+  function verdict(list) {
     const scored = scores(list), recent = scored.slice(-4);
     let state = 'Pas assez de données', tone = '', why = 'Il faut 6 séances comparables, tu en as ' + scored.length + '.';
     if (scored.length >= 6) {
@@ -111,6 +112,11 @@
       [state, tone] = m > .5 ? ['En progression', 'up'] : m < -.5 ? ['En baisse', 'down'] : ['Stable', ''];
       why = 'Tes 4 dernières séances comparables : ' + pct(m) + ' en moyenne par rapport à la fois précédente.' + (scored.length < 10 ? ' Tendance à confirmer.' : '');
     }
+    return { state, tone, why, short: scored.length >= 6 ? pct(mean(recent)) : scored.length + ' / 6 séances' };
+  }
+
+  function sum(page, list) {
+    const { state, tone, why } = verdict(list);
     const card = h('div', 'stats-state ' + tone); card.append(h('strong', '', state), h('p', '', why)); page.append(card);
     const forms = list.filter(s => s.form).slice(-3);
     if (forms.length === 3 && forms.every(s => s.form <= 2)) page.append(h('p', 'stats-alert', 'Fatigue signalée sur tes 3 dernières séances : pense à alléger.'));
@@ -212,6 +218,42 @@
     });
     page.append(rows, h('p', 'stats-hint', 'Progression moyenne par rapport à la fois précédente.'));
   }
+
+  // Aperçu visible dès l'arrivée dans Progression, sous Mensurations ; il occupe la place restante.
+  function inline() {
+    const anchor = document.getElementById('openBody'); if (!anchor) return;
+    let box = document.getElementById('statsInline');
+    if (!box) { box = h('div'); box.id = 'statsInline'; anchor.after(box); }
+    box.replaceChildren();
+    if (document.body.dataset.view !== 'progression' || (document.body.dataset.progressTab || 'general') !== 'general') return;
+    requestAnimationFrame(() => {
+      const nav = document.querySelector('.nav-item');
+      if (!box.isConnected || box.childElementCount || !box.getClientRects().length) return;
+      const floor = nav ? nav.parentElement.getBoundingClientRect().top : innerHeight;
+      const free = Math.floor(floor - box.getBoundingClientRect().top - 12);
+      box.style.height = Math.max(0, Math.min(free, 430)) + 'px';
+      box.classList.toggle('is-low', free < 190);
+      const all = sessions(), { state, tone, short } = verdict(all);
+      const head = btn('stats-state ' + tone, null, () => open('sum'), 'Ouvrir le bilan');
+      head.append(h('strong', '', state), h('span', '', short + ' ›'));
+      const grid = h('div', 'inline-grid');
+      const left = h('div', 'inline-tile'), right = h('div', 'inline-tile');
+      let index = 100;
+      const points = all.filter(s => s.score != null).map(s => ({ date: s.date, value: index *= 1 + s.score / 100 }));
+      left.append(btn('', 'PERFORMANCE ›', () => open('curve')));
+      left.append(points.length > 1 ? chart(points, false, 'Indice de performance') : h('p', '', 'La courbe apparaît après 2 séances comparables.'));
+      right.append(btn('', 'MUSCLES · 4 SEM. ›', () => open('body')));
+      const body = btn('inline-body', null, () => open('body'), 'Voir les muscles travaillés');
+      window.heritageMuscles?.render(body, all, () => {}, true);
+      right.append(body);
+      grid.append(left, right);
+      box.append(head, grid);
+    });
+  }
+  new MutationObserver(inline).observe(document.body, { attributes: true, attributeFilter: ['data-view', 'data-progress-tab'] });
+  window.addEventListener('heritage-saved', inline);
+  window.addEventListener('resize', inline);
+  inline();
 
   document.addEventListener('click', e => {
     if (e.target.closest('#openStats')) open();
