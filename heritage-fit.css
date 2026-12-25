@@ -182,7 +182,7 @@ html.screen-stretch .month-picker-overlay{bottom:auto!important;height:var(--scr
 html body[data-view="training"].session-selected #workoutPanel #save[hidden]{display:none!important}
 
 /* Bannière photo : affichée en entier, sous la barre d'état */
-html body[data-view="home"] .brand-header{height:auto!important;min-height:0!important;padding:env(safe-area-inset-top) 0 0!important;border:0!important;background:#01162b!important}
+html body[data-view="home"] .brand-header{height:auto!important;min-height:0!important;padding:calc(env(safe-area-inset-top) + 8px) 0 0!important;border:0!important;background:#01162b!important}
 html body .brand-header:before,html body .brand-header:after{display:none!important}
 .brand-banner,.programs-banner{display:block;width:100%;height:auto}
 .brand-banner{max-width:760px;margin:0 auto}
