@@ -112,3 +112,10 @@ html body #homeWeek #homeWeekGrid button.home-month-day .month-day-add{display:n
 @media(max-height:700px){html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > button.home-month-day{padding-bottom:6px!important;gap:0!important}html body #homeWeek #homeWeekGrid button.home-month-day strong{font-size:12px!important}html body #homeWeek #cycleLine{margin-bottom:4px;gap:1px 10px}}
 html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > button.home-month-day > .month-day-add{display:none!important}
 @media(max-height:700px){html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > button.home-month-day{min-height:36px!important;padding:2px 1px 7px!important}html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > button.home-month-day .month-day-number{font-size:11px!important}html body[data-view="home"] #homePanel #homeWeek #homeWeekGrid.home-week-grid > button.home-month-day .month-day-activity{font-size:7px!important;margin:0!important;padding:0!important}}
+html body #homeWeek #homeWeekGrid button.home-month-day{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html body #homeWeek #homeWeekGrid button.home-month-day i.cycle-band.is-stop{right:5px;border-top-right-radius:3px;border-bottom-right-radius:3px}
+html body .x-view .x-card .cycle-choice{display:flex;align-items:center;gap:12px;width:100%;min-height:38px;margin:0 0 6px;padding:0 14px;border:1px solid rgba(255,255,255,.1);border-radius:11px;background:rgba(255,255,255,.04);color:#f4f7fb;font-size:14px;font-weight:600;text-align:left;text-transform:none;letter-spacing:0}
+html body .x-view .x-card .cycle-choice.is-selected{border-color:#f4f7fb}
+html body .x-view .x-card .cycle-choice i{width:16px;height:5px;border-radius:3px;flex:none}
+@media(max-height:700px){html body .x-view .x-card .cycle-choice{min-height:32px;margin-bottom:4px}}
+html body .x-view:has(.cycle-card){z-index:10000}
