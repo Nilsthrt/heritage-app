@@ -240,3 +240,14 @@ html body .month-picker-sheet .month-session-option.is-custom .month-option-icon
 @media (orientation:landscape) and (pointer:coarse) and (max-height:500px) and (min-width:540px){
   html::after{content:"↻\A Tourne ton téléphone\A HÉRITAGE s’utilise en mode portrait";white-space:pre;position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;text-align:center;background:#020b18;color:#f4f7fb;font:800 20px/2 var(--font-body,system-ui);touch-action:none}
 }
+
+/* Aperçu d'une séance avant de la lancer */
+html body[data-view="training"] #dayPicker #days .preview-info{margin:0 0 4px;font-size:13px;opacity:.65}
+html body[data-view="training"] #dayPicker #days .day.preview-row{position:relative;min-height:0;width:100%;margin:0;padding:11px 0 11px 36px!important;border:0!important;border-bottom:1px solid rgba(244,247,251,.13)!important;border-radius:0!important;background:none!important;box-shadow:none!important;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;pointer-events:none}
+html body[data-view="training"] #dayPicker #days .day.preview-row[hidden]{display:none!important}
+html body[data-view="training"] #dayPicker #days .day.preview-row::before{content:attr(data-num);position:absolute;left:4px;top:50%;transform:translateY(-50%);font:800 18px var(--font-display,system-ui);opacity:.45}
+html body[data-view="training"] #dayPicker #days .day.preview-row::after{content:none}
+html body[data-view="training"] #dayPicker #days .day.preview-row strong{font-size:16px;line-height:1.2;letter-spacing:.02em;text-transform:none;white-space:normal}
+html body[data-view="training"] #dayPicker #days .day.preview-row small{margin:0;font-size:12.5px;opacity:.6;text-align:left}
+html body[data-view="training"] #dayPicker #days .preview-start{width:100%;min-height:52px;margin:14px 0 0;border:0;border-radius:14px;background:#f4f7fb;color:#071224;font:800 14px var(--font-body,system-ui);letter-spacing:.1em}
+@media(max-height:700px){html body[data-view="training"] #dayPicker #days .day.preview-row{padding-top:6px!important;padding-bottom:6px!important}html body[data-view="training"] #dayPicker #days .preview-start{min-height:44px;margin-top:8px}}
