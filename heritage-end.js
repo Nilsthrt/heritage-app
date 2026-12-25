@@ -14,8 +14,9 @@
 
   window.heritageEnd = {
     // Le chrono part à l'ouverture de la séance et reste enregistré si l'on quitte l'application.
-    start(key) { const t = read(); if (!t[key] || Date.now() - t[key] > 5 * HOUR) { t[key] = Date.now(); write(t); } },
-    cancel(key) { const t = read(); delete t[key]; write(t); },
+    pause(key) { const t = read(); if (t[key]) { t['pause:' + key] = Date.now() - t[key]; delete t[key]; write(t); } },
+    start(key) { const t = read(); const held = t['pause:' + key]; if (held != null) { t[key] = Date.now() - held; delete t['pause:' + key]; write(t); } if (!t[key] || Date.now() - t[key] > 5 * HOUR) { t[key] = Date.now(); write(t); } },
+    cancel(key) { const t = read(); delete t[key]; delete t['pause:' + key]; write(t); },
     // Minutes écoulées, ou rien si le départ remonte à trop longtemps pour être fiable.
     stop(key) { const t = read(), from = t[key]; this.cancel(key); return from && Date.now() - from < 6 * HOUR ? Math.max(1, Math.round((Date.now() - from) / 60000)) : null; },
     summary(entry) {

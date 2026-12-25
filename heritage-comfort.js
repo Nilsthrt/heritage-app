@@ -1,7 +1,7 @@
 // Confort en séance : carillon de fin de repos et écran maintenu allumé, réglables dans Réglages.
 (function () {
   const KEY = 'heritage-prefs-v1';
-  let prefs = { sound: true, awake: true };
+  let prefs = { sound: true, awake: true, volume: 40 };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) {} };
 
@@ -18,19 +18,26 @@
   }
   ['touchend', 'click'].forEach(t => document.addEventListener(t, unlock, { capture: true, passive: true }));
   // Sons synthétisés. Bambou : note boisée (partiels d'un tube frappé) + petit claquement sec.
+  // Volume réglable : 40 correspond au niveau d'origine, 100 à deux fois et demie plus fort.
+  let bus = null;
+  function out(c) {
+    if (!bus || bus.context !== c) { bus = c.createGain(); const limit = c.createDynamicsCompressor(); bus.connect(limit).connect(c.destination); }
+    bus.gain.value = Math.max(10, Math.min(100, Number(prefs.volume) || 40)) / 40;
+    return bus;
+  }
   function bamboo(c, at, freq, vol) {
     const t = c.currentTime + 0.02 + at;
     [[1, 1, .32], [2.76, .38, .09], [5.4, .14, .04]].forEach(([ratio, level, len]) => {
       const o = c.createOscillator(), g = c.createGain();
       o.type = 'sine'; o.frequency.setValueAtTime(freq * ratio * 1.03, t); o.frequency.exponentialRampToValueAtTime(freq * ratio, t + .03);
       g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol * level, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + len);
-      o.connect(g).connect(c.destination); o.start(t); o.stop(t + len + .05);
+      o.connect(g).connect(out(c)); o.start(t); o.stop(t + len + .05);
     });
     const n = c.createBuffer(1, Math.ceil(c.sampleRate * .02), c.sampleRate), d = n.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3;
     const src = c.createBufferSource(), band = c.createBiquadFilter(), g = c.createGain();
     src.buffer = n; band.type = 'bandpass'; band.frequency.value = freq * 3; band.Q.value = 1.5; g.gain.value = vol * .5;
-    src.connect(band).connect(g).connect(c.destination); src.start(t);
+    src.connect(band).connect(g).connect(out(c)); src.start(t);
   }
   const SOUNDS = {
     bambou: ['Bambou', c => bamboo(c, 0, 587, .34)],
@@ -42,7 +49,7 @@
       const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at;
       o.type = 'sine'; o.frequency.value = freq;
       g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.22, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + 1.1);
-      o.connect(g).connect(c.destination); o.start(t); o.stop(t + 1.2);
+      o.connect(g).connect(out(c)); o.start(t); o.stop(t + 1.2);
     })]
   };
   if (!SOUNDS[prefs.tone]) prefs.tone = 'bambou';
@@ -96,6 +103,13 @@
   const label = () => { pick.innerHTML = '<span>Choix du son</span><strong></strong>'; pick.querySelector('strong').textContent = SOUNDS[prefs.tone][0] + ' ›'; };
   label(); pick.onclick = () => chooser(label);
   box.children[0].after(pick);
+  const level = document.createElement('label'); level.className = 'comfort-volume';
+  const text = document.createElement('span'), slider = document.createElement('input');
+  text.textContent = 'Volume de la sonnerie'; slider.type = 'range'; slider.min = '10'; slider.max = '100'; slider.step = '5'; slider.value = prefs.volume; slider.setAttribute('aria-label', 'Volume de la sonnerie');
+  slider.oninput = () => { prefs.volume = Number(slider.value); save(); };
+  // Au relâchement, on fait entendre le niveau choisi (même si le son est coupé).
+  slider.onchange = () => { const keep = prefs.sound; prefs.sound = true; unlock(); chime(); prefs.sound = keep; };
+  level.append(text, slider); pick.after(level);
   const panel = document.getElementById('profilePanel');
   panel?.querySelector('.backup-box')?.before(box);
 
