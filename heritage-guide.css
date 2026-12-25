@@ -1,0 +1,49 @@
+/* HÉRITAGE — Guide lisible */
+html body[data-view="guide"] .cycle-banner .cycle-kicker{color:#e2c994}
+html body[data-view="guide"] :is(#techniquesPanel,#rulesPanel) > h2{display:inline-block!important;width:auto!important;padding:0!important;margin:0 0 6px!important;border:0!important;background:none!important}
+html body[data-view="guide"] :is(#techniquesPanel,#rulesPanel) > h2::before{display:none!important}
+html body[data-view="guide"] :is(#techniquesPanel,#rulesPanel) > h2::after{content:""!important;display:block!important;position:static!important;width:100%!important;height:4px!important;margin:8px 0 0!important;border:0!important;background:linear-gradient(90deg,#1f5fd0 33.3%,#fff 33.3% 66.6%,#e63946 66.6%)!important;transform:none!important}
+html body[data-view="guide"] #techniques .guide-row{display:flex;align-items:center;gap:10px;width:100%;min-height:68px;margin:0;padding:10px 2px;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.1);border-radius:0;color:#f4f7fb;text-align:left;text-transform:none;letter-spacing:0}
+#techniques .guide-row span{flex:1;min-width:0}
+#techniques .guide-row b{display:block;font-size:17px;text-transform:uppercase;letter-spacing:.03em}
+#techniques .guide-row small{display:block;margin-top:5px;font-size:13px;line-height:1.35;font-weight:500;color:#9fb0c9}
+#techniques .guide-row em{font-style:normal;font-size:28px;color:#91a1bc}
+.guide-rule{padding:12px 2px;border-bottom:1px solid rgba(255,255,255,.1)}
+.guide-rule b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#e2c994}
+.guide-rule p{margin:6px 0 0!important;font-size:15px;line-height:1.4;color:#f4f7fb}
+.tech-track{flex:1 1 0;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.tech-track::-webkit-scrollbar{display:none}
+.tech-slide{flex:0 0 100%;min-width:0;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.tech-slide h3{align-self:flex-start;margin:6px 0 0;font-size:28px;line-height:1.1;text-transform:uppercase}
+.tech-slide .tricolore{flex:0 0 4px;width:110px;background:linear-gradient(90deg,#1f5fd0 33.3%,#fff 33.3% 66.6%,#e63946 66.6%)}
+.tech-principle{margin:2px 0 6px;font-size:17px;line-height:1.4;color:#cfd9ea}
+.tech-slide small{display:block;font-size:10px;letter-spacing:.14em;color:#7f93af}
+.tech-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.tech-steps li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:13px;background:rgba(255,255,255,.06);font-size:15px;line-height:1.3}
+.tech-steps b{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#f4f7fb;color:#071224;font-size:13px}
+.tech-box{padding:10px 12px;border-radius:13px;border:1px solid rgba(255,255,255,.12)}
+.tech-box p{margin:5px 0 0;font-size:14px;line-height:1.35}
+.tech-nav{display:grid;grid-template-columns:58px 1fr;gap:8px;height:48px}
+.body-screen.tech-screen .tech-nav button:first-child{font-size:26px;border-radius:13px;background:rgba(255,255,255,.07)}
+@media(max-height:700px){
+ html body[data-view="guide"] #techniques .guide-row{min-height:52px;padding:6px 2px}
+ #techniques .guide-row b{font-size:14px}#techniques .guide-row small{font-size:11px;margin-top:2px}
+ .guide-rule{padding:8px 2px}.guide-rule p{font-size:13px}
+ .tech-slide{gap:5px}.tech-slide h3{font-size:20px;margin:0}.tech-principle{font-size:13px;margin:0}
+ .tech-steps{gap:3px}.tech-steps li{padding:5px 8px;font-size:12px;gap:8px}.tech-steps b{flex-basis:20px;height:20px;font-size:11px}
+ .tech-box{padding:5px 9px}.tech-box p{margin-top:2px;font-size:12px}.tech-nav{height:40px}
+}
+/* En-tête resserré : les six techniques tiennent sur la première page */
+html body[data-view="guide"] .cycle-banner{padding-top:14px!important;padding-bottom:14px!important;min-height:0!important}
+html body[data-view="guide"] .cycle-banner .cycle-mark{display:none!important}
+html body[data-view="guide"] #techniques .guide-row{min-height:60px;padding:7px 2px}
+#techniques .guide-row b{font-size:16px}#techniques .guide-row small{font-size:12px;margin-top:3px}
+@media(max-height:700px){
+ html body[data-view="guide"] .cycle-banner{padding:8px 14px!important;margin-bottom:6px!important}
+ html body[data-view="guide"] .cycle-banner .cycle-name{font-size:26px!important;margin:2px 0!important;line-height:1.1!important}
+ html body[data-view="guide"] .cycle-banner .cycle-caption{font-size:11px!important;margin:0!important}
+ html body[data-view="guide"] #openPlan{min-height:36px!important;height:36px!important;margin-bottom:6px!important;padding:0!important}
+ html body[data-view="guide"] :is(#techniquesPanel,#rulesPanel) > h2{font-size:15px!important}
+ html body[data-view="guide"] #techniques .guide-row{min-height:44px;padding:4px 2px}
+ #techniques .guide-row b{font-size:13px}#techniques .guide-row small{display:none}
+}

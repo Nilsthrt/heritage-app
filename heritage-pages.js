@@ -84,7 +84,7 @@
       const items = $$('#days > .day');
       paginate('programs-' + items.length + (items[1] ? items[1].textContent : ''), main, items.map(el => [el]));
     } else if (view === 'guide') {
-      paginate('guide', main, $$('#techniques > details, #rules > details').map(el => [el]),
+      paginate('guide', main, $$('#techniques > *, #rules > *').map(el => [el]),
         $$('#techniquesPanel, #rulesPanel'));
     } else if (view === 'history') {
       const editor = document.querySelector('#history .history-edit-items');
