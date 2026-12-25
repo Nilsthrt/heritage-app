@@ -143,3 +143,19 @@ html body #exercises .exercise-slide .entry-set-row td button{height:34px!import
 html body #exercises .exercise-slide .ex-stats{margin:6px 0;padding:6px 4px}
 html body #exercises .exercise-slide .rest-inline button.rest-play,html body #exercises .exercise-slide .rest-inline button.rest-reset,html body #exercises .exercise-slide .rest-inline button.rest-quick{min-height:32px}
 @media(max-height:700px){html body[data-view="training"].session-selected #exercises .exercise-slide .rest-inline .rest-timer-display{font-size:32px!important}html body[data-view="training"].session-selected #exercises .exercise-slide .entry-set-row input[type="text"],html body[data-view="training"].session-selected #exercises .exercise-slide .entry-set-row input[inputmode],html body #exercises .exercise-slide .entry-set-row td button{height:22px!important;min-height:22px!important}html body #exercises .exercise-slide .ex-stats{margin:2px 0;padding:2px}html body #exercises .exercise-slide .rest-inline button.rest-play,html body #exercises .exercise-slide .rest-inline button.rest-reset,html body #exercises .exercise-slide .rest-inline button.rest-quick{min-height:24px}}
+/* Running en cartes */
+html body #exercises .run-screen{display:flex;flex-direction:column;gap:10px;width:100%}
+html body #exercises .run-card{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:14px 10px;background:#0c1525;border:1px solid #182438;border-radius:16px}
+html body #exercises .run-card small,html body #exercises .run-stats small{color:#8fa3bf;font-size:10px;font-weight:800;letter-spacing:.14em}
+html body #exercises .run-value{display:flex;align-items:baseline;justify-content:center;gap:6px;width:100%}
+html body #exercises .run-value input{width:100%;min-width:0;height:44px;margin:0!important;padding:0!important;border:0!important;background:transparent!important;color:#fff;font-size:30px!important;font-weight:900;text-align:center}
+html body #exercises .run-value input::placeholder{color:#3d4b63}
+html body #exercises .run-value em{color:#8fa3bf;font-size:13px;font-style:normal;font-weight:700}
+html body #exercises .run-value em:empty{display:none}
+html body #exercises .run-card.is-main{padding:18px 10px}
+html body #exercises .run-card.is-main input{width:200px;height:84px;font-size:72px!important;line-height:1}
+html body #exercises .run-card.is-main::after{content:"";width:54px;height:3px;border-radius:2px;background:linear-gradient(90deg,#1f5fd0 33%,#fff 33% 66%,#e0344a 66%)}
+html body #exercises .run-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html body #exercises .run-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:10px 4px;background:#0c1525;border:1px solid #182438;border-radius:16px;text-align:center}
+html body #exercises .run-stats strong{display:block;margin-top:3px;font-size:15px;color:#f4f7fb}
+@media(max-height:700px){html body #exercises .run-screen{gap:6px}html body #exercises .run-card,html body #exercises .run-card.is-main{padding:6px}html body #exercises .run-card.is-main input{height:50px;font-size:42px!important}html body #exercises .run-value input{height:32px;font-size:22px!important}html body #exercises .run-stats{padding:5px 2px}}
