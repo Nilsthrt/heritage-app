@@ -603,7 +603,9 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
   <link rel="stylesheet" href="./heritage-refresh.css?v=2">
   <link rel="stylesheet" href="./heritage-ui-v3.css?v=28">
 <link rel="stylesheet" href="./heritage-calendar.css?v=12">
-<link rel="stylesheet" href="./heritage-fit.css?v=17">
+<link rel="stylesheet" href="./heritage-fit.css?v=18">
+<link rel="stylesheet" href="./heritage-exos.css?v=1">
+<script defer src="./heritage-exos.js?v=1"></script>
 <link rel="stylesheet" href="./heritage-end.css?v=2">
 <link rel="stylesheet" href="./heritage-guide.css?v=1">
 <link rel="stylesheet" href="./heritage-session.css?v=3">
@@ -788,7 +790,7 @@ function renderDays(){
   // Aperçu : la liste des exercices, la séance (et son chrono) ne démarre qu'au bouton.
   const w=DATA.p[openSession],week=currentWeek(program),key=openSession;
   const info=document.createElement('p');info.className='preview-info';info.textContent=w[3].length+' exercices'+(program.weeks>1?' · Semaine '+(week+1)+'/'+program.weeks:'');box.append(info);
-  w[3].forEach((ex,i)=>{const row=button('preview-row',ex[0],ex[5]?.[week]||ex[1],null);row.dataset.num=i+1});
+  w[3].forEach((ex,i)=>{const row=button('preview-row',ex[0],ex[5]?.[week]||ex[1],null);row.dataset.num=i+1;window.heritageExos?.decorate(row,ex[0])});
   const go=document.createElement('button');go.type='button';go.className='preview-start';go.textContent='COMMENCER LA SÉANCE';go.onclick=()=>start(key);box.append(go);
   return;
  }
