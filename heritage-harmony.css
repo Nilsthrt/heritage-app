@@ -87,9 +87,7 @@ html body #exercises .exercise-slide .rest-inline .rest-time{flex:0 0 100%;align
 html body[data-view="training"].session-selected #exercises .exercise-slide .rest-inline .rest-timer-display{font-size:clamp(46px,13dvh,108px)!important;font-weight:900;line-height:1;letter-spacing:0;font-variant-numeric:tabular-nums}
 html body #exercises .exercise-slide .rest-inline .rest-play{flex:1;width:auto}
 html body #exercises .exercise-slide .rest-inline .rest-reset,html body #exercises .exercise-slide .rest-inline .rest-quick{width:72px}
-html body #exercises .exercise-slide .rest-inline.running{background:#1f4fbf;border-color:#6f9bff}
-html body #exercises .exercise-slide .rest-inline.running small{color:#fff}
-html body #exercises .exercise-slide .rest-inline:has(.finished){background:#1f7a46;border-color:#6fe39b}
+html body #exercises .exercise-slide .rest-inline.ending{background:#c62f3b;border-color:#ff7b84}
 html body #exercises .exercise-slide .rest-inline .rest-timer-display.finished{color:#fff}
 @media(max-height:700px){html body #exercises .exercise-slide .rest-inline{padding:2px 8px 4px}html body[data-view="training"].session-selected #exercises .exercise-slide .rest-inline .rest-timer-display{font-size:40px!important}html body #exercises .exercise-slide .rest-inline button.rest-play,html body #exercises .exercise-slide .rest-inline button.rest-reset,html body #exercises .exercise-slide .rest-inline button.rest-quick{min-height:28px}}
 html body #exercises .exercise-slide .rest-inline{margin-top:4px;padding:2px 8px 6px}

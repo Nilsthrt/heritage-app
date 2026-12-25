@@ -859,7 +859,7 @@ function buildRestTimer(ex,section){
  const selectedDuration=()=>Math.max(1,Math.min(3600,(Number(minutes.value)||0)*60+(Number(seconds.value)||0)));
  const syncDuration=()=>{let m=Math.max(0,Math.min(60,Math.floor(Number(minutes.value)||0)));let sec=Math.max(0,Math.min(59,Math.floor(Number(seconds.value)||0)));minutes.value=m;seconds.value=sec;return m*60+sec;};
  const state={remaining:initialSeconds,endAt:0,interval:null,running:false};
- const render=()=>{time.textContent=formatTimer(state.remaining);start.textContent=state.running?'Ⅱ':'▶';wrap.classList.toggle('running',state.running);};
+ const render=()=>{time.textContent=formatTimer(state.remaining);start.textContent=state.running?'Ⅱ':'▶';wrap.classList.toggle('ending',state.running&&state.remaining>0&&state.remaining<=5);};
  const stop=()=>{if(state.interval)clearInterval(state.interval);state.interval=null;state.running=false;};
  const tick=()=>{state.remaining=Math.max(0,(state.endAt-Date.now())/1000);if(state.remaining<=0){state.remaining=0;stop();time.classList.add('finished');if(wrap.isConnected&&Date.now()-state.endAt<3000)window.heritageComfort?.chime();if(navigator.vibrate)navigator.vibrate([180,100,180]);}render();};
  const changeDuration=()=>{const n=syncDuration();state.remaining=n||60;stop();time.classList.remove('finished');render();};
