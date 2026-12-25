@@ -35,7 +35,16 @@
 
   let root, body, title, back, draft, filter = 'TOUS', query = '', page = 0;
 
-  function close() { root?.remove(); root = null; }
+  // Une séance déjà créée s'enregistre d'elle-même à chaque retour ou fermeture.
+  function keep() {
+    if (!root || !draft?.id || !draft.exercises.length) return;
+    const data = read(), old = data.sessions[draft.id];
+    if (!old || old.deleted) return;
+    const next = { ...old, name: draft.name.trim() || old.name, exercises: draft.exercises.map(e => ({ ...e, reps: String(e.reps).trim() || '8-12' })) };
+    if (JSON.stringify(next) === JSON.stringify(old)) return;
+    data.sessions[draft.id] = next; write(data);
+  }
+  function close() { keep(); root?.remove(); root = null; draft = null; }
   function screen(name, onBack) { title.textContent = name; back.onclick = onBack; body.replaceChildren(); }
   function open() {
     close();
@@ -47,19 +56,44 @@
   const saved = () => Object.entries(read().sessions).filter(([, s]) => !s.deleted);
   function create() { draft = { id: null, name: '', exercises: [] }; filter = 'TOUS'; query = ''; page = 0; pick(); }
   function launch(id) { close(); window.heritageStart(id); }
+  const edit = id => { const s = read().sessions[id]; draft = { id, name: s.name, exercises: s.exercises.map(e => ({ ...e })) }; filter = 'TOUS'; query = ''; page = 0; };
+
+  // Contenu d'une séance : retirer, ajouter, régler, puis lancer.
+  function view(id, at = 0) {
+    edit(id);
+    screen(draft.name.toUpperCase(), () => home());
+    const all = draft.exercises, size = innerHeight < 700 ? 5 : 8, pages = Math.max(1, Math.ceil(all.length / size));
+    at = Math.max(0, Math.min(at, pages - 1));
+    const list = h('div', 'custom-list');
+    all.slice(at * size, at * size + size).forEach((ex, k) => {
+      const i = at * size + k, row = h('div', 'custom-saved custom-exo');
+      const go = btn('custom-go', null, () => settings(i), 'Régler ' + ex.name);
+      go.append(h('b', '', ex.name), h('small', '', ex.sets + ' × ' + ex.reps + ' · repos ' + restText(ex.rest)));
+      row.append(go, btn('custom-del', '×', () => {
+        if (all.length === 1) { alert('Une séance garde au moins un exercice. Ajoutes-en un autre, ou supprime la séance.'); return; }
+        if (!confirm('Retirer « ' + ex.name + ' » de la séance ?')) return;
+        draft.exercises.splice(i, 1); keep(); view(id, at);
+      }, 'Retirer ' + ex.name));
+      list.append(row);
+    });
+    body.append(list);
+    if (pages > 1) body.append(pager(at, pages, p => view(id, p)));
+    body.append(btn('custom-import-open', '+ AJOUTER UN EXERCICE', pick), btn('body-primary custom-main', 'COMMENCER LA SÉANCE', () => launch(id)));
+  }
 
   // Mes séances enregistrées
   function home(at = 0) {
+    draft = null;
     screen('MES SÉANCES', close);
     const all = saved(), size = innerHeight < 700 ? 6 : 8, pages = Math.max(1, Math.ceil(all.length / size));
     at = Math.min(at, pages - 1);
     const list = h('div', 'custom-list');
     all.slice(at * size, at * size + size).forEach(([id, s]) => {
       const row = h('div', 'custom-saved');
-      const go = btn('custom-go', null, () => launch(id), 'Commencer ' + s.name);
+      const go = btn('custom-go', null, () => view(id), 'Ouvrir ' + s.name);
       go.append(h('b', '', s.name), h('small', '', s.exercises.length + (s.exercises.length > 1 ? ' exercices' : ' exercice')));
       row.append(go,
-        btn('', '✎', () => { draft = { id, name: s.name, exercises: s.exercises.map(e => ({ ...e })) }; filter = 'TOUS'; query = ''; page = 0; pick(); }, 'Modifier ' + s.name),
+        btn('', '✎', () => view(id), 'Modifier ' + s.name),
         btn('', '×', () => { if (!confirm('Supprimer la séance « ' + s.name + ' » ? L’historique est conservé.')) return; const d = read(); d.sessions[id].deleted = true; if (write(d)) home(at); }, 'Supprimer ' + s.name));
       list.append(row);
     });
@@ -112,7 +146,7 @@
     return list.sort((a, b) => a.name.localeCompare(b.name, 'fr'));
   }
   function pick() {
-    screen('EXERCICES', () => saved().length ? home() : close());
+    screen('EXERCICES', () => { if (draft.id) { keep(); view(draft.id); } else saved().length ? home() : close(); });
     const search = input(query, 'Chercher ou ajouter un exercice', 'Chercher ou ajouter un exercice', v => { query = v; page = 0; if (v.trim()) select('TOUS'); fill(); });
     search.className = 'custom-search';
     const bar2 = h('div', 'custom-searchbar'), clear = btn('custom-clear', '×', () => { query = search.value = ''; page = 0; fill(); search.focus(); }, 'Effacer la recherche');
@@ -122,10 +156,10 @@
     const chips = h('div', 'body-ranges custom-filters');
     FILTERS.forEach(f => chips.append(btn(f === filter ? 'is-on' : '', f, () => { select(f); query = search.value = ''; page = 0; fill(); })));
     const list = h('div', 'custom-list custom-pick'), nav = h('div', 'custom-nav-pages');
-    const next = btn('body-primary custom-main', '', () => { if (draft.exercises.length) settings(0); });
+    const next = btn('body-primary custom-main', '', () => { if (!draft.exercises.length) return; if (draft.id) { keep(); view(draft.id); } else settings(0); });
     body.append(btn('custom-import-open', 'IMPORTER UNE SÉANCE', () => importer(pick)), bar2, chips, list, nav, next);
     const chosen = name => draft.exercises.findIndex(e => e.name === name);
-    const count = () => { const n = draft.exercises.length; next.textContent = n ? 'RÉGLER ' + n + (n > 1 ? ' EXERCICES' : ' EXERCICE') : 'COCHE TES EXERCICES'; next.disabled = !n; };
+    const count = () => { const n = draft.exercises.length; next.textContent = n ? (draft.id ? 'ENREGISTRER ' : 'RÉGLER ') + n + (n > 1 ? ' EXERCICES' : ' EXERCICE') : 'COCHE TES EXERCICES'; next.disabled = !n; };
     const toggle = name => { const i = chosen(name); if (i < 0) draft.exercises.push({ name, sets: 3, reps: '8-12', rest: 120, tempo: '', note: '' }); else draft.exercises.splice(i, 1); fill(); };
     function fill() {
       const q = plain(query), all = catalog();
@@ -166,7 +200,7 @@
 
   // Étape 2 : un exercice par écran, puis le nom de la séance
   function settings(start) {
-    screen('RÉGLAGES', pick);
+    screen('RÉGLAGES', () => { if (draft.id) { keep(); view(draft.id); } else pick(); });
     const progress = h('div', 'custom-progress'), count = h('span'), bar = h('div', 'plan-like-bar'), fill = h('span');
     bar.append(fill); progress.append(count, bar);
     const track = h('div', 'custom-track'), nav = h('div', 'custom-footer');
@@ -207,7 +241,7 @@
     let at = start;
     const prev = btn('custom-prev', '‹', () => goTo(at - 1), 'Précédent'), next = btn('body-primary', 'SUIVANT', () => goTo(at + 1));
     const go = btn('body-primary', 'COMMENCER LA SÉANCE', () => { const id = save(); if (id) launch(id); });
-    const later = btn('custom-later', 'ENREGISTRER POUR PLUS TARD', () => { if (save()) home(); });
+    const later = btn('custom-later', draft.id ? 'ENREGISTRER' : 'ENREGISTRER POUR PLUS TARD', () => { const id = save(); if (id) view(id); });
     const line = h('div', 'custom-line'); line.append(prev, next, go); nav.append(line, later);
     const update = () => {
       const end = at === total;
