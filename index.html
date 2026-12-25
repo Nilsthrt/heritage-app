@@ -1425,24 +1425,37 @@ function bathBox(key){
  const bath=findBath(key);input.checked=!!bath;temp.value=show(bath?.temp);min.value=show(bath?.min);
  const sync=()=>{fields.hidden=!input.checked;box.classList.toggle('is-active',input.checked)};
  const store=()=>saveBath(key,input.checked?{temp:parse(temp.value),min:parse(min.value)}:null);
- input.onchange=()=>{if(!store())input.checked=!input.checked;sync();renderHomeMonth();if(input.checked)temp.focus()};
+ input.onchange=()=>{if(!store())input.checked=!input.checked;smoothSheet(box.closest('.month-picker-sheet'),sync);renderHomeMonth()};
  // Un champ vidé par le toucher mais pas encore retapé garde sa valeur enregistrée.
  temp.oninput=min.oninput=()=>{const saved=findBath(key)||{};saveBath(key,{temp:temp===document.activeElement?parse(temp.value):saved.temp??null,min:min===document.activeElement?parse(min.value):saved.min??null})};
  sync();box.append(toggle,fields);typingZone(box);return box;
 }
+// La fiche du jour glisse d'une position à l'autre au lieu de sauter.
+function smoothSheet(sheet,change){
+ if(!sheet||!sheet.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){change();return}
+ const top=()=>sheet.getBoundingClientRect().top;
+ const kids=()=>new Map([...sheet.children].filter(el=>el.offsetParent).map(el=>[el,el.getBoundingClientRect().top-top()]));
+ const from=top(),before=kids();
+ change();
+ const options={duration:320,easing:'cubic-bezier(.22,.8,.24,1)'},move=(el,y)=>{if(Math.abs(y)>1)el.animate([{transform:'translateY('+y+'px)'},{transform:'none'}],options)};
+ move(sheet,from-top());
+ kids().forEach((y,el)=>{if(before.has(el))move(el,before.get(el)-y);else el.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],options)});
+}
 // Saisie au clavier : la fiche se cale en haut AVANT l'ouverture du clavier, et reste entière (on peut la faire glisser).
 function typingZone(box){
  const raise=()=>{
-  const overlay=box.closest('.month-picker-overlay');if(!overlay)return;
-  overlay.classList.add('is-typing');
-  const sheet=overlay.querySelector('.month-picker-sheet');sheet.scrollTop=0;
-  const over=box.getBoundingClientRect().bottom-Math.min(window.visualViewport?.height||innerHeight,innerHeight*.52);
-  if(over>0)sheet.scrollTop+=over;
+  const overlay=box.closest('.month-picker-overlay');if(!overlay||overlay.classList.contains('is-typing'))return;
+  const sheet=overlay.querySelector('.month-picker-sheet');
+  smoothSheet(sheet,()=>{
+   overlay.classList.add('is-typing');sheet.scrollTop=0;
+   const over=box.getBoundingClientRect().bottom-Math.min(window.visualViewport?.height||innerHeight,innerHeight*.52);
+   if(over>0)sheet.scrollTop+=over;
+  });
  };
  const isField=el=>el?.matches?.('.month-picker-sheet input[type=text]');
  box.addEventListener('touchend',e=>{if(isField(e.target)&&e.target!==document.activeElement){e.preventDefault();raise();e.target.focus({preventScroll:true})}});
  box.addEventListener('focusin',e=>{if(isField(e.target)){raise();setTimeout(()=>window.scrollTo(0,0),300)}});
- box.addEventListener('focusout',()=>setTimeout(()=>{if(!isField(document.activeElement))box.closest('.month-picker-overlay')?.classList.remove('is-typing')},150));
+ box.addEventListener('focusout',()=>setTimeout(()=>{const overlay=box.closest('.month-picker-overlay');if(overlay?.classList.contains('is-typing')&&!isField(document.activeElement))smoothSheet(overlay.querySelector('.month-picker-sheet'),()=>overlay.classList.remove('is-typing'))},150));
 }
 // Course du jour : distance, temps et allure saisis directement depuis le calendrier.
 const findRun=key=>history.find(s=>historyDateKey(s.date)===key&&isRecordedRunningSession(s));
@@ -1529,8 +1542,7 @@ function openMonthSessionPicker(key,date){
   current.running=runningInput.checked;
   if(!saveMonthAssignment(key,current)){runningInput.checked=!runningInput.checked;current.running=runningInput.checked;return;}
   renderHomeMonth();updateRunningToggleState();
-  runFields.hidden=!runningInput.checked;
-  if(runningInput.checked)runFields.querySelector('input').focus();
+  smoothSheet(sheet,()=>{runFields.hidden=!runningInput.checked});
  });
  const grid=document.createElement('div');grid.className='month-session-options';
  const icons=muscleIcons();
