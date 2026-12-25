@@ -55,3 +55,12 @@ html body[data-view="training"].session-selected #exercises .exercise-slide .res
 .gym-screen .end-label{font-size:10px;letter-spacing:.16em;color:#7f93af}
 .x-view .x-card .body-primary{min-height:44px;border:0;border-radius:13px;background:#f4f7fb;color:#071224;font-weight:800}
 @media(max-height:700px){.body-screen.gym-screen .end-check{min-height:31px;font-size:13px}}
+
+/* Menu de la séance */
+.x-menu h3{margin-bottom:10px}
+.x-menu button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:48px;margin:0 0 7px;padding:8px 14px;border:0;border-radius:13px;background:rgba(255,255,255,.07);color:#f4f7fb;text-align:left}
+.x-menu button b{font-size:14px}
+.x-menu button small{font-size:11px;font-weight:500;color:#8fa3bf}
+.x-menu button.is-danger b{color:#ff9aa2}
+.x-menu button.is-close{align-items:center;justify-content:center;margin:4px 0 0;background:#f4f7fb;color:#071224}
+.x-line.is-drop{grid-template-columns:78px 1fr 1fr}

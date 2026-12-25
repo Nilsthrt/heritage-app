@@ -14,7 +14,7 @@
   const meta = key => get(META, {})[key] || null;
   const clear = key => { const all = get(META, {}); delete all[key]; set(META, all); };
 
-  function ask(key, go) {
+  function ask(key, go, action = 'DÉMARRER LA SÉANCE') {
     document.querySelector('.gym-screen')?.remove();
     const saved = meta(key), fresh = saved && Date.now() - saved.at < 5 * 3600000, last = get(LAST, {});
     const s = { place: (fresh ? saved.place : last.place) || '', placeNote: (fresh ? saved.placeNote : last.placeNote) || '', form: fresh ? saved.form || 0 : 0, preworkout: !!(fresh && saved.preworkout) };
@@ -32,7 +32,7 @@
     const forms = h('div', 'end-forms');
     FORMS.forEach((text, i) => { const b = check(text, () => { s.form = s.form === i + 1 ? 0 : i + 1; [...forms.children].forEach((x, j) => mark(x, s.form === j + 1)); }); mark(b, s.form === i + 1); forms.append(b); });
     const pre = check('Pre-workout', () => { s.preworkout = !s.preworkout; mark(pre, s.preworkout); }); pre.classList.add('end-pre'); mark(pre, s.preworkout);
-    const start = btn('body-primary gym-start', 'DÉMARRER LA SÉANCE', () => {
+    const start = btn('body-primary gym-start', action, () => {
       const all = get(META, {}); all[key] = { ...s, at: Date.now() }; set(META, all);
       if (s.place) set(LAST, { place: s.place, placeNote: s.placeNote });
       root.remove(); go();
@@ -55,12 +55,12 @@
   const superA = ex => /super\s*-?\s*set\s*A\b/i.test(ex[3] || '');
   const filled = x => !!x && ((x.items || []).some(i => i.load || i.reps) || !!x.partial);
   // Volume des mini-séries (les blocs d'un cluster sont déjà comptés dans les répétitions).
-  const volume = s => !s.extra ? 0 : (s.extra.items || []).reduce((t, i) => t + (s.extra.kind === 'drop' ? num(i.load) * num(i.reps) : s.extra.count ? num(s.load) * num(i.reps) : 0), 0);
+  const volume = s => !s.extra ? 0 : (s.extra.items || []).reduce((t, i) => t + (s.extra.kind === 'drop' ? num(i.load) * num(i.reps) : s.extra.count ? (num(i.load) || num(s.load)) * num(i.reps) : 0), 0);
   function text(s) {
     const x = s.extra; if (!filled(x)) return '';
     const items = (x.items || []).filter(i => i.load || i.reps);
     let out = '';
-    if (items.length) out += ' ' + (x.kind === 'drop' ? '· drop ' + items.map(i => (i.load || '—') + ' kg × ' + (i.reps || '—')).join(', ') : '+ ' + items.map(i => i.reps || '—').join(' + '));
+    if (items.length) out += ' ' + (x.kind === 'drop' ? '· drop ' + items.map(i => (i.load || '—') + ' kg × ' + (i.reps || '—')).join(', ') : '+ ' + items.map(i => (i.load ? i.load + ' kg × ' : '') + (i.reps || '—')).join(' + '));
     if (x.partial) out += ' · ' + x.partial + ' partielles';
     return out;
   }
@@ -98,10 +98,10 @@
     const draw = () => {
       list.replaceChildren();
       for (let k = 0; k < shown; k++) {
-        const line = h('div', 'x-line' + (tech.kind === 'drop' ? ' is-drop' : '')), prev = (before.items || [])[k] || {};
+        const line = h('div', 'x-line is-drop'), prev = (before.items || [])[k] || {};
         const at = () => (items[k] = items[k] || { load: '', reps: '' });
         line.append(h('span', '', tech.unit + ' ' + (k + 1)));
-        if (tech.kind === 'drop') line.append(field(items[k]?.load, prev.load || 'kg', 'decimal', 'Charge palier ' + (k + 1), v => { at().load = v; }));
+        line.append(field(items[k]?.load, prev.load || (tech.kind !== 'drop' && (row._fields.load.value || row._fields.load.placeholder.replace('kg', ''))) || 'kg', 'decimal', 'Charge ' + tech.unit.toLowerCase() + ' ' + (k + 1), v => { at().load = v; }));
         line.append(field(items[k]?.reps, prev.reps || 'reps', 'numeric', 'Répétitions ' + tech.unit.toLowerCase() + ' ' + (k + 1), v => { at().reps = v; }));
         list.append(line);
       }
@@ -117,6 +117,21 @@
   document.addEventListener('click', e => { if (e.target.closest('.nav-item')) { document.querySelector('.gym-screen')?.remove(); document.querySelector('.x-view')?.remove(); } });
   // Secouer le téléphone : l'annulation n'efface plus rien (la fenêtre iOS se désactive dans les Réglages de l'iPhone).
   document.addEventListener('beforeinput', e => { if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') e.preventDefault(); }, true);
+
+  function menu() {
+    document.querySelector('.x-view')?.remove();
+    const api = window.heritageSession; if (!api) return;
+    const view = h('div', 'x-view'), card = h('div', 'x-card x-menu'); view.setAttribute('role', 'dialog'); view.setAttribute('aria-label', 'Options de la séance');
+    const item = (text, hint, fn, cls) => { const b = btn(cls || '', null, () => { view.remove(); fn?.(); }); b.append(h('b', '', text)); if (hint) b.append(h('small', '', hint)); card.append(b); };
+    card.append(h('h3', '', 'Séance'));
+    item('Suspendre la séance', 'Tu la reprends plus tard, chrono en pause', api.suspend);
+    item('Terminer et enregistrer', 'Enregistre ce qui est saisi', api.finish);
+    if (!api.running()) item('Changer de salle', 'Salle, forme, pre-workout', api.changeGym);
+    item('Annuler la séance', 'Efface la saisie en cours', () => { if (confirm('Annuler la séance ? Ce que tu as saisi sera effacé.')) api.cancel(); }, 'is-danger');
+    item('Continuer', '', null, 'is-close');
+    view.append(card); view.onclick = e => { if (e.target === view) view.remove(); }; document.body.append(view);
+  }
+  document.addEventListener('click', e => { if (e.target.closest('.session-more')) menu(); });
 
   window.heritageGym = { ask, meta, clear, placeKey, placeName, technique, superA, attach, volume, text, filled };
 })();

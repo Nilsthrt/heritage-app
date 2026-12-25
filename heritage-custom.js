@@ -9,6 +9,7 @@
   const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn, label) => { const b = h('button', cls, text); b.type = 'button'; b.onclick = fn; if (label) b.setAttribute('aria-label', label); return b; };
   const input = (value, placeholder, label, on) => { const i = h('input'); i.type = 'text'; i.autocomplete = 'off'; i.value = value; i.placeholder = placeholder; i.setAttribute('aria-label', label); i.oninput = () => on(i.value); return i; };
+  const field = (label, control) => { const f = h('label', 'custom-field'); f.append(h('small', '', label), control); return f; };
   const restText = s => s < 60 ? s + ' s' : Math.floor(s / 60) + ' min' + (s % 60 ? ' ' + (s % 60) : '');
   const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   // Propositions : chaque mot tapé doit se retrouver dans le nom ; les noms qui commencent par ces lettres passent devant.
@@ -64,8 +65,13 @@
   function view(id, at = 0) {
     edit(id);
     screen(draft.name.toUpperCase(), () => home());
-    const all = draft.exercises, size = innerHeight < 700 ? 5 : 8, pages = Math.max(1, Math.ceil(all.length / size));
+    const all = draft.exercises, size = innerHeight < 700 ? 4 : 7, pages = Math.max(1, Math.ceil(all.length / size));
     at = Math.max(0, Math.min(at, pages - 1));
+    // Titre modifiable : enregistré dès qu'on quitte le champ.
+    const rename = input(draft.name, 'Nom de la séance', 'Nom de la séance', v => { draft.name = v; });
+    rename.addEventListener('change', () => { if (!rename.value.trim()) rename.value = draft.name = read().sessions[id].name; keep(); title.textContent = draft.name.trim().toUpperCase(); });
+    rename.addEventListener('keydown', e => { if (e.key === 'Enter') rename.blur(); });
+    const named = field('TITRE', rename); named.classList.add('custom-rename'); body.append(named);
     const list = h('div', 'custom-list');
     all.slice(at * size, at * size + size).forEach((ex, k) => {
       const i = at * size + k, row = h('div', 'custom-saved custom-exo');
@@ -214,7 +220,6 @@
       box.append(h('small', '', label), btn('', '−', () => move(-step), 'Moins : ' + label), out, btn('', '+', () => move(step), 'Plus : ' + label));
       return box;
     };
-    const field = (label, control) => { const f = h('label', 'custom-field'); f.append(h('small', '', label), control); return f; };
     draft.exercises.forEach((ex, i) => {
       const slide = h('div', 'custom-slide');
       const two = h('div', 'custom-two');

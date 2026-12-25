@@ -28,3 +28,8 @@ html body #profilePanel .comfort .comfort-tone{display:flex;justify-content:spac
 .sound-view button.is-on::after{content:"✓";float:right;color:#6fb0ff}
 .sound-view .sound-close{margin-top:10px;text-align:center;border:0;background:#f4f7fb;color:#071224;font-size:13px;letter-spacing:.1em}
 @media(max-height:700px){.sound-view button{min-height:44px}html body #profilePanel .comfort .comfort-tone{min-height:36px;font-size:13px}}
+
+.comfort .comfort-volume{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.comfort .comfort-volume input[type=range]{-webkit-appearance:auto;appearance:auto;width:48%;height:28px;margin:0;padding:0;accent-color:#2f6fe0;border:0;background:none}
+.comfort .comfort-volume input[type=range]{min-width:0;border-radius:0;box-shadow:none}
+.comfort .comfort-volume input[type=range]::before{content:none}

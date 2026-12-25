@@ -72,3 +72,6 @@ html body .home-month-day .month-day-activity{overflow:hidden;text-overflow:elli
 .custom-screen .custom-exo .custom-go{display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:8px;align-items:center;text-align:left}
 .custom-screen .custom-exo .exo-mini{grid-row:span 2;width:52px;height:36px;border-radius:8px;background:#0b1a31}
 .custom-screen .custom-exo .exo-mini svg{display:block;width:100%;height:100%}
+
+.custom-screen .custom-rename{display:block;margin:0 0 10px}
+.custom-screen .custom-rename input{width:100%;font-size:16px}
