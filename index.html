@@ -859,7 +859,7 @@ function buildRestTimer(ex,section){
  const selectedDuration=()=>Math.max(1,Math.min(3600,(Number(minutes.value)||0)*60+(Number(seconds.value)||0)));
  const syncDuration=()=>{let m=Math.max(0,Math.min(60,Math.floor(Number(minutes.value)||0)));let sec=Math.max(0,Math.min(59,Math.floor(Number(seconds.value)||0)));minutes.value=m;seconds.value=sec;return m*60+sec;};
  const state={remaining:initialSeconds,endAt:0,interval:null,running:false};
- const render=()=>{time.textContent=formatTimer(state.remaining);start.textContent=state.running?'Ⅱ':'▶';};
+ const render=()=>{time.textContent=formatTimer(state.remaining);start.textContent=state.running?'Ⅱ':'▶';wrap.classList.toggle('running',state.running);};
  const stop=()=>{if(state.interval)clearInterval(state.interval);state.interval=null;state.running=false;};
  const tick=()=>{state.remaining=Math.max(0,(state.endAt-Date.now())/1000);if(state.remaining<=0){state.remaining=0;stop();time.classList.add('finished');if(wrap.isConnected&&Date.now()-state.endAt<3000)window.heritageComfort?.chime();if(navigator.vibrate)navigator.vibrate([180,100,180]);}render();};
  const changeDuration=()=>{const n=syncDuration();state.remaining=n||60;stop();time.classList.remove('finished');render();};
@@ -1011,9 +1011,8 @@ function renderWorkout(){
  const count=document.createElement('span');count.className='exercise-count';
  const bar=document.createElement('div');bar.className='exercise-progress-bar';const fill=document.createElement('span');bar.append(fill);
  const nav=document.createElement('div');nav.className='exercise-nav';
- const prev=document.createElement('button');prev.type='button';prev.className='secondary';prev.textContent='‹';prev.setAttribute('aria-label','Exercice précédent');
- const next=document.createElement('button');next.type='button';next.className='primary';next.textContent='SUIVANT';
- nav.append(prev,next);progress.append(count,bar);box.append(progress,track,nav);
+ const next=document.createElement('button');next.type='button';next.className='primary';next.textContent='VALIDER LA SÉANCE';
+ nav.append(next);progress.append(count,bar);box.append(progress,track,nav);
  if(program){
   const weeks=document.createElement('div');weeks.className='week-chips';
   weekLabels(program).forEach((label,i)=>{const b=document.createElement('button');b.type='button';b.textContent='S'+(i+1);b.classList.toggle('active',phaseSelect.value===label);b.onclick=()=>{if(phaseSelect.value===label)return;saveWorkoutDraft();phaseSelect.value=label;renderWorkout()};weeks.append(b)});
@@ -1064,8 +1063,8 @@ function renderWorkout(){
   track.append(section);slides.push(section);
  });
  function goTo(index){workoutSlideIndex=Math.max(0,Math.min(slides.length-1,index));persistSessionPosition();track.scrollTo({left:slides[workoutSlideIndex].offsetLeft-track.offsetLeft,behavior:'smooth'});updateNav()}
- function updateNav(){count.textContent=(workoutSlideIndex+1)+' / '+slides.length+' exercices';fill.style.width=((workoutSlideIndex+1)/slides.length*100)+'%';prev.disabled=workoutSlideIndex===0;const atEnd=workoutSlideIndex===slides.length-1;next.textContent=atEnd?'VALIDER LA SÉANCE':'SUIVANT';$('save').hidden=true}
- prev.onclick=()=>goTo(workoutSlideIndex-1);next.onclick=()=>workoutSlideIndex===slides.length-1?$('save').click():goTo(workoutSlideIndex+1);
+ function updateNav(){count.textContent=(workoutSlideIndex+1)+' / '+slides.length+' exercices';fill.style.width=((workoutSlideIndex+1)/slides.length*100)+'%';nav.hidden=workoutSlideIndex!==slides.length-1;$('save').hidden=true}
+ next.onclick=()=>$('save').click();
  let scrollFrame=false;track.addEventListener('scroll',()=>{if(scrollFrame)return;scrollFrame=true;requestAnimationFrame(()=>{const center=track.scrollLeft+track.clientWidth/2;let nearest=0,best=Infinity;slides.forEach((slide,i)=>{const d=Math.abs(slide.offsetLeft+slide.offsetWidth/2-center);if(d<best){best=d;nearest=i}});workoutSlideIndex=nearest;persistSessionPosition();updateNav();scrollFrame=false})},{passive:true});
  updateNav();
  const resumeIndex=workoutSlideIndex;requestAnimationFrame(()=>goTo(resumeIndex));
@@ -1780,6 +1779,6 @@ if ("serviceWorker" in navigator) {
 <script src="./heritage-guide.js?v=3" defer></script>
 <script src="./heritage-screen.js?v=1"></script>
 <!-- HÉRITAGE calendar running update -->
-<link rel="stylesheet" href="./heritage-harmony.css?v=3">
+<link rel="stylesheet" href="./heritage-harmony.css?v=4">
 </body>
 </html>
