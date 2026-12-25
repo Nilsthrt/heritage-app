@@ -65,3 +65,47 @@ html body[data-view="guide"] .guide-rule p{margin-top:3px!important;font-size:13
  html body[data-view="guide"] .guide-rule b{font-size:9.5px}
  html body[data-view="guide"] .guide-rule p{margin-top:1px!important;font-size:11px;line-height:1.3}
 }
+
+/* Guide aéré : petits textes, pas de cadre, une règle par ligne */
+html body[data-view="guide"] :is(#techniquesPanel,#rulesPanel){background:none!important;border:0!important;box-shadow:none!important;padding:4px 2px 0!important}
+html body[data-view="guide"] #techniquesPanel > h2{display:none!important}
+html body[data-view="guide"] #rulesPanel > h2{display:block!important;font-family:inherit!important;font-size:12px!important;font-weight:600!important;letter-spacing:.02em!important;line-height:1.4!important;text-transform:none!important;color:#9fb0c9!important;margin:2px 0 12px!important}
+html body[data-view="guide"] #rulesPanel > h2::after{width:36px!important;height:3px!important;margin-top:8px!important}
+html body #guideTabs{gap:6px;margin-bottom:14px}
+html body #guideTabs button{min-height:32px;font-size:10px;background:transparent;border:1px solid rgba(255,255,255,.12);border-radius:99px}
+html body #guideTabs button.is-on{background:#f4f7fb;border-color:#f4f7fb}
+html body[data-view="guide"] #techniques .guide-row{min-height:52px;padding:0 4px;border-bottom:1px solid rgba(255,255,255,.08)}
+html body #techniques .guide-row b{flex:1;font-size:13px;font-weight:700;letter-spacing:.06em}
+html body #techniques .guide-row em{font-size:18px;color:#6f819e}
+.guide-weeks{width:100%;margin:0 0 14px;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.guide-weeks :is(th,td){padding:7px 0;border:0;border-bottom:1px solid rgba(255,255,255,.08);text-align:center;font-size:12px;font-weight:600;color:#f4f7fb;background:none}
+.guide-weeks tr:first-child th{font-size:10px;letter-spacing:.1em;color:#e2c994}
+.guide-weeks th:first-child{width:56px;text-align:left;font-size:10px;font-weight:600;color:#7f93af}
+html body[data-view="guide"] .guide-rule{padding:0;border-bottom:1px solid rgba(255,255,255,.08)}
+html body .guide-rule button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:42px;margin:0;padding:0 4px;border:0;border-radius:0;background:none;box-shadow:none;text-align:left}
+html body[data-view="guide"] .guide-rule button b{font-size:11px;letter-spacing:.1em;color:#dbe4f2}
+.guide-rule em{font-style:normal;font-size:18px;color:#6f819e;transition:transform .15s}
+.guide-rule.is-open em{transform:rotate(90deg)}
+html body[data-view="guide"] .guide-rule p{display:none;margin:0 4px 12px!important;font-size:12.5px;line-height:1.55;color:#aebdd0}
+html body[data-view="guide"] .guide-rule.is-open p{display:block}
+/* Fiches techniques */
+.tech-slide{gap:14px}
+.tech-slide h3{font-size:19px;letter-spacing:.04em}
+.tech-slide .tricolore{flex-basis:3px;width:36px}
+.tech-principle{margin:0;font-size:13.5px;line-height:1.55;color:#aebdd0}
+.tech-steps{gap:0}
+.tech-steps li{padding:10px 2px;border-radius:0;background:none;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px}
+.tech-steps b{flex-basis:20px;height:20px;font-size:10px;background:rgba(255,255,255,.1);color:#f4f7fb}
+.tech-box{padding:0 2px;border:0}
+.tech-box p{font-size:12.5px;line-height:1.5;color:#cfd9ea}
+@media(max-height:700px){
+ html body #guideTabs{gap:4px;margin-bottom:6px}
+ html body #guideTabs button{min-height:27px;font-size:9px}
+ html body[data-view="guide"] #rulesPanel > h2{font-size:10.5px!important;margin:0 0 4px!important}
+ html body[data-view="guide"] #rulesPanel > h2::after{display:none!important}
+ .guide-weeks{margin-bottom:4px}.guide-weeks :is(th,td){padding:3px 0;font-size:10.5px}
+ html body .guide-rule button{min-height:29px}
+ html body[data-view="guide"] .guide-rule p{font-size:11px;line-height:1.35;margin-bottom:6px!important}
+ html body[data-view="guide"] #techniques .guide-row{min-height:40px}
+ .tech-slide{gap:7px}.tech-slide h3{font-size:16px}.tech-principle{font-size:12px}.tech-steps li{padding:5px 2px;font-size:11.5px}.tech-box p{font-size:11px}
+}
