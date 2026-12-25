@@ -1122,6 +1122,11 @@ function openHistoryEditor(index,container){
 function persist(){try{localStorage.setItem('heritage-overreaching-v2',JSON.stringify(history));window.dispatchEvent(new Event('heritage-saved'));return true}catch(e){alert('Enregistrement local impossible sur cet appareil.');return false}}
 
 
+function showExercise(name){
+ const selector=$('progressExercise');
+ if(![...selector.options].some(o=>o.value===name)){const o=document.createElement('option');o.value=name;o.textContent=name;selector.append(o)}
+ selector.value=name;renderDashboard();document.querySelector('.progress-tab[data-progress-tab="exercises"]').click();
+}
 function renderDashboard(){
  const sessions=history.length;
  const volume=history.reduce((n,s)=>n+(s.items||[]).reduce((m,x)=>m+(Array.isArray(x.sets)&&x.sets.length?x.sets.reduce((z,set)=>{const load=numericValue(set.load),reps=numericValue(set.reps);return z+(Number.isFinite(load)&&Number.isFinite(reps)?load*reps:0)+(window.heritageGym?.volume(set)||0)},0):(()=>{const load=numericValue(x.load),reps=numericValue(x.reps);return Number.isFinite(load)&&Number.isFinite(reps)?load*reps:0})()),0),0);
@@ -1131,7 +1136,7 @@ function renderDashboard(){
 // Les quatre mouvements suivis en priorité (toutes leurs variantes), puis les plus lourds des autres.
 const PRIORITY=[['Développé incliné haltères',/^développé incliné haltères/i],['Développé militaire haltères',/^développé (militaire|épaules) haltères/i],['Squat',/^squat /i],['Rowing barre',/^rowing barre/i]];
 const pinned=PRIORITY.map(([name,re])=>{const found=others.filter(r=>re.test(r.name));return {name,best:found.length?Math.max(...found.map(r=>r.best)):null,pinned:true}});
-const records=[...pinned,...others.filter(r=>!PRIORITY.some(([,re])=>re.test(r.name))).slice(0,2)];if(!others.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='Tes records apparaîtront après tes premières séances enregistrées.';recBox.append(empty)}else records.forEach(r=>{const row=document.createElement('div');row.className='record-item'+(r.pinned?' is-pinned':'');const nm=document.createElement('span');nm.textContent=r.name;const val=document.createElement('strong');val.textContent=r.best==null?'—':r.best+' kg';row.append(nm,val);recBox.append(row)});$('statDone').textContent=others.length;const name=selector.value||selector.options[0]?.value;const entries=history.flatMap(s=>(s.items||[]).filter(x=>x.name===name&&String(x.load||'').trim()!=='').map(x=>({date:s.date,load:parseFloat(String(x.load).replace(',','.')),reps:x.reps||'—'}))).filter(x=>Number.isFinite(x.load)).sort((a,b)=>a.date.localeCompare(b.date));
+const records=[...pinned,...others.filter(r=>!PRIORITY.some(([,re])=>re.test(r.name))).slice(0,2)];if(!others.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='Tes records apparaîtront après tes premières séances enregistrées.';recBox.append(empty)}else records.forEach(r=>{const row=document.createElement('button');row.type='button';row.className='record-item'+(r.pinned?' is-pinned':'');const nm=document.createElement('span');nm.textContent=r.name;const found=r.best==null?null:others.filter(o=>r.pinned?PRIORITY.find(p=>p[0]===r.name)[1].test(o.name):o.name===r.name).find(o=>o.best===r.best);const when=found&&exerciseHistory(found.name).find(x=>x.load===r.best);if(when){const d=document.createElement('small');d.textContent=historyDateKey(when.date).split('-').reverse().join('/');nm.append(d);row.onclick=()=>showExercise(found.name)}else row.disabled=true;const val=document.createElement('strong');val.textContent=r.best==null?'—':r.best+' kg'+(found?' ›':'');row.append(nm,val);recBox.append(row)});$('statDone').textContent=others.length;const name=selector.value||selector.options[0]?.value;const entries=history.flatMap(s=>(s.items||[]).filter(x=>x.name===name&&String(x.load||'').trim()!=='').map(x=>({date:s.date,load:parseFloat(String(x.load).replace(',','.')),reps:x.reps||'—'}))).filter(x=>Number.isFinite(x.load)).sort((a,b)=>a.date.localeCompare(b.date));
  const chart=$('progressChart'),list=$('progressList');chart.replaceChildren();list.replaceChildren();
  if(!entries.length){const p=document.createElement('p');p.className='empty';p.textContent='Pas encore de charge enregistrée pour cet exercice. Renseigne tes charges pendant tes séances pour voir ta progression.';chart.append(p);return}
  const vals=entries.map(x=>x.load),min=Math.min(...vals),max=Math.max(...vals),range=Math.max(1,max-min),W=320,H=150,pad=24;
@@ -1616,21 +1621,28 @@ function todayPlan(){
  const name=value==='Repos'?'REPOS':value?monthSessionLabel(value):'';
  return {key,value,name,done};
 }
+// Sans séance planifiée : la suivante dans l'ordre du programme en cours.
+function nextSession(){
+ const today=todayISO(),program=[...PROGRAMS].reverse().find(p=>today>=p.start)||PROGRAMS.find(p=>p.id==='over');
+ const name=k=>removeWeekdayLabels(DATA.p[k][0]).toUpperCase();
+ const last=[...(history||[])].filter(h=>!isRecordedRunningSession(h)).sort((x,y)=>(historyDateKey(y.date)+(y.time||'')).localeCompare(historyDateKey(x.date)+(x.time||''))).find(h=>program.sessions.some(k=>name(k)===removeWeekdayLabels(String(h.title||'')).toUpperCase()));
+ const at=last?program.sessions.findIndex(k=>name(k)===removeWeekdayLabels(String(last.title)).toUpperCase()):-1;
+ return program.sessions[(at+1)%program.sessions.length];
+}
 function renderToday(){
- const b=$('todayStart');if(!b)return;const t=todayPlan();
- const held=suspended();
+ const b=$('todayStart');if(!b)return;const t=todayPlan(),held=suspended();
+ let other=$('todayOther');
+ if(!other){other=document.createElement('button');other.type='button';other.id='todayOther';other.textContent='Choisir une autre séance';b.after(other)}
+ other.hidden=true;
+ other.onclick=()=>openMonthSessionPicker(todayPlan().key,new Date());
  if(held){b.textContent='REPRENDRE LA SÉANCE · '+(held.selected==='RUNNING'?'RUNNING':removeWeekdayLabels(DATA.p[held.selected][0]).toUpperCase());b.onclick=resumeSession;return}
- b.textContent=t.done?'SÉANCE DU JOUR FAITE ✓':t.value==='Repos'?'AUJOURD’HUI : REPOS':t.value?'SÉANCE DU JOUR · '+t.name:'CHOISIR LA SÉANCE DU JOUR';
- b.onclick=()=>{
-  if(t.done||!t.value||t.value==='Repos'){openMonthSessionPicker(t.key,new Date());return}
-  const today=todayISO(),program=[...PROGRAMS].reverse().find(p=>today>=p.start)||PROGRAMS.find(p=>p.id==='over');
-  const key=DATA.p[t.value]?t.value:program.sessions.find(k=>removeWeekdayLabels(DATA.p[k][0]).toUpperCase().startsWith(t.value));
-  setView('training');
-  if(document.body.classList.contains('session-selected'))return;
-  const owner=PROGRAMS.find(p=>p.sessions.includes(key));
-  if(owner){openProgram=owner.id;openSession=key;renderDays()}
-  else if(t.value==='RUNNING'||key)window.heritageStart(t.value==='RUNNING'?'RUNNING':key);
- };
+ if(t.done||t.value==='Repos'){b.textContent=t.done?'SÉANCE DU JOUR FAITE ✓':'AUJOURD’HUI : REPOS';b.onclick=()=>openMonthSessionPicker(t.key,new Date());return}
+ const today=todayISO(),program=[...PROGRAMS].reverse().find(p=>today>=p.start)||PROGRAMS.find(p=>p.id==='over');
+ const key=!t.value?nextSession():t.value==='RUNNING'?'RUNNING':DATA.p[t.value]?t.value:program.sessions.find(k=>removeWeekdayLabels(DATA.p[k][0]).toUpperCase().startsWith(t.value));
+ if(!key){b.textContent='SÉANCE DU JOUR · '+t.name;b.onclick=()=>openMonthSessionPicker(t.key,new Date());return}
+ b.textContent='▶ DÉMARRER · '+(key==='RUNNING'?'RUNNING':removeWeekdayLabels(DATA.p[key][0]).toUpperCase());
+ other.hidden=false;
+ b.onclick=()=>{setView('training');if(document.body.classList.contains('session-selected'))return;window.heritageStart(key)};
 }
 function renderHomeMonth(){
  renderToday();
@@ -1756,6 +1768,6 @@ if ("serviceWorker" in navigator) {
 <script src="./heritage-guide.js?v=3" defer></script>
 <script src="./heritage-screen.js?v=1"></script>
 <!-- HÉRITAGE calendar running update -->
-<link rel="stylesheet" href="./heritage-harmony.css?v=1">
+<link rel="stylesheet" href="./heritage-harmony.css?v=2">
 </body>
 </html>
