@@ -604,6 +604,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
   <link rel="stylesheet" href="./heritage-ui-v3.css?v=28">
 <link rel="stylesheet" href="./heritage-calendar.css?v=12">
 <link rel="stylesheet" href="./heritage-fit.css?v=14">
+<link rel="stylesheet" href="./heritage-end.css?v=1">
 <link rel="stylesheet" href="./heritage-session.css?v=3">
 <link rel="stylesheet" href="./heritage-body.css?v=3">
 <link rel="stylesheet" href="./heritage-plan.css?v=2">
@@ -961,6 +962,7 @@ function showWeekSuggestions(program,slides){
  });
 }
 function renderWorkout(){
+ if(sessionInProgress&&selected!=='RUNNING')window.heritageEnd?.start(selected);
   const sessionDetails=$('sessionDetails');if(sessionDetails)sessionDetails.open=true;
  setPhases(selected);const program=programOf(selected);
  const box=$('exercises');box.replaceChildren();$('notes').value='';rendered={selected,phase:phaseSelect.value};document.querySelector('main').scrollTop=0;document.querySelector('.session-topbar strong').textContent=selected==='RUNNING'?'RUNNING':removeWeekdayLabels(DATA.p[selected][0]);workoutSlideIndex=Math.max(0,Number((()=>{try{return JSON.parse(localStorage.getItem(SESSION_STATE_KEY)||'{}').exerciseIndex}catch(e){return 0}})())||0);const phaseLabel=phaseSelect.previousElementSibling;
@@ -1048,8 +1050,9 @@ function renderHistory(){
   const p=document.createElement('p');p.textContent=s.kind==='running'?'Distance : '+(s.running?.km||'—')+' km · Temps : '+(s.running?.time||'—')+' · Allure moyenne : '+(s.running?.pace||'—')+' min/km'+(s.notes?'\nNotes : '+s.notes:''):(s.items||[]).map(x=>x.name+' — '+(Array.isArray(x.sets)&&x.sets.length?x.sets.map((set,i)=>'S'+(i+1)+' '+(set.load||'—')+' kg × '+(set.reps||'—')+' reps').join(' | '):(x.load||'—')+' kg · '+(x.reps||'—')+' reps') ).join('\n')+(s.notes?'\nNotes : '+s.notes:'');
   const actions=document.createElement('div');actions.className='history-actions';
   const edit=document.createElement('button');edit.className='secondary';edit.textContent='Modifier cette séance';edit.onclick=()=>openHistoryEditor(index,div);
+  const summary=window.heritageEnd?.summary(s);if(summary)div.dataset.summary=summary;
   const del=document.createElement('button');del.className='secondary';del.textContent='Supprimer';del.onclick=()=>{if(confirm('Supprimer définitivement cette séance ?')){history.splice(index,1);persist();renderHistory()}};
-  actions.append(edit,del);div.append(strong,p,actions);box.append(div);
+  actions.append(edit,del);div.append(strong,p,actions);if(div.dataset.summary){const line=document.createElement('p');line.className='history-summary';line.textContent=div.dataset.summary;strong.after(line)}box.append(div);
  });
  renderDashboard();
 }
@@ -1123,9 +1126,11 @@ $('save').onclick=()=>{
   return {name:DATA.p[selected][3][i][0],load:best.load||'',reps:best.reps||'',note:'',done:filled.length>0&&filled.every(x=>x.done),sets:filled};
  });
  if(!items.some(x=>x.sets.length)){alert('Saisis au moins une série avant de valider la séance.');return;}
- history.push({title:removeWeekdayLabels(DATA.p[selected][0])+(programOf(selected)?' · '+programOf(selected).name:''),date:todayISO(),phase:phaseSelect.value,items,notes:$('notes').value});
+ const entry={title:removeWeekdayLabels(DATA.p[selected][0])+(programOf(selected)?' · '+programOf(selected).name:''),date:todayISO(),phase:phaseSelect.value,items,notes:$('notes').value};
+ entry.duration=window.heritageEnd.stop(selected);
+ history.push(entry);
  if(!persist()){history.pop();return;}
- renderHistory();finishSession();alert('Séance enregistrée sur cet appareil.');
+ renderHistory();finishSession();window.heritageEnd.show(entry,()=>{if(persist())renderHistory()});
 };
 // Sauvegarde : toutes les données dans un fichier, à ranger dans Fichiers / iCloud.
 const BACKUP_DATE_KEY='heritage-last-backup';
@@ -1483,6 +1488,7 @@ function openMonthSessionPicker(key,date){
      const list=document.createElement('ul');sets.forEach((set,i)=>{const li=document.createElement('li');li.textContent='Série '+(i+1)+' : '+(set.load||'—')+' kg × '+(set.reps||'—')+' reps'+(set.done?' · Validée':'')+(set.note?' · '+set.note:'');list.append(li);});exercise.append(list);card.append(exercise);
     });
    }
+   const summary=window.heritageEnd?.summary(session);if(summary){const line=document.createElement('p');line.className='month-day-history-meta';line.textContent=summary;card.append(line);}
    if(session.phase){const phase=document.createElement('p');phase.className='month-day-history-meta';phase.textContent='Phase : '+session.phase;card.append(phase);}
    if(session.notes){const notes=document.createElement('p');notes.className='month-day-history-notes';notes.textContent='Notes : '+session.notes;card.append(notes);}
    detail.append(card);
@@ -1596,7 +1602,7 @@ function updateHomePanel(){
  let progressTab='general';
  document.querySelectorAll('.progress-tab').forEach(button=>button.addEventListener('click',()=>{progressTab=button.dataset.progressTab;document.body.dataset.progressTab=progressTab;document.querySelectorAll('.progress-tab').forEach(b=>b.classList.toggle('active',b===button));}));
  document.body.dataset.progressTab='general';
- $('sessionBack').onclick=()=>{sessionInProgress=false;workoutSlideIndex=0;try{localStorage.removeItem(SESSION_STATE_KEY)}catch(e){}document.body.classList.remove('session-selected');renderDays();setView('training');};
+ $('sessionBack').onclick=()=>{if(![...$('exercises').querySelectorAll('.entry-set-row input')].some(i=>i.type==='checkbox'?i.checked:i.value!==''))window.heritageEnd?.cancel(selected);sessionInProgress=false;workoutSlideIndex=0;try{localStorage.removeItem(SESSION_STATE_KEY)}catch(e){}document.body.classList.remove('session-selected');renderDays();setView('training');};
  function setView(view,animate=true){
  document.body.dataset.view=view;
  if(animate){
@@ -1641,6 +1647,7 @@ if ("serviceWorker" in navigator) {
 <script src="./heritage-body.js?v=2" defer></script>
 <script src="./heritage-plan.js?v=2" defer></script>
 <script src="./heritage-custom.js?v=2" defer></script>
+<script src="./heritage-end.js?v=1" defer></script>
 <script src="./heritage-screen.js?v=1"></script>
 <!-- HÉRITAGE calendar running update -->
 </body>

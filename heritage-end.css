@@ -1,0 +1,21 @@
+/* HÉRITAGE — bilan de fin de séance */
+.end-screen{gap:8px}
+.end-head{text-align:center}
+.end-head h2{margin:8px 0;font-size:24px;text-transform:uppercase;letter-spacing:.08em}
+.end-head i{display:block;width:90px;height:4px;margin:0 auto;background:linear-gradient(90deg,#1f5fd0 33.3%,#fff 33.3% 66.6%,#e63946 66.6%)}
+.end-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.end-stats div{padding:14px 6px;text-align:center;border-radius:14px;background:rgba(255,255,255,.06)}
+.end-screen small{display:block;font-size:10px;letter-spacing:.14em;color:#7f93af}
+.end-stats strong{display:block;margin-top:8px;font-size:24px;white-space:nowrap}
+.end-forms{display:flex;flex-direction:column;gap:5px}
+.body-screen.end-screen .end-check{display:flex;align-items:center;gap:12px;height:46px;flex:0 0 46px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.06);font-size:15px;letter-spacing:0;text-align:left}
+.end-check i{flex:0 0 22px;height:22px;border-radius:50%;border:2px solid #5d6d88;display:grid;place-items:center;font-style:normal}
+.end-check.is-checked i{background:#4ade80;border-color:#4ade80;color:#06210f}
+.body-screen.end-screen .end-pre{margin-top:8px}
+.end-pre i{border-radius:6px}
+.body-screen.end-screen .end-done{flex:0 0 50px;margin-top:auto}
+@media(max-height:700px){
+ .end-screen{gap:4px}.end-head h2{margin:0 0 5px;font-size:18px}.end-stats{margin:2px 0}.end-stats div{padding:7px}.end-stats strong{margin-top:4px;font-size:19px}
+ .body-screen.end-screen .end-check{height:34px;flex-basis:34px;font-size:13px}.body-screen.end-screen .end-pre{margin-top:4px}.body-screen.end-screen .end-done{flex-basis:40px}
+}
+.history p.history-summary{font-weight:700;color:#e2c994;margin:4px 0}
