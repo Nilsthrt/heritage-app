@@ -614,7 +614,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <link rel="stylesheet" href="./heritage-body.css?v=5">
 <link rel="stylesheet" href="./heritage-plan.css?v=2">
 <link rel="stylesheet" href="./heritage-custom.css?v=6">
-<link rel="stylesheet" href="./heritage-stats.css?v=3">
+<link rel="stylesheet" href="./heritage-stats.css?v=4">
 <link rel="stylesheet" href="./heritage-gym.css?v=2">
 </head>
 <body data-view="home">
@@ -702,6 +702,7 @@ document.addEventListener('click', function(event) {
 });
 </script>
 <script src="./heritage-programs.js?v=1"></script>
+<script src="./heritage-notes.js?v=1"></script>
 <script>
 'use strict';
 // Navigation de secours : reste active même si une erreur survient pendant l'initialisation.
@@ -796,7 +797,7 @@ function renderDays(){
   // Aperçu : la liste des exercices, la séance (et son chrono) ne démarre qu'au bouton.
   const w=DATA.p[openSession],week=currentWeek(program),key=openSession;
   const info=document.createElement('p');info.className='preview-info';info.textContent=w[3].length+' exercices'+(program.weeks>1?' · Semaine '+(week+1)+'/'+program.weeks:'');box.append(info);
-  w[3].forEach((ex,i)=>{const row=button('preview-row',ex[0],ex[5]?.[week]||ex[1],null);row.dataset.num=i+1;window.heritageExos?.decorate(row,ex[0])});
+  w[3].forEach((ex,i)=>{const row=button('preview-row',(window.heritageNotes?.label(ex[0])??ex[0]),ex[5]?.[week]||ex[1],null);row.dataset.num=i+1;window.heritageExos?.decorate(row,ex[0])});
   const go=document.createElement('button');go.type='button';go.className='preview-start';go.textContent='COMMENCER LA SÉANCE';go.onclick=()=>start(key);box.append(go);
   return;
  }
@@ -933,13 +934,14 @@ function saveWorkoutDraft(){
  const {selected,phase}=rendered;
  try{
   const all=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}');
-  const draft={selected,phase,notes:$('notes')?.value||'',items:{}};
+  const draft={selected,phase,notes:$('notes')?.value||'',items:{},comments:{}};
   if(selected==='RUNNING'){
    draft.running={km:$('runningKm')?.value||'',time:$('runningTime')?.value||'',pace:$('runningPace')?.value||''};
   }else{
    [...$('exercises').querySelectorAll('.exercise-slide')].forEach((slide,i)=>{
     const rows=[...slide.querySelectorAll('.entry-set-row')].map(row=>({load:row._fields.load.value,reps:row._fields.reps.value,note:row._fields.note.value,done:row._fields.done.checked,extra:row._fields.extra||undefined}));
     draft.items[DATA.p[selected][3][i][0]]=rows;
+    if(slide._comment)draft.comments[DATA.p[selected][3][i][0]]=slide._comment;
    });
   }
   all[selected+'|'+(selected==='RUNNING'?'Course':phase)]=draft;localStorage.setItem(DRAFT_KEY,JSON.stringify(all));
@@ -954,6 +956,7 @@ function restoreWorkoutDraft(){
   }else{
    [...$('exercises').querySelectorAll('.exercise-slide')].forEach((slide,i)=>{
     const name=DATA.p[selected][3][i][0],rows=d.items?.[name]||[],body=slide.querySelector('tbody');
+    slide.noteLine?.set(d.comments?.[name]||'');
     while(body.children.length<rows.length)body.append(makeSetRow(body.children.length+1,{}));
     [...body.children].forEach((row,j)=>{const v=rows[j];if(v){row._fields.load.value=v.load||'';row._fields.reps.value=v.reps||'';row._fields.note.value=v.note||'';row._fields.done.checked=!!v.done;row._fields.extra=v.extra||null}});
    });
@@ -1021,7 +1024,7 @@ function renderWorkout(){
   const section=document.createElement('article');section.className='exercise exercise-slide';
   const top=document.createElement('div');top.className='exercise-slide-top';
   const number=document.createElement('span');number.className='exercise-number';number.textContent='EXERCICE '+String(i+1).padStart(2,'0');
-  const title=document.createElement('strong');title.className='exercise-title';title.textContent=ex[0];top.append(number,title);section.append(top);
+  const title=document.createElement('strong');title.className='exercise-title';title.textContent=(window.heritageNotes?.label(ex[0])??ex[0]);top.append(number,title);if(window.heritageNotes)top.append(window.heritageNotes.pencil(ex[0],v=>{title.textContent=v}));section.append(top);
 
   const meta=document.createElement('div');meta.className='meta';
   [['OBJECTIF',ex[1]],['TEMPO / REPOS',ex[2]],['TECHNIQUE',ex[3]]].forEach(([k,v])=>{const pill=document.createElement('span');pill.className='pill';pill.innerHTML='<b>'+esc(k)+'</b> '+esc(v||'—');meta.append(pill)});section.append(meta);
@@ -1057,6 +1060,7 @@ function renderWorkout(){
   }
   const below=restTimer||Object.assign(document.createElement('p'),{className:'superset-note',textContent:'Superset : enchaîne sans repos'});
   section.append(setsPanel,below);
+  if(window.heritageNotes)section.append(section.noteLine=window.heritageNotes.line(section,ex[0],window.heritageNotes.previous(history,ex[0],removeWeekdayLabels(w[0]).toUpperCase())));
   track.append(section);slides.push(section);
  });
  function goTo(index){workoutSlideIndex=Math.max(0,Math.min(slides.length-1,index));persistSessionPosition();track.scrollTo({left:slides[workoutSlideIndex].offsetLeft-track.offsetLeft,behavior:'smooth'});updateNav()}
@@ -1098,7 +1102,7 @@ function openHistoryEditor(index,container){
  const itemsBox=document.createElement('div');itemsBox.className='history-edit-items';const controls=[];let runningFields=null;
  if(session.kind==='running'){const running=session.running||{};runningFields={};[['Distance (km)','km','number'],['Temps','time','text'],['Allure moyenne (min/km)','pace','text']].forEach(([label,key,type])=>{const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.type=type;input.value=running[key]||'';if(type==='number'){input.min='0';input.step='0.01'}runningFields[key]=input;itemsBox.append(l,input)});}else (session.items||[]).forEach((item,itemIndex)=>{
   const wrap=document.createElement('div');wrap.className='history-edit-item';
-  const name=document.createElement('strong');name.textContent=item.name||('Exercice '+(itemIndex+1));wrap.append(name);
+  const name=document.createElement('strong');name.textContent=(window.heritageNotes?.label(item.name)??item.name)||('Exercice '+(itemIndex+1));wrap.append(name);
   const table=document.createElement('table');table.className='sets entry-sets';
   table.innerHTML='<thead><tr><th>Série</th><th>Charge</th><th>Reps</th><th>Note</th><th>✓</th></tr></thead>';
   const body=document.createElement('tbody');const initial=Array.isArray(item.sets)&&item.sets.length?item.sets:[{load:item.load||'',reps:item.reps||'',note:item.note||'',done:item.done}];
@@ -1124,19 +1128,20 @@ function persist(){try{localStorage.setItem('heritage-overreaching-v2',JSON.stri
 
 function showExercise(name){
  const selector=$('progressExercise');
- if(![...selector.options].some(o=>o.value===name)){const o=document.createElement('option');o.value=name;o.textContent=name;selector.append(o)}
+ if(![...selector.options].some(o=>o.value===name)){const o=document.createElement('option');o.value=name;selector.append(o)}
  selector.value=name;renderDashboard();document.querySelector('.progress-tab[data-progress-tab="exercises"]').click();
 }
 function renderDashboard(){
  const sessions=history.length;
  const volume=history.reduce((n,s)=>n+(s.items||[]).reduce((m,x)=>m+(Array.isArray(x.sets)&&x.sets.length?x.sets.reduce((z,set)=>{const load=numericValue(set.load),reps=numericValue(set.reps);return z+(Number.isFinite(load)&&Number.isFinite(reps)?load*reps:0)+(window.heritageGym?.volume(set)||0)},0):(()=>{const load=numericValue(x.load),reps=numericValue(x.reps);return Number.isFinite(load)&&Number.isFinite(reps)?load*reps:0})()),0),0);
  $('statSessions').textContent=sessions;const loadChanges=[...new Set(history.flatMap(s=>(s.items||[]).map(x=>x.name)))].map(name=>{const entries=exerciseHistory(name).filter(x=>Number.isFinite(x.load));return entries.length>1&&entries[0].load>0?((entries[entries.length-1].load-entries[0].load)/entries[0].load)*100:null}).filter(x=>x!==null);const avgChange=loadChanges.length?loadChanges.reduce((a,b)=>a+b,0)/loadChanges.length:0;$('statWeek').textContent=(avgChange>=0?'+':'')+Math.round(avgChange)+' %';$('statVolume').innerHTML=Math.round(volume).toLocaleString('fr-FR')+' <span class="stat-unit">kg</span>';
- const selector=$('progressExercise');if(!selector.options.length){const exercises=[...new Set(Object.values(DATA.p).flatMap(w=>w[3].map(e=>e[0])))].sort((a,b)=>a.localeCompare(b,'fr'));exercises.forEach(name=>{const o=document.createElement('option');o.value=name;o.textContent=name;selector.append(o)})}
+ const selector=$('progressExercise');if(!selector.options.length){const exercises=[...new Set(Object.values(DATA.p).flatMap(w=>w[3].map(e=>e[0])))].sort((a,b)=>a.localeCompare(b,'fr'));exercises.forEach(name=>{const o=document.createElement('option');o.value=name;selector.append(o)})}
+ for(const o of selector.options)o.textContent=(window.heritageNotes?.label(o.value)??o.value);
  const allNames=[...new Set(history.flatMap(s=>(s.items||[]).filter(x=>Number.isFinite(numericValue(x.load))).map(x=>x.name)))];const recBox=$('personalRecords');recBox.replaceChildren();const bestOf=name=>Math.max(...exerciseHistory(name).map(x=>x.load));const others=allNames.map(name=>({name,best:bestOf(name)})).sort((a,b)=>b.best-a.best);
 // Les quatre mouvements suivis en priorité (toutes leurs variantes), puis les plus lourds des autres.
 const PRIORITY=[['Développé incliné haltères',/^développé incliné haltères/i],['Développé militaire haltères',/^développé (militaire|épaules) haltères/i],['Squat',/^squat /i],['Rowing barre',/^rowing barre/i]];
 const pinned=PRIORITY.map(([name,re])=>{const found=others.filter(r=>re.test(r.name));return {name,best:found.length?Math.max(...found.map(r=>r.best)):null,pinned:true}});
-const records=[...pinned,...others.filter(r=>!PRIORITY.some(([,re])=>re.test(r.name))).slice(0,2)];if(!others.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='Tes records apparaîtront après tes premières séances enregistrées.';recBox.append(empty)}else records.forEach(r=>{const row=document.createElement('button');row.type='button';row.className='record-item'+(r.pinned?' is-pinned':'');const nm=document.createElement('span');nm.textContent=r.name;const found=r.best==null?null:others.filter(o=>r.pinned?PRIORITY.find(p=>p[0]===r.name)[1].test(o.name):o.name===r.name).find(o=>o.best===r.best);const when=found&&exerciseHistory(found.name).find(x=>x.load===r.best);if(when){const d=document.createElement('small');d.textContent=historyDateKey(when.date).split('-').reverse().join('/');nm.append(d);row.onclick=()=>showExercise(found.name)}else row.disabled=true;const val=document.createElement('strong');val.textContent=r.best==null?'—':r.best+' kg'+(found?' ›':'');row.append(nm,val);recBox.append(row)});$('statDone').textContent=others.length;const name=selector.value||selector.options[0]?.value;const entries=history.flatMap(s=>(s.items||[]).filter(x=>x.name===name&&String(x.load||'').trim()!=='').map(x=>({date:s.date,load:parseFloat(String(x.load).replace(',','.')),reps:x.reps||'—'}))).filter(x=>Number.isFinite(x.load)).sort((a,b)=>a.date.localeCompare(b.date));
+const records=[...pinned,...others.filter(r=>!PRIORITY.some(([,re])=>re.test(r.name))).slice(0,2)];if(!others.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='Tes records apparaîtront après tes premières séances enregistrées.';recBox.append(empty)}else records.forEach(r=>{const row=document.createElement('button');row.type='button';row.className='record-item'+(r.pinned?' is-pinned':'');const nm=document.createElement('span');nm.textContent=(window.heritageNotes?.label(r.name)??r.name);const found=r.best==null?null:others.filter(o=>r.pinned?PRIORITY.find(p=>p[0]===r.name)[1].test(o.name):o.name===r.name).find(o=>o.best===r.best);const when=found&&exerciseHistory(found.name).find(x=>x.load===r.best);if(when){const d=document.createElement('small');d.textContent=historyDateKey(when.date).split('-').reverse().join('/');nm.append(d);row.onclick=()=>showExercise(found.name)}else row.disabled=true;const val=document.createElement('strong');val.textContent=r.best==null?'—':r.best+' kg'+(found?' ›':'');row.append(nm,val);recBox.append(row)});$('statDone').textContent=others.length;const name=selector.value||selector.options[0]?.value;const entries=history.flatMap(s=>(s.items||[]).filter(x=>x.name===name&&String(x.load||'').trim()!=='').map(x=>({date:s.date,load:parseFloat(String(x.load).replace(',','.')),reps:x.reps||'—'}))).filter(x=>Number.isFinite(x.load)).sort((a,b)=>a.date.localeCompare(b.date));
  const chart=$('progressChart'),list=$('progressList');chart.replaceChildren();list.replaceChildren();
  if(!entries.length){const p=document.createElement('p');p.className='empty';p.textContent='Pas encore de charge enregistrée pour cet exercice. Renseigne tes charges pendant tes séances pour voir ta progression.';chart.append(p);return}
  const vals=entries.map(x=>x.load),min=Math.min(...vals),max=Math.max(...vals),range=Math.max(1,max-min),W=320,H=150,pad=24;
@@ -1186,7 +1191,7 @@ $('save').onclick=()=>{
   const sets=[...el.querySelectorAll('.entry-set-row')].map((row,index)=>({set:index+1,load:row._fields.load.value,reps:row._fields.reps.value,note:row._fields.note.value,done:row._fields.done.checked,extra:row._fields.extra||undefined}));
   const filled=sets.filter(x=>x.load!==''||x.reps!==''||x.note!==''||x.done||x.extra);
   const best=[...filled].reverse().find(x=>x.load!==''||x.reps!=='')||{};
-  return {name:DATA.p[selected][3][i][0],load:best.load||'',reps:best.reps||'',note:'',done:filled.length>0&&filled.every(x=>x.done),sets:filled};
+  return {name:DATA.p[selected][3][i][0],comment:el._comment||undefined,load:best.load||'',reps:best.reps||'',note:'',done:filled.length>0&&filled.every(x=>x.done),sets:filled};
  });
  if(!items.some(x=>x.sets.length)){alert('Saisis au moins une série avant de valider la séance.');return;}
  const entry={title:removeWeekdayLabels(DATA.p[selected][0])+(programOf(selected)?' · '+programOf(selected).name:''),date:todayISO(),phase:phaseSelect.value,items,notes:$('notes').value};
@@ -1214,7 +1219,7 @@ function showBackupInfo(){
 }
 $('backupExport').onclick=async()=>{
  const now=new Date();
- const text=JSON.stringify({app:'HERITAGE',version:1,date:now.toISOString(),history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{}),body:readBody(),planWeek:readStore('heritage-plan-week',null),custom:readCustom()});
+ const text=JSON.stringify({app:'HERITAGE',version:1,date:now.toISOString(),history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{}),body:readBody(),planWeek:readStore('heritage-plan-week',null),custom:readCustom(),renames:readStore('heritage-renames-v1',{})});
  const file=new File([text],'heritage-sauvegarde-'+todayISO()+'.json',{type:'application/json'});
  const done=()=>{try{localStorage.setItem(BACKUP_DATE_KEY,now.toISOString())}catch(e){}showBackupInfo()};
  if(navigator.canShare?.({files:[file]})){
@@ -1245,6 +1250,7 @@ function restoreData(data,beforeReload){
  try{
   localStorage.setItem('heritage-overreaching-v2',JSON.stringify(merged));
   if(Number.isInteger(data.planWeek)&&localStorage.getItem('heritage-plan-week')===null)localStorage.setItem('heritage-plan-week',String(data.planWeek));
+  localStorage.setItem('heritage-renames-v1',JSON.stringify({...(isObject(data.renames)?data.renames:{}),...readStore('heritage-renames-v1',{})}));
   const custom=readCustom();
   localStorage.setItem('heritage-custom-v1',JSON.stringify({sessions:{...Object.fromEntries(missingCustom(data)),...custom.sessions},exercises:[...new Set([...custom.exercises,...(data.custom?.exercises||[])])]}));
   const body=readBody(),byDate=(a,b)=>a.date.localeCompare(b.date);
@@ -1270,7 +1276,7 @@ async function ghApi(token,path,options={}){
 const toBase64=text=>{let bin='';new TextEncoder().encode(text).forEach(c=>bin+=String.fromCharCode(c));return btoa(bin)};
 const fromBase64=b64=>new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 const hash=text=>{let h=5381;for(let i=0;i<text.length;i++)h=(h*33^text.charCodeAt(i))>>>0;return text.length+':'+h};
-const localData=()=>({history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{}),body:readBody(),planWeek:readStore('heritage-plan-week',null),custom:readCustom()});
+const localData=()=>({history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{}),body:readBody(),planWeek:readStore('heritage-plan-week',null),custom:readCustom(),renames:readStore('heritage-renames-v1',{})});
 async function ghRemote(token){
  const meta=await ghApi(token,'/contents/'+GH_FILE,{missingOk:true});if(!meta)return null;
  const blob=await ghApi(token,'/git/blobs/'+meta.sha);
@@ -1560,7 +1566,7 @@ function openMonthSessionPicker(key,date){
    }else{
     (session.items||[]).forEach(item=>{
      const exercise=document.createElement('div');exercise.className='month-day-history-exercise';
-     const name=document.createElement('strong');name.textContent=item.name||'Exercice';exercise.append(name);
+     const name=document.createElement('strong');name.textContent=(window.heritageNotes?.label(item.name)??item.name)||'Exercice';exercise.append(name);if(item.comment){const c=document.createElement('p');c.className='month-day-history-meta';c.textContent='✎ '+item.comment;exercise.append(c)}
      const sets=Array.isArray(item.sets)&&item.sets.length?item.sets:[{load:item.load,reps:item.reps,done:item.done,note:item.note}];
      const list=document.createElement('ul');sets.forEach((set,i)=>{const li=document.createElement('li');li.textContent='Série '+(i+1)+' : '+(set.load||'—')+' kg × '+(set.reps||'—')+' reps'+(window.heritageGym?.text(set)||'')+(set.done?' · Validée':'')+(set.note?' · '+set.note:'');list.append(li);});exercise.append(list);card.append(exercise);
     });
@@ -1608,7 +1614,13 @@ function openMonthSessionPicker(key,date){
   closeMonthSessionPicker();updateHomePanel();
  };
  footer.append(clear);
- sheet.append(top,intro,grid,runningToggle,runFields,bathBox(key));if(activityLinks.childElementCount)sheet.append(activityLinks);sheet.append(footer);overlay.append(sheet);document.body.append(overlay);monthPickerOverlay=overlay;
+ sheet.append(top,intro,grid,runningToggle,runFields,bathBox(key));
+ dayWorkouts.forEach(({session})=>{
+  const tag=document.createElement('label');tag.className='sess-note-label';tag.textContent='NOTE · '+String(session.title||'Séance').split(' · ')[0].toUpperCase();
+  const area=document.createElement('textarea');area.className='sess-note';area.rows=2;area.placeholder='Écrire une note sur cette séance';area.value=session.notes||'';area.setAttribute('aria-label',tag.textContent);
+  area.onchange=()=>{session.notes=area.value.trim();if(persist())renderHistory()};
+  sheet.append(tag,area);
+ });if(activityLinks.childElementCount)sheet.append(activityLinks);sheet.append(footer);overlay.append(sheet);document.body.append(overlay);monthPickerOverlay=overlay;
  updateRunningToggleState();
  const first=grid.querySelector('button');if(first)first.focus();
 }
@@ -1760,14 +1772,14 @@ if ("serviceWorker" in navigator) {
 <script src="./heritage-plan.js?v=3" defer></script>
 <script defer src="./heritage-import.js?v=1"></script>
 <script src="./heritage-scrub.js?v=1"></script>
-<script src="./heritage-muscles.js?v=2" defer></script>
-<script src="./heritage-stats.js?v=4" defer></script>
+<script src="./heritage-muscles.js?v=5" defer></script>
+<script src="./heritage-stats.js?v=5" defer></script>
 <script src="./heritage-gym.js?v=2" defer></script>
 <script src="./heritage-custom.js?v=6" defer></script>
-<script src="./heritage-end.js?v=5" defer></script>
+<script src="./heritage-end.js?v=6" defer></script>
 <script src="./heritage-guide.js?v=3" defer></script>
 <script src="./heritage-screen.js?v=1"></script>
 <!-- HÉRITAGE calendar running update -->
-<link rel="stylesheet" href="./heritage-harmony.css?v=2">
+<link rel="stylesheet" href="./heritage-harmony.css?v=3">
 </body>
 </html>

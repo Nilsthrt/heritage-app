@@ -66,3 +66,16 @@ html body .progress-tabs #openStats{display:none!important}
 html body .progress-tabs{grid-template-columns:repeat(3,1fr)!important}
 html body #dashboard#dashboard .stat .stat-value{font-size:28px!important}
 html body #dashboard#dashboard .stat .stat-label{font-size:11px!important}
+/* Nom modifiable et notes */
+html body .name-edit{display:inline-grid;place-items:center;width:28px;height:24px;min-height:0;margin:0 0 0 6px;padding:0;border:0;background:none;color:#6f819e;font-size:14px;vertical-align:middle}
+html body .ex-note{display:block;width:100%;flex:none;min-height:34px;margin:8px 0 0;padding:7px 12px;border:1px dashed rgba(255,255,255,.14);border-radius:12px;background:none;color:#f4f7fb;font-size:13px;font-weight:500;text-align:left;text-transform:none;letter-spacing:0;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html body .ex-note.is-ghost{color:#6f819e;font-style:italic}
+html body .x-card .x-text{width:100%;min-height:42px;margin:0 0 10px;font-size:16px;text-align:left;resize:none}
+html body textarea.sess-note,html body .end-screen textarea.end-note{width:100%;flex:none;min-height:56px;margin:0;padding:9px 12px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.05);color:#f4f7fb;font-size:16px;resize:none}
+html body .sess-note-label{display:block;margin:8px 0 4px;color:#8fa3bf;font-size:10px;font-weight:800;letter-spacing:.14em}
+@media(max-height:700px){html body .ex-note{min-height:28px;margin-top:4px;padding:4px 10px;font-size:11px;-webkit-line-clamp:1}html body textarea.sess-note,html body .end-screen textarea.end-note{min-height:40px}}
+html body .exercise-slide-top:has(.name-edit){display:flex;align-items:center;gap:0}
+html body .exercise-slide-top .exercise-title{flex:0 1 auto;min-width:0}
+html body .exercise-slide-top .name-edit{flex:none}
+html body #exercises .exercise-slide-top:has(.name-edit){flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important}
+html body #exercises .exercise-slide-top:has(.name-edit) .exercise-title{width:auto!important}

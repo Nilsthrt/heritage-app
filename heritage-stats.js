@@ -88,7 +88,7 @@
     PERIODS.forEach(([label], i) => ranges.append(btn(i === period ? 'is-on' : '', label, () => { period = i; render(); })));
     const filters = h('div', 'stats-filters');
     filters.append(select('Salle', [['', 'Toutes les salles'], ...places], place, v => { place = v; }),
-      select('Exercice', [['', 'Tous les exercices'], ...[...names].sort((a, b) => a.localeCompare(b, 'fr')).map(n => [n, n])], exercise, v => { exercise = v; }));
+      select('Exercice', [['', 'Tous les exercices'], ...[...names].sort((a, b) => a.localeCompare(b, 'fr')).map(n => [n, window.heritageNotes?.label(n) ?? n])], exercise, v => { exercise = v; }));
     const page = h('div', 'stats-page');
     body.append(ranges, filters, page);
     const list = filtered(all);
