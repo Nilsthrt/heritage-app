@@ -121,6 +121,12 @@
     const forms = list.filter(s => s.form).slice(-3);
     if (forms.length === 3 && forms.every(s => s.form <= 2)) page.append(h('p', 'stats-alert', 'Fatigue signalée sur tes 3 dernières séances : pense à alléger.'));
     const slots = [...groups(list.filter(s => s.score != null), s => slotOf(s.time))].filter(([, l]) => l.length >= 3).map(([k, l]) => [k, mean(scores(l))]).sort((a, b) => b[1] - a[1]);
+    const felt = list.map((s, i) => ({ s, i })).filter(x => x.s.form).sort((a, b) => String(a.s.date).localeCompare(String(b.s.date)) || b.i - a.i).slice(-14);
+    const shape = h('div', 'stats-form'), bars = h('div', 'stats-form-bars');
+    shape.append(h('small', '', 'MA FORME'), h('em', '', felt.length ? FORMS[felt[felt.length - 1].s.form - 1] : 'À cocher au début de tes séances'));
+    for (const { s } of felt) { const b = h('i', s.form <= 2 ? 'is-low' : s.form >= 4 ? 'is-high' : ''); b.style.height = s.form * 20 + '%'; b.title = String(s.date).slice(8, 10) + '/' + String(s.date).slice(5, 7) + ' · ' + FORMS[s.form - 1]; bars.append(b); }
+    if (felt.length) shape.append(bars);
+    page.append(shape);
     const grid = h('div', 'stats-grid');
     const tile = (label, value, hint) => { const t = h('div'); t.append(h('small', '', label), h('b', '', value)); if (hint) t.append(h('em', '', hint)); grid.append(t); };
     tile('SÉANCES', String(list.length));

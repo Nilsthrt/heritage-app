@@ -703,7 +703,8 @@ document.addEventListener('click', function(event) {
 </script>
 <script src="./heritage-programs.js?v=1"></script>
 <script src="./heritage-notes.js?v=2"></script>
-<script src="./heritage-run.js?v=1"></script>
+<script src="./heritage-import.js?v=1"></script>
+<script src="./heritage-run.js?v=2"></script>
 <script src="./heritage-cycles.js?v=3"></script>
 <script>
 'use strict';
@@ -1188,7 +1189,7 @@ function finishSession(){
  renderWorkout();rendered=null;renderDays();setView('home');
 }
 $('save').onclick=()=>{
- if(selected==='RUNNING'){const km=$('runningKm')?.value.trim()||'',time=$('runningTime')?.value.trim()||'',pace=$('runningPace')?.value.trim()||'';if(!km||!time||!pace){alert('Renseigne la distance, le temps et l’allure moyenne.');return;}history.push({title:'RUNNING',date:todayISO(),phase:'Course',kind:'running',running:{km,time,pace},items:[{name:'Running',km,time,pace}],notes:$('notes').value});if(persist()){renderHistory();try{const drafts=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}');delete drafts[draftId()];localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts))}catch(e){}finishSession();alert('Sortie running enregistrée sur cet appareil.')}else history.pop();return;}
+ if(selected==='RUNNING'){const km=$('runningKm')?.value.trim()||'',time=$('runningTime')?.value.trim()||'',pace=$('runningPace')?.value.trim()||'';if(!km||!time||!pace){alert('Renseigne la distance, le temps et l’allure moyenne.');return;}const imported=window.heritageRun.meta(km,time),extra=imported?{...(imported.hr?{hr:imported.hr}:{}),...(imported.ascent?{ascent:imported.ascent}:{})}:{};window.heritageRun.clear();history.push({title:'RUNNING',date:imported?.date||todayISO(),phase:'Course',kind:'running',running:{km,time,pace,...extra},items:[{name:'Running',km,time,pace}],notes:$('notes').value});if(persist()){renderHistory();try{const drafts=JSON.parse(localStorage.getItem(DRAFT_KEY)||'{}');delete drafts[draftId()];localStorage.setItem(DRAFT_KEY,JSON.stringify(drafts))}catch(e){}finishSession();alert('Sortie running enregistrée sur cet appareil.')}else history.pop();return;}
  const items=[...$('exercises').querySelectorAll('.exercise-slide')].map((el,i)=>{
   const sets=[...el.querySelectorAll('.entry-set-row')].map((row,index)=>({set:index+1,load:row._fields.load.value,reps:row._fields.reps.value,note:row._fields.note.value,done:row._fields.done.checked,extra:row._fields.extra||undefined}));
   const filled=sets.filter(x=>x.load!==''||x.reps!==''||x.note!==''||x.done||x.extra);
@@ -1412,7 +1413,7 @@ function bathBox(key){
  const box=document.createElement('div');box.className='bath-box';
  const toggle=document.createElement('label');toggle.className='bath-toggle';
  const input=document.createElement('input');input.type='checkbox';
- const name=document.createElement('strong');name.textContent='\u2744\uFE0E BAIN FROID';
+ const name=document.createElement('strong');name.textContent='BAIN FROID';
  toggle.append(input,name);
  const fields=document.createElement('div');fields.className='bath-fields';
  const make=(label,unit)=>{const wrap=document.createElement('label'),small=document.createElement('small'),i=document.createElement('input');small.textContent=unit;i.type='text';i.inputMode='decimal';i.autocomplete='off';i.placeholder='–';i.setAttribute('aria-label',label);
@@ -1693,7 +1694,7 @@ function renderHomeMonth(){
   activities.forEach(name=>{const item=document.createElement('span');item.className='month-day-activity'+(name==='RUNNING'?' is-running-label':'')+(name==='Repos'?' is-rest-label':'');item.textContent=name;content.append(item);});
   const plus=document.createElement('span');plus.className='month-day-add';plus.setAttribute('aria-hidden','true');plus.textContent='+';
   cell.append(num,content,plus);
-  if(findBath(key)){const flake=document.createElement('span');flake.className='month-day-bath';flake.setAttribute('aria-hidden','true');flake.textContent='\u2744\uFE0E';cell.append(flake);cell.setAttribute('aria-label',cell.getAttribute('aria-label')+' ; bain froid')}
+  if(findBath(key)){const flake=document.createElement('span');flake.className='month-day-bath';flake.setAttribute('aria-hidden','true');flake.innerHTML='<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#4db5ff" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg>';cell.append(flake);cell.setAttribute('aria-label',cell.getAttribute('aria-label')+' ; bain froid')}
   if(showRunningDot){cell.setAttribute('data-running-done','true');const dot=document.createElement('span');dot.className='month-day-running-dot is-done';dot.setAttribute('aria-label','Running effectué');cell.append(dot);}
   cell.onclick=()=>openMonthSessionPicker(key,d);
   cell.dataset.date=key;
@@ -1782,13 +1783,13 @@ if ("serviceWorker" in navigator) {
 <script defer src="./heritage-import.js?v=1"></script>
 <script src="./heritage-scrub.js?v=1"></script>
 <script src="./heritage-muscles.js?v=5" defer></script>
-<script src="./heritage-stats.js?v=5" defer></script>
+<script src="./heritage-stats.js?v=6" defer></script>
 <script src="./heritage-gym.js?v=2" defer></script>
 <script src="./heritage-custom.js?v=6" defer></script>
 <script src="./heritage-end.js?v=6" defer></script>
 <script src="./heritage-guide.js?v=3" defer></script>
 <script src="./heritage-screen.js?v=1"></script>
 <!-- HÉRITAGE calendar running update -->
-<link rel="stylesheet" href="./heritage-harmony.css?v=10">
+<link rel="stylesheet" href="./heritage-harmony.css?v=11">
 </body>
 </html>
