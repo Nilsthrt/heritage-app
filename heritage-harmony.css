@@ -159,3 +159,16 @@ html body #exercises .run-duo{display:grid;grid-template-columns:1fr 1fr;gap:10p
 html body #exercises .run-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:10px 4px;background:#0c1525;border:1px solid #182438;border-radius:16px;text-align:center}
 html body #exercises .run-stats strong{display:block;margin-top:3px;font-size:15px;color:#f4f7fb}
 @media(max-height:700px){html body #exercises .run-screen{gap:6px}html body #exercises .run-card,html body #exercises .run-card.is-main{padding:6px}html body #exercises .run-card.is-main input{height:50px;font-size:42px!important}html body #exercises .run-value input{height:32px;font-size:22px!important}html body #exercises .run-stats{padding:5px 2px}}
+html body #homeWeek .home-month-day span.month-day-bath svg{display:block}
+html body #exercises .run-import{width:100%;min-height:40px;border:1px solid #2b3a52;border-radius:12px;background:transparent;color:#f4f7fb;font-size:13px;font-weight:700}
+html body #exercises .run-info{margin:0;text-align:center;font-size:12px;color:#8fa3bf}
+html body #exercises .run-info:empty{display:none}
+html body .stats-form{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:baseline;margin:8px 0;padding:10px 12px;background:#0c1525;border:1px solid #182438;border-radius:14px}
+html body .stats-form small{color:#8fa3bf;font-size:10px;font-weight:800;letter-spacing:.14em}
+html body .stats-form em{font-size:12px;font-style:normal;font-weight:700;color:#f4f7fb}
+html body .stats-form-bars{grid-column:1/-1;display:flex;align-items:flex-end;gap:4px;height:44px}
+html body .stats-form-bars i{flex:1;max-width:18px;border-radius:3px;background:#8fa3bf}
+html body .stats-form-bars i.is-low{background:#e0344a}
+html body .stats-form-bars i.is-high{background:#3fcf72}
+@media(max-height:700px){html body .stats-form{margin:4px 0;padding:6px 10px}html body .stats-form-bars{height:28px}html body #exercises .run-import{min-height:30px}}
+@media(max-width:340px){html body #exercises .run-stats small{letter-spacing:0;white-space:nowrap}}
