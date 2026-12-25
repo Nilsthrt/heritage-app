@@ -90,3 +90,6 @@ html body[data-view="training"].session-selected #exercises .exercise-nav .secon
 html body[data-view="training"].session-selected #exercises .rest-timer{gap:6px!important}
 html body[data-view="training"].session-selected #exercises .rest-timer-display{font-size:40px!important}
 }
+/* Barre tricolore : trois tiers bleu, blanc, rouge révélés au fil des exercices */
+html body[data-view="training"].session-selected #exercises .exercise-progress-bar{height:5px;container-type:inline-size}
+html body[data-view="training"].session-selected #exercises .exercise-progress-bar span{background:linear-gradient(90deg,#1f5fd0 0 33.333%,#fff 33.333% 66.666%,#e63946 66.666%) left/100cqw 100% no-repeat;border-radius:0}

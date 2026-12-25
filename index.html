@@ -604,7 +604,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
   <link rel="stylesheet" href="./heritage-ui-v3.css?v=28">
 <link rel="stylesheet" href="./heritage-calendar.css?v=12">
 <link rel="stylesheet" href="./heritage-fit.css?v=12">
-<link rel="stylesheet" href="./heritage-session.css?v=1">
+<link rel="stylesheet" href="./heritage-session.css?v=2">
 </head>
 <body data-view="home">
 <header class="brand-header"><img class="brand-banner" src="./heritage-banner.jpg?v=1" width="1500" height="500" alt="HÉRITAGE — Si tu n’as pas tout donné, c’est que tu n’as rien donné."></header>
@@ -996,9 +996,9 @@ function renderWorkout(){
    const [tempo,rest]=ex[2].split(' · ');chip('Tempo',tempo);chip('Repos',rest);
    const last=[...history].reverse().flatMap(s=>(s.items||[]).filter(x=>x.name===ex[0]&&x.load!==''))[0];
    const memo=document.createElement('span');memo.className='program-memo';
-   memo.textContent=last?'Dernière fois : '+last.load+' kg'+(last.reps?' × '+last.reps:''):ex[6]?'Charge de départ : '+ex[6]+' kg':'Charge à calibrer';
+   memo.textContent=last?'':ex[6]?'Charge de départ : '+ex[6]+' kg':'Charge à calibrer';
    if(ex[3]){const tip=document.createElement('em');tip.textContent=ex[3];chips.append(tip)}
-   info.append(goal,chips,memo);
+   info.append(goal,chips);if(memo.textContent)info.append(memo);
    section.append(info);
    // Back-off : 85 % de la charge la plus lourde saisie sur l'exercice lourd juste avant.
    if(/BACK-OFF/.test(ex[0])&&slides.length){
