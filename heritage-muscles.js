@@ -3,6 +3,11 @@
   const NAMES = { pecs: 'Pectoraux', delts: 'Épaules', biceps: 'Biceps', triceps: 'Triceps', forearms: 'Avant-bras', abs: 'Abdominaux', quads: 'Quadriceps', calves: 'Mollets', traps: 'Trapèzes', back: 'Dos', lower: 'Lombaires', glutes: 'Fessiers', hams: 'Ischio-jambiers' };
   // Muscle principal : 1 série. Muscle d'appoint : une demi-série. La première règle qui correspond l'emporte.
   const RULES = [
+    // Exercices ajoutés à la main dans les séances perso.
+    [/upright row|tirage menton/, { delts: 1, traps: .5 }], [/bench press/, { pecs: 1, delts: .5, triceps: .5 }], [/arnold/, { delts: 1, triceps: .5 }],
+    [/leg press|step.?up/, { quads: 1, glutes: .5 }], [/glute bridge/, { glutes: 1, hams: .5 }], [/good.?morning/, { hams: 1, lower: .5, glutes: .5 }],
+    [/hyper.?extension/, { lower: 1, glutes: .5 }], [/extension (a la )?nuque/, { triceps: 1 }], [/russian|ab.?wheel|roulette abdo/, { abs: 1 }],
+    [/kettlebell swing/, { glutes: 1, hams: .5 }], [/vis.?a.?vis|croix|machine convergente/, { pecs: 1 }],
     [/oiseau|reverse|face pull/, { delts: 1, traps: .5 }], [/pec deck|butterfly|ecarte/, { pecs: 1 }], [/pull.?over/, { back: 1 }],
     [/developpe (militaire|epaule)|shoulder press/, { delts: 1, triceps: .5 }], [/developpe|chest press|pompe/, { pecs: 1, delts: .5, triceps: .5 }], [/dips/, { pecs: 1, triceps: .5 }],
     [/elevation/, { delts: 1 }], [/abduction/, { glutes: 1 }], [/mollet|calf/, { calves: 1 }],
@@ -47,7 +52,8 @@
 
   // sessions : historique hors running. Rend la page dans le conteneur donné.
   function render(page, sessions, redraw, mini) {
-    const days = RANGES[range][1], from = new Date(Date.now() - (days - 1) * 864e5).toISOString().slice(0, 10);
+    const days = RANGES[range][1], d = new Date(); d.setDate(d.getDate() - (days - 1));
+    const from = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     const total = {}, detail = {};
     sessions.filter(s => s.date >= from).forEach(s => (s.items || []).forEach(item => {
       const sets = (item.sets?.length ? item.sets : [item]).filter(filled).length;
