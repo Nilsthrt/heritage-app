@@ -703,7 +703,7 @@ document.addEventListener('click', function(event) {
 </script>
 <script src="./heritage-programs.js?v=1"></script>
 <script src="./heritage-notes.js?v=1"></script>
-<script src="./heritage-cycles.js?v=1"></script>
+<script src="./heritage-cycles.js?v=2"></script>
 <script>
 'use strict';
 // Navigation de secours : reste active même si une erreur survient pendant l'initialisation.
@@ -1696,7 +1696,7 @@ function renderHomeMonth(){
   cell.dataset.date=key;
   grid.append(cell);
  }
- window.heritageCycles?.decorate(grid,history||[],PROGRAMS);
+ window.heritageCycles?.decorate(grid,history||[],PROGRAMS,y+'-'+String(m+1).padStart(2,'0'));
 }
 $('homeMonthPrev').onclick=()=>{homeMonthCursor.setMonth(homeMonthCursor.getMonth()-1);renderHomeMonth()};
 $('homeMonthNext').onclick=()=>{homeMonthCursor.setMonth(homeMonthCursor.getMonth()+1);renderHomeMonth()};
@@ -1782,6 +1782,6 @@ if ("serviceWorker" in navigator) {
 <script src="./heritage-guide.js?v=3" defer></script>
 <script src="./heritage-screen.js?v=1"></script>
 <!-- HÉRITAGE calendar running update -->
-<link rel="stylesheet" href="./heritage-harmony.css?v=5">
+<link rel="stylesheet" href="./heritage-harmony.css?v=6">
 </body>
 </html>

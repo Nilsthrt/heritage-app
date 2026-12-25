@@ -17,25 +17,20 @@
     return out;
   }
 
-  function progress(run, program) {
-    const total = program.weeks * program.sessions.length;
-    const done = Math.min(total, new Set(run.sessions.map(s => s.title + '|' + s.phase)).size);
-    const weeks = run.sessions.map(s => Number(String(s.phase || '').match(/S(\d+)\s*$/)?.[1] || 0));
-    return { left: total - done, week: Math.min(program.weeks, weeks[weeks.length - 1] || 1), weeks: program.weeks };
-  }
-
-  function decorate(grid, history, programs) {
+  function decorate(grid, history, programs, month) {
     document.getElementById('cycleLine')?.remove();
     const all = runs(history); if (!all.length) return;
+    // Un cycle est terminé si un autre lui succède, ou si toutes ses séances sont faites.
     const infos = all.map((run, i) => {
-      const program = programs.find(p => p.name === run.name), p = program && progress(run, program);
-      return { ...run, p, over: i < all.length - 1 || p?.left === 0 };
+      const program = programs.find(p => p.name === run.name);
+      const done = new Set(run.sessions.map(x => x.title + '|' + x.phase)).size;
+      return { ...run, over: i < all.length - 1 || (!!program && done >= program.weeks * program.sessions.length) };
     });
     const seen = new Set();
     for (const cell of grid.children) {
       const key = cell.dataset.date, run = [...infos].reverse().find(r => key >= r.start && key <= r.end);
       if (!run) continue;
-      seen.add(run.name);
+      if (key.slice(0, 7) === month) seen.add(run.name);
       const band = document.createElement('i'); band.className = 'cycle-band'; band.setAttribute('aria-hidden', 'true');
       band.style.background = COLORS[run.name];
       if (key === run.start) band.classList.add('is-start');
@@ -43,14 +38,12 @@
       cell.append(band);
       cell.setAttribute('aria-label', cell.getAttribute('aria-label') + ' ; cycle ' + run.name + (band.classList.contains('is-end') ? ', fin du cycle' : ''));
     }
-    const current = infos[infos.length - 1], line = document.createElement('div'); line.id = 'cycleLine';
-    const chip = (name, text, main) => {
-      const s = document.createElement('span'); if (main) s.className = 'is-current';
-      const dot = document.createElement('i'); dot.style.background = COLORS[name]; s.append(dot, text); return s;
-    };
-    const p = current.p;
-    line.append(chip(current.name, current.name + (p ? p.left ? ' · S' + p.week + '/' + p.weeks + ' · reste ' + p.left : ' · terminé' : ''), true));
-    for (const name of seen) if (name !== current.name) line.append(chip(name, name));
+    if (!seen.size) return;
+    const line = document.createElement('div'); line.id = 'cycleLine';
+    for (const name of seen) {
+      const chip = document.createElement('span'), dot = document.createElement('i');
+      dot.style.background = COLORS[name]; chip.append(dot, name); line.append(chip);
+    }
     grid.parentElement.querySelector('.home-week-head').after(line);
   }
 
