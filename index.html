@@ -611,7 +611,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <link rel="stylesheet" href="./heritage-end.css?v=2">
 <link rel="stylesheet" href="./heritage-guide.css?v=3">
 <link rel="stylesheet" href="./heritage-session.css?v=3">
-<link rel="stylesheet" href="./heritage-body.css?v=5">
+<link rel="stylesheet" href="./heritage-body.css?v=7">
 <link rel="stylesheet" href="./heritage-plan.css?v=2">
 <link rel="stylesheet" href="./heritage-custom.css?v=6">
 <link rel="stylesheet" href="./heritage-stats.css?v=4">
@@ -1423,40 +1423,46 @@ function bathBox(key){
  const parse=v=>{const n=Number(v.trim().replace(',','.'));return v.trim()&&n>=0&&n<=120?Math.round(n*10)/10:null};
  const show=v=>v==null?'':String(v).replace('.',',');
  const bath=findBath(key);input.checked=!!bath;temp.value=show(bath?.temp);min.value=show(bath?.min);
- const sync=()=>{fields.hidden=!input.checked;box.classList.toggle('is-active',input.checked)};
+ const sync=()=>{enableFields(fields,input.checked);box.classList.toggle('is-active',input.checked)};
  const store=()=>saveBath(key,input.checked?{temp:parse(temp.value),min:parse(min.value)}:null);
- input.onchange=()=>{if(!store())input.checked=!input.checked;smoothSheet(box.closest('.month-picker-sheet'),sync);renderHomeMonth()};
+ input.onchange=()=>{if(!store())input.checked=!input.checked;sync();renderHomeMonth()};
  // Un champ vidé par le toucher mais pas encore retapé garde sa valeur enregistrée.
  temp.oninput=min.oninput=()=>{const saved=findBath(key)||{};saveBath(key,{temp:temp===document.activeElement?parse(temp.value):saved.temp??null,min:min===document.activeElement?parse(min.value):saved.min??null})};
  sync();box.append(toggle,fields);typingZone(box);return box;
 }
-// La fiche du jour glisse d'une position à l'autre au lieu de sauter.
-function smoothSheet(sheet,change){
- if(!sheet||!sheet.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){change();return}
- const top=()=>sheet.getBoundingClientRect().top;
- const kids=()=>new Map([...sheet.children].filter(el=>el.offsetParent).map(el=>[el,el.getBoundingClientRect().top-top()]));
- const from=top(),before=kids();
- change();
- const options={duration:320,easing:'cubic-bezier(.22,.8,.24,1)'},move=(el,y)=>{if(Math.abs(y)>1)el.animate([{transform:'translateY('+y+'px)'},{transform:'none'}],options)};
- move(sheet,from-top());
- kids().forEach((y,el)=>{if(before.has(el))move(el,before.get(el)-y);else el.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],options)});
-}
-// Saisie au clavier : la fiche se cale en haut AVANT l'ouverture du clavier, et reste entière (on peut la faire glisser).
-function typingZone(box){
- const raise=()=>{
-  const overlay=box.closest('.month-picker-overlay');if(!overlay||overlay.classList.contains('is-typing'))return;
-  const sheet=overlay.querySelector('.month-picker-sheet');
-  smoothSheet(sheet,()=>{
-   overlay.classList.add('is-typing');sheet.scrollTop=0;
-   const over=box.getBoundingClientRect().bottom-Math.min(window.visualViewport?.height||innerHeight,innerHeight*.52);
-   if(over>0)sheet.scrollTop+=over;
+// Saisie : pas de clavier iPhone (il cacherait le bas de la fiche), un pavé numérique prend la place des séances.
+function keypad(input){
+ const overlay=input.closest('.month-picker-overlay'),grid=overlay.querySelector('.month-session-options');
+ let pad=overlay.querySelector('.day-keypad');
+ if(!pad){
+  pad=document.createElement('div');pad.className='day-keypad';
+  ['1','2','3','⌫','4','5','6',',','7','8','9','0','OK'].forEach(k=>{
+   const b=document.createElement('button');b.type='button';b.textContent=k;b.dataset.key=k;if(k==='⌫')b.setAttribute('aria-label','Effacer');
+   b.addEventListener('pointerdown',e=>e.preventDefault());
+   b.onclick=()=>{
+    const field=document.activeElement;if(!field?.matches('.month-picker-sheet input[type=text]'))return;
+    if(k==='OK'){field.blur();return}
+    if(k===','&&(field.value.includes(',')||field.value.includes(':')))return;
+    field.value=k==='⌫'?field.value.slice(0,-1):field.value+k;field.dispatchEvent(new Event('input',{bubbles:true}));
+   };
+   pad.append(b);
   });
- };
- const isField=el=>el?.matches?.('.month-picker-sheet input[type=text]');
- box.addEventListener('touchend',e=>{if(isField(e.target)&&e.target!==document.activeElement){e.preventDefault();raise();e.target.focus({preventScroll:true})}});
- box.addEventListener('focusin',e=>{if(isField(e.target)){raise();setTimeout(()=>window.scrollTo(0,0),300)}});
- box.addEventListener('focusout',()=>setTimeout(()=>{const overlay=box.closest('.month-picker-overlay');if(overlay?.classList.contains('is-typing')&&!isField(document.activeElement))smoothSheet(overlay.querySelector('.month-picker-sheet'),()=>overlay.classList.remove('is-typing'))},150));
+  overlay.append(pad);
+ }
+ const at=grid.getBoundingClientRect(),base=overlay.getBoundingClientRect();
+ Object.assign(pad.style,{left:at.left-base.left+'px',top:at.top-base.top+'px',width:at.width+'px',height:at.height+'px'});
+ pad.querySelector('[data-key=","]').disabled=input.inputMode==='none'&&input.dataset.digits==='1';
+ overlay.classList.add('is-keypad');
 }
+function typingZone(box){
+ const isField=el=>el?.matches?.('.month-picker-sheet input[type=text]');
+ box.querySelectorAll('input[type=text]').forEach(i=>{i.dataset.digits=i.inputMode==='numeric'?'1':'';i.inputMode='none'});
+ box.addEventListener('touchend',e=>{if(isField(e.target)&&e.target!==document.activeElement){e.preventDefault();e.target.focus({preventScroll:true})}});
+ box.addEventListener('focusin',e=>{if(isField(e.target))keypad(e.target)});
+ box.addEventListener('focusout',()=>{const overlay=box.closest('.month-picker-overlay');setTimeout(()=>{if(overlay&&!isField(document.activeElement))overlay.classList.remove('is-keypad')},0)});
+}
+// Les champs restent toujours à leur place ; décoché, ils sont seulement grisés.
+function enableFields(box,on){box.classList.toggle('is-off',!on);box.querySelectorAll('input').forEach(i=>{i.disabled=!on})}
 // Course du jour : distance, temps et allure saisis directement depuis le calendrier.
 const findRun=key=>history.find(s=>historyDateKey(s.date)===key&&isRecordedRunningSession(s));
 function saveRun(key,running){
@@ -1527,7 +1533,7 @@ function openMonthSessionPicker(key,date){
  const intro=document.createElement('p');intro.className='month-picker-intro';intro.textContent='Sélectionne ta séance. Running reste indépendant.';
  const runningToggle=document.createElement('label');runningToggle.className='month-running-toggle';
  const runningInput=document.createElement('input');runningInput.type='checkbox';runningInput.checked=current.running||!!findRun(key);
- const runFields=runBox(key);runFields.hidden=!runningInput.checked;
+ const runFields=runBox(key);enableFields(runFields,runningInput.checked);
  const runningCopy=document.createElement('span');runningCopy.className='month-running-toggle-copy';
  const runningTitle=document.createElement('strong');runningTitle.textContent='RUNNING';
   runningCopy.append(runningTitle);runningToggle.append(runningInput,runningCopy);
@@ -1542,7 +1548,7 @@ function openMonthSessionPicker(key,date){
   current.running=runningInput.checked;
   if(!saveMonthAssignment(key,current)){runningInput.checked=!runningInput.checked;current.running=runningInput.checked;return;}
   renderHomeMonth();updateRunningToggleState();
-  smoothSheet(sheet,()=>{runFields.hidden=!runningInput.checked});
+  enableFields(runFields,runningInput.checked);
  });
  const grid=document.createElement('div');grid.className='month-session-options';
  const icons=muscleIcons();
@@ -1630,7 +1636,7 @@ function openMonthSessionPicker(key,date){
   closeMonthSessionPicker();updateHomePanel();
  };
  footer.append(clear);
- sheet.append(top,intro,grid,runningToggle,runFields,bathBox(key));
+ overlay.classList.add('is-day');sheet.append(top,intro,grid,runningToggle,runFields,bathBox(key));
  dayWorkouts.forEach(({session})=>{
   const tag=document.createElement('label');tag.className='sess-note-label';tag.textContent='NOTE · '+String(session.title||'Séance').split(' · ')[0].toUpperCase();
   const area=document.createElement('textarea');area.className='sess-note';area.rows=2;area.placeholder='Écrire une note sur cette séance';area.value=session.notes||'';area.setAttribute('aria-label',tag.textContent);
@@ -1638,7 +1644,7 @@ function openMonthSessionPicker(key,date){
   sheet.append(tag,area);
  });if(activityLinks.childElementCount)sheet.append(activityLinks);sheet.append(footer);overlay.append(sheet);document.body.append(overlay);monthPickerOverlay=overlay;
  updateRunningToggleState();
- const first=grid.querySelector('button');if(first)first.focus();
+ const first=grid.querySelector('button');if(first)first.focus({preventScroll:true});
 }
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&monthPickerOverlay)closeMonthSessionPicker();});
 // Bouton « Séance du jour » : ouvre l'aperçu de la séance prévue au calendrier, sinon le choix du jour.
@@ -1789,7 +1795,7 @@ if ("serviceWorker" in navigator) {
   document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
 })();
 </script>
-<script src="./heritage-pages.js?v=9"></script>
+<script src="./heritage-pages.js?v=10"></script>
 <script src="./heritage-body.js?v=3" defer></script>
 <script src="./heritage-plan.js?v=3" defer></script>
 <script defer src="./heritage-import.js?v=1"></script>
@@ -1802,6 +1808,6 @@ if ("serviceWorker" in navigator) {
 <script src="./heritage-guide.js?v=3" defer></script>
 <script src="./heritage-screen.js?v=1"></script>
 <!-- HÉRITAGE calendar running update -->
-<link rel="stylesheet" href="./heritage-harmony.css?v=11">
+<link rel="stylesheet" href="./heritage-harmony.css?v=12">
 </body>
 </html>

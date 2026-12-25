@@ -113,10 +113,7 @@
   function layout() {
     reset();
     const sheet = document.querySelector('.month-picker-sheet');
-    // Pendant un glissement, les hauteurs mesurées sont fausses : attendre la fin avant d'ajuster.
-    const moving = sheet ? sheet.getAnimations({ subtree: true }).filter(a => a.effect?.target !== sheet) : [];
-    if (moving.length) Promise.allSettled(moving.map(a => a.finished)).then(schedule);
-    else if (sheet && !sheet.closest('.is-typing')) paginate('day', sheet, $$('.month-day-history-exercise, .month-day-history-meta, .month-day-history-notes', sheet).map(el => [el]));
+    if (sheet) paginate('day', sheet, $$('.month-day-history-exercise, .month-day-history-meta, .month-day-history-notes', sheet).map(el => [el]));
     layoutMain();
   }
 
