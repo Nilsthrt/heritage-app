@@ -603,7 +603,9 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
   <link rel="stylesheet" href="./heritage-refresh.css?v=2">
   <link rel="stylesheet" href="./heritage-ui-v3.css?v=28">
 <link rel="stylesheet" href="./heritage-calendar.css?v=12">
-<link rel="stylesheet" href="./heritage-fit.css?v=16">
+<link rel="stylesheet" href="./heritage-fit.css?v=17">
+<link rel="stylesheet" href="./heritage-exos.css?v=1">
+<script defer src="./heritage-exos.js?v=1"></script>
 <link rel="stylesheet" href="./heritage-end.css?v=2">
 <link rel="stylesheet" href="./heritage-guide.css?v=1">
 <link rel="stylesheet" href="./heritage-session.css?v=3">
@@ -759,14 +761,15 @@ window.addEventListener('heritage-saved',()=>renderDays());
 // Dans un programme, glisser vers la droite ramène à la liste.
 {let x=0,y=0,on=false;
  document.addEventListener('touchstart',e=>{on=!!openProgram&&document.body.dataset.view==='training'&&!!e.target.closest('main')&&!e.target.closest('#workoutPanel');x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
- document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(on&&dx>60&&dx>Math.abs(dy)*1.5){openProgram=null;renderDays()}on=false},{passive:true});
+ document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;if(on&&dx>60&&dx>Math.abs(dy)*1.5){if(openSession)openSession=null;else openProgram=null;renderDays()}on=false},{passive:true});
 }
+let openSession=null;
 function renderDays(){
  const box=$('days');box.replaceChildren();document.querySelector('.programs-banner').hidden=!!openProgram;
  const button=(className,title,hint,onclick)=>{const b=document.createElement('button');b.type='button';b.className='day '+className;const t=document.createElement('strong');t.textContent=title;b.append(t);if(hint){const h=document.createElement('small');h.textContent=hint;b.append(h)}b.onclick=onclick;box.append(b);return b};
- const start=key=>{saveWorkoutDraft();selected=key;setPhases(key);const program=programOf(key);if(program)phaseSelect.selectedIndex=currentWeek(program);else if(key!=='RUNNING')phaseSelect.selectedIndex=0;sessionInProgress=true;workoutSlideIndex=0;persistSessionPosition();document.body.classList.add('session-selected');renderWorkout()};
+ const start=key=>{openSession=null;saveWorkoutDraft();selected=key;setPhases(key);const program=programOf(key);if(program)phaseSelect.selectedIndex=currentWeek(program);else if(key!=='RUNNING')phaseSelect.selectedIndex=0;sessionInProgress=true;workoutSlideIndex=0;persistSessionPosition();document.body.classList.add('session-selected');renderWorkout()};
  window.heritageStart=start;
- const open=id=>{openProgram=id;renderDays()};
+ const open=id=>{openProgram=id;openSession=null;renderDays()};
  if(!openProgram){
   const today=todayISO();
   const active=[...PROGRAMS].reverse().find(p=>today>=p.start);
@@ -780,10 +783,18 @@ function renderDays(){
  }
  const program=PROGRAMS.find(p=>p.id===openProgram);
  const heading=document.createElement('div');heading.className='program-heading';
- const back=document.createElement('button');back.type='button';back.className='program-back';back.textContent='‹';back.setAttribute('aria-label','Retour aux programmes');back.onclick=()=>open(null);
- const h=document.createElement('h3');h.textContent=program.name;
+ const back=document.createElement('button');back.type='button';back.className='program-back';back.textContent='‹';back.setAttribute('aria-label',openSession?'Retour aux séances':'Retour aux programmes');back.onclick=()=>open(openSession?program.id:null);
+ const h=document.createElement('h3');h.textContent=openSession?removeWeekdayLabels(DATA.p[openSession][0]):program.name;
  heading.append(back,h);box.append(heading);
- program.sessions.forEach(key=>{const w=DATA.p[key];button('program-session',removeWeekdayLabels(w[0]).toUpperCase(),w[3].length+' exercices',()=>start(key))});
+ if(openSession){
+  // Aperçu : la liste des exercices, la séance (et son chrono) ne démarre qu'au bouton.
+  const w=DATA.p[openSession],week=currentWeek(program),key=openSession;
+  const info=document.createElement('p');info.className='preview-info';info.textContent=w[3].length+' exercices'+(program.weeks>1?' · Semaine '+(week+1)+'/'+program.weeks:'');box.append(info);
+  w[3].forEach((ex,i)=>{const row=button('preview-row',ex[0],ex[5]?.[week]||ex[1],null);row.dataset.num=i+1;window.heritageExos?.decorate(row,ex[0])});
+  const go=document.createElement('button');go.type='button';go.className='preview-start';go.textContent='COMMENCER LA SÉANCE';go.onclick=()=>start(key);box.append(go);
+  return;
+ }
+ program.sessions.forEach(key=>{const w=DATA.p[key];button('program-session',removeWeekdayLabels(w[0]).toUpperCase(),w[3].length+' exercices',()=>{openSession=key;renderDays()})});
 }
  function selectedRows(ex){return ex[4].filter(x=>DATA.ph[x[0]]===phaseSelect.value)}
 
