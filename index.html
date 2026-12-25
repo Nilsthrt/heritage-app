@@ -607,6 +607,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <link rel="stylesheet" href="./heritage-session.css?v=3">
 <link rel="stylesheet" href="./heritage-body.css?v=3">
 <link rel="stylesheet" href="./heritage-plan.css?v=2">
+<link rel="stylesheet" href="./heritage-custom.css?v=2">
 </head>
 <body data-view="home">
 <header class="brand-header"><img class="brand-banner" src="./heritage-banner.jpg?v=1" width="1500" height="500" alt="HÉRITAGE — Si tu n’as pas tout donné, c’est que tu n’as rien donné."></header>
@@ -726,9 +727,14 @@ names.forEach(key=>{const w=DATA.p[key];DATA.p[key]=[w[0],w[1],w[2],w[3].map(ex=
  const targets=[0,1,2,3].map(week=>(week===0&&sets===5?4:sets)+' × '+reps);
  return [ex[0],targets[0],ex[2],ex[3]==='—'?'':ex[3],[],targets,''];
 })]});
+// Séances créées par l'utilisateur : ajoutées aux autres pour profiter du même écran d'entraînement.
+function readCustom(){try{const d=JSON.parse(localStorage.getItem('heritage-custom-v1'));return {sessions:d?.sessions||{},exercises:d?.exercises||[]}}catch(e){return {sessions:{},exercises:[]}}}
+function injectCustom(){Object.entries(readCustom().sessions).forEach(([id,s])=>{DATA.p[id]=[s.name,'','',s.exercises.map(e=>{const target=e.sets+' × '+e.reps,rest=e.rest<60?e.rest+' s':Math.floor(e.rest/60)+' min'+(e.rest%60?' '+e.rest%60:'');return [e.name,target,(e.tempo||'libre')+' · '+rest,e.note||'',[],[target],'']})]})}
+injectCustom();
+window.heritageCustom={inject:injectCustom,catalog(){const found=new Map();Object.entries(DATA.p).forEach(([key,w])=>{if(key.startsWith('custom:'))return;const group=String(key.split(':').pop()).toUpperCase().match(/PUSH|PULL|LEGS|UPPER|LOWER/)?.[0]||String(w[0]).toUpperCase().match(/PUSH|PULL|LEGS|UPPER|LOWER/)?.[0];w[3].forEach(ex=>{const item=found.get(ex[0])||{name:ex[0],groups:[]};if(group&&!item.groups.includes(group))item.groups.push(group);found.set(ex[0],item)})});return [...found.values()]}};
 let openProgram=null;
-const programOf=key=>PROGRAMS.find(p=>p.sessions.includes(key));
-const weekLabels=program=>Array.from({length:program.weeks},(_,i)=>program.name+' · S'+(i+1));
+const programOf=key=>String(key).startsWith('custom:')?{id:'custom',name:'Ma séance',weeks:1,sessions:[key],labels:['Séance libre']}:PROGRAMS.find(p=>p.sessions.includes(key));
+const weekLabels=program=>program.labels||Array.from({length:program.weeks},(_,i)=>program.name+' · S'+(i+1));
 function currentWeek(program){
  // Sans date de début : première semaine dont toutes les séances ne sont pas validées.
  if(!program.start){const labels=weekLabels(program),i=labels.findIndex(l=>new Set(history.filter(s=>s.phase===l&&s.kind!=='running').map(s=>String(s.title||'').split(' · ')[0].toUpperCase())).size<program.sessions.length);return i<0?program.weeks-1:i}
@@ -751,6 +757,7 @@ function renderDays(){
  const box=$('days');box.replaceChildren();document.querySelector('.programs-banner').hidden=!!openProgram;
  const button=(className,title,hint,onclick)=>{const b=document.createElement('button');b.type='button';b.className='day '+className;const t=document.createElement('strong');t.textContent=title;b.append(t);if(hint){const h=document.createElement('small');h.textContent=hint;b.append(h)}b.onclick=onclick;box.append(b);return b};
  const start=key=>{saveWorkoutDraft();selected=key;setPhases(key);const program=programOf(key);if(program)phaseSelect.selectedIndex=currentWeek(program);else if(key!=='RUNNING')phaseSelect.selectedIndex=0;sessionInProgress=true;workoutSlideIndex=0;persistSessionPosition();document.body.classList.add('session-selected');renderWorkout()};
+ window.heritageStart=start;
  const open=id=>{openProgram=id;renderDays()};
  if(!openProgram){
   const today=todayISO();
@@ -759,6 +766,7 @@ function renderDays(){
    button('program-card'+(running?' is-current':''),p.name,'',()=>open(p.id));
    const pct=document.createElement('span');pct.className='program-pct';pct.textContent=programPercent(p)+' %';box.lastElementChild.append(pct)});
   button('program-card program-running','Running','',()=>start('RUNNING'));
+  button('program-card program-custom','Créer ma propre séance','',null);
   return;
  }
  const program=PROGRAMS.find(p=>p.id===openProgram);
@@ -878,7 +886,7 @@ let workoutSlideIndex=0;
    sessionInProgress=true;
    setPhases(selected);
    if([...phaseSelect.options].some(o=>o.value===saved.phase))phaseSelect.value=saved.phase;
-   openProgram=programOf(selected)?.id||(selected==='RUNNING'?null:'over');
+   openProgram=selected.startsWith('custom:')?null:programOf(selected)?.id||(selected==='RUNNING'?null:'over');
    workoutSlideIndex=Math.max(0,Number(saved.exerciseIndex)||0);
   }
  }catch(e){}
@@ -934,12 +942,13 @@ function showWeekSuggestions(program,slides){
  slides.forEach((slide,i)=>{
   const name=DATA.p[selected][3][i][0];
   let found;
-  for(const week of earlier){
+  if(program.id==='custom'){const past=[...history].reverse().flatMap(s=>(s.items||[]).filter(x=>x.name===name&&x.sets?.length))[0];if(past)found={sets:past.sets}}
+  for(const week of found?[]:earlier){
    found=[...same].reverse().filter(s=>s.phase===week).flatMap(s=>(s.items||[]).filter(x=>x.name===name&&x.sets?.length))[0];
    if(found){found={week,sets:found.sets};break}
   }
   if(!found)return;
-  const week='S'+(labels.indexOf(found.week)+1);
+  const week=found.week?'S'+(labels.indexOf(found.week)+1):'la dernière fois';
   slide.querySelectorAll('.entry-set-row').forEach((row,j)=>{
    const set=found.sets.find(x=>Number(x.set)===j+1);if(!set)return;
    ['load','reps'].forEach(key=>{const input=row._fields[key];if(set[key]==null||set[key]==='')return;input.placeholder=String(set[key]);input.classList.add('suggested');input.title='Proposé d’après '+week});
@@ -963,7 +972,7 @@ function renderWorkout(){
  if(program){
   const weeks=document.createElement('div');weeks.className='week-chips';
   weekLabels(program).forEach((label,i)=>{const b=document.createElement('button');b.type='button';b.textContent='S'+(i+1);b.classList.toggle('active',phaseSelect.value===label);b.onclick=()=>{if(phaseSelect.value===label)return;saveWorkoutDraft();phaseSelect.value=label;renderWorkout()};weeks.append(b)});
-  box.prepend(weeks);
+  weeks.classList.toggle('is-single',program.weeks===1);box.prepend(weeks);
  }
  const slides=[];
  w[3].forEach((ex,i)=>{
@@ -1128,7 +1137,7 @@ function showBackupInfo(){
 }
 $('backupExport').onclick=async()=>{
  const now=new Date();
- const text=JSON.stringify({app:'HERITAGE',version:1,date:now.toISOString(),history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{}),body:readBody(),planWeek:readStore('heritage-plan-week',null)});
+ const text=JSON.stringify({app:'HERITAGE',version:1,date:now.toISOString(),history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{}),body:readBody(),planWeek:readStore('heritage-plan-week',null),custom:readCustom()});
  const file=new File([text],'heritage-sauvegarde-'+todayISO()+'.json',{type:'application/json'});
  const done=()=>{try{localStorage.setItem(BACKUP_DATE_KEY,now.toISOString())}catch(e){}showBackupInfo()};
  if(navigator.canShare?.({files:[file]})){
@@ -1145,6 +1154,7 @@ $('backupFile').onchange=async()=>{
 const readBody=()=>{const b=readStore('heritage-body-v1',null);return {weights:b?.weights||[],measures:b?.measures||[],baths:b?.baths||[]}};
 // Pesées et relevés présents dans la sauvegarde mais absents de ce téléphone (une entrée par date).
 const missingBody=(data,key)=>{const known=new Set(readBody()[key].map(x=>x.date));return (Array.isArray(data.body?.[key])?data.body[key]:[]).filter(x=>x&&typeof x.date==='string'&&!known.has(x.date)&&(key==='weights'?Number.isFinite(x.kg):key==='baths'||isObject(x.values)))};
+const missingCustom=data=>{const known=readCustom().sessions;return Object.entries(data.custom?.sessions||{}).filter(([id,v])=>!known[id]&&v&&Array.isArray(v.exercises))};
 const isObject=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 function isBackup(data){return !!data&&data.app==='HERITAGE'&&Array.isArray(data.history)&&data.history.every(isObject)&&isObject(data.drafts)&&isObject(data.plan)}
 function missingSessions(data){const known=new Set(readStore('heritage-overreaching-v2',[]).map(x=>JSON.stringify(x)));return data.history.filter(x=>!known.has(JSON.stringify(x)))}
@@ -1158,6 +1168,8 @@ function restoreData(data,beforeReload){
  try{
   localStorage.setItem('heritage-overreaching-v2',JSON.stringify(merged));
   if(Number.isInteger(data.planWeek)&&localStorage.getItem('heritage-plan-week')===null)localStorage.setItem('heritage-plan-week',String(data.planWeek));
+  const custom=readCustom();
+  localStorage.setItem('heritage-custom-v1',JSON.stringify({sessions:{...Object.fromEntries(missingCustom(data)),...custom.sessions},exercises:[...new Set([...custom.exercises,...(data.custom?.exercises||[])])]}));
   const body=readBody(),byDate=(a,b)=>a.date.localeCompare(b.date);
   localStorage.setItem('heritage-body-v1',JSON.stringify({weights:[...body.weights,...weights].sort(byDate),measures:[...body.measures,...measures].sort(byDate),baths:[...body.baths,...baths].sort(byDate)}));
   localStorage.setItem(DRAFT_KEY,JSON.stringify({...data.drafts,...readStore(DRAFT_KEY,{})}));
@@ -1181,7 +1193,7 @@ async function ghApi(token,path,options={}){
 const toBase64=text=>{let bin='';new TextEncoder().encode(text).forEach(c=>bin+=String.fromCharCode(c));return btoa(bin)};
 const fromBase64=b64=>new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 const hash=text=>{let h=5381;for(let i=0;i<text.length;i++)h=(h*33^text.charCodeAt(i))>>>0;return text.length+':'+h};
-const localData=()=>({history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{}),body:readBody(),planWeek:readStore('heritage-plan-week',null)});
+const localData=()=>({history:readStore('heritage-overreaching-v2',[]),drafts:readStore(DRAFT_KEY,{}),plan:readStore('heritage-month-plan-v1',{}),body:readBody(),planWeek:readStore('heritage-plan-week',null),custom:readCustom()});
 async function ghRemote(token){
  const meta=await ghApi(token,'/contents/'+GH_FILE,{missingOk:true});if(!meta)return null;
  const blob=await ghApi(token,'/git/blobs/'+meta.sha);
@@ -1203,7 +1215,7 @@ async function ghSync(){
  try{
   const remote=await ghRemote(state.token);
   // Fichier écrit par un autre appareil (ou avant réinstallation) : ne jamais l'écraser s'il contient plus de séances.
-  if(remote&&remote.sha!==state.sha&&(!isBackup(remote.data)||missingSessions(remote.data).length||missingBody(remote.data,'weights').length||missingBody(remote.data,'measures').length||missingBody(remote.data,'baths').length)){
+  if(remote&&remote.sha!==state.sha&&(!isBackup(remote.data)||missingSessions(remote.data).length||missingBody(remote.data,'weights').length||missingBody(remote.data,'measures').length||missingBody(remote.data,'baths').length||missingCustom(remote.data).length)){
    ghStore({error:'GitHub contient des données absentes de ce téléphone : touche « Restaurer depuis GitHub ».'});
   }else{
    const text=JSON.stringify({app:'HERITAGE',version:1,date:new Date().toISOString(),...data});
@@ -1247,6 +1259,7 @@ function monthSessionLabel(value){
  if(value==='RUNNING')return 'RUNNING';
  if(value==='Repos')return 'REPOS';
  if(['PUSH','PULL','LEGS','UPPER','LOWER'].includes(value))return value;
+ if(String(value).startsWith('custom:'))return DATA.p[value]?.[0]||'Séance';
  return monthCalendarWorkoutLabel(DATA.p[value]?removeWeekdayLabels(DATA.p[value][0]):value);
 }
 function historyDateKey(value){
@@ -1275,6 +1288,7 @@ function isRecordedRunningSession(session){
 function monthCalendarWorkoutLabel(value){
  const label=String(value||'').trim();
  const upper=label.toUpperCase();
+ if(label.endsWith(' · Ma séance'))return label.slice(0,-' · Ma séance'.length);
  if(/^PUSH\b/.test(upper))return 'PUSH';
  if(/^PULL\b/.test(upper))return 'PULL';
  if(/^LEGS\b/.test(upper))return 'LEGS';
@@ -1423,13 +1437,13 @@ function openMonthSessionPicker(key,date){
  });
  const grid=document.createElement('div');grid.className='month-session-options';
  const icons={PUSH:'↗',PULL:'↙',LEGS:'◆',UPPER:'◇',LOWER:'⬡',Repos:'○'};
- const options=['PUSH','PULL','LEGS','UPPER','LOWER','Repos'];
+ const options=['PUSH','PULL','LEGS','UPPER','LOWER','Repos',...Object.entries(readCustom().sessions).filter(([,v])=>!v.deleted).map(([id])=>id)];
  function updateRunningToggleState(){runningToggle.classList.toggle('is-active',runningInput.checked);}
  options.forEach(value=>{
-  const button=document.createElement('button');button.type='button';button.className='month-session-option'+(current.session===value?' is-selected':'')+(value==='Repos'?' is-rest-option':'');
+  const button=document.createElement('button');button.type='button';button.className='month-session-option'+(value.startsWith('custom:')?' is-custom':'')+(current.session===value?' is-selected':'')+(value==='Repos'?' is-rest-option':'');
   const icon=document.createElement('span');icon.className='month-option-icon';icon.textContent=icons[value]||'＋';
   const info=document.createElement('span');info.className='month-option-copy';
-  const name=document.createElement('strong');name.textContent=value==='Repos'?'REPOS':value;
+  const name=document.createElement('strong');name.textContent=value==='Repos'?'REPOS':value.startsWith('custom:')?readCustom().sessions[value].name:value;
   info.append(name);
   const mark=document.createElement('span');mark.className='month-option-mark';mark.textContent=current.session===value?'✓':'›';
   button.append(icon,info,mark);
@@ -1621,6 +1635,7 @@ if ("serviceWorker" in navigator) {
 <script src="./heritage-pages.js?v=3"></script>
 <script src="./heritage-body.js?v=2" defer></script>
 <script src="./heritage-plan.js?v=2" defer></script>
+<script src="./heritage-custom.js?v=2" defer></script>
 <script src="./heritage-screen.js?v=1"></script>
 <!-- HÉRITAGE calendar running update -->
 </body>

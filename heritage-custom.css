@@ -1,0 +1,60 @@
+/* HÉRITAGE — Créer ma propre séance (reprend l'habillage des écrans plein cadre) */
+html body[data-view="training"] #dayPicker #days > .day.program-custom{border:1px dashed rgba(244,247,251,.55)!important}
+html body[data-view="training"] #exercises .week-chips.is-single{display:none}
+.custom-screen .body-content{gap:8px}
+.custom-screen .custom-search{height:42px;flex:0 0 42px;text-align:left;padding:0 14px}
+.custom-screen .custom-filters{gap:2px;padding:3px}
+.custom-screen .custom-filters button{font-size:9px;letter-spacing:0;min-width:0;height:28px}
+.custom-list{flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:4px}
+.custom-screen .custom-ex{flex:0 0 42px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:11px;background:rgba(255,255,255,.05);text-align:left;letter-spacing:0}
+.custom-ex i{flex:0 0 20px;height:20px;border-radius:50%;border:2px solid #5d6d88;display:grid;place-items:center;font-style:normal;font-size:12px}
+.custom-ex.is-checked i{background:#4ade80;border-color:#4ade80;color:#06210f}
+.custom-ex span{font-size:13px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.custom-screen .custom-add{justify-content:center;border:1px dashed #e2c994;color:#e2c994;font-size:13px}
+.custom-empty{margin:20px 0;text-align:center;font-size:13px;color:#7f93af}
+.custom-nav-pages{flex:0 0 34px}
+.custom-screen .custom-main{flex:0 0 46px}
+.custom-screen .body-primary:disabled{opacity:.35}
+.custom-saved{flex:0 0 52px;display:grid;grid-template-columns:1fr 42px 42px;gap:6px}
+.custom-screen .custom-saved>button{border-radius:12px;background:rgba(255,255,255,.06);font-size:18px}
+.custom-screen .custom-saved .custom-go{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 14px;text-align:left;letter-spacing:0;min-width:0}
+.custom-go b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.custom-go small{font:600 11px var(--font-body,system-ui);color:#7f93af}
+.custom-progress span{display:block;text-align:right;font-size:12px;font-weight:700;color:#7f93af}
+.plan-like-bar{height:5px;margin-top:4px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.09);container-type:inline-size}
+.custom-progress .plan-like-bar span{height:100%;background:linear-gradient(90deg,#1f5fd0 0 33.333%,#fff 33.333% 66.666%,#e63946 66.666%) left/100cqw 100% no-repeat;transition:width .3s}
+.custom-track{flex:1 1 0;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.custom-track::-webkit-scrollbar{display:none}
+.custom-slide{flex:0 0 100%;min-width:0;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;gap:10px}
+.custom-slide h3{margin:4px 0 0;font-size:21px;line-height:1.15}
+.custom-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.custom-field{display:block;margin:0}
+.custom-field small,.custom-step small{display:block;font-size:9px;letter-spacing:.14em;color:#7f93af}
+.custom-field small{margin-bottom:4px}
+.custom-screen .custom-field input{height:42px}
+.custom-step{display:grid;grid-template-columns:1fr 46px 90px 46px;align-items:center;gap:6px;padding:8px 10px 8px 14px;border-radius:13px;background:rgba(255,255,255,.05)}
+.custom-screen .custom-step button{height:40px;font-size:22px;border-radius:11px;background:rgba(255,255,255,.09)}
+.custom-step strong{text-align:center;font-size:18px}
+.custom-screen .custom-remove{margin-top:auto;height:30px;color:#ff9aa2;letter-spacing:0}
+.custom-recap{margin:0;padding:0;list-style:none;overflow:hidden;min-height:0}
+.custom-recap li{font-size:13px;color:#b9c6da;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.07);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.custom-footer{flex:0 0 auto;display:flex;flex-direction:column;gap:6px}
+.custom-line{display:grid;grid-template-columns:58px 1fr;gap:8px;height:46px}
+.custom-line [hidden],.custom-footer>[hidden]{display:none!important}
+.custom-screen .custom-prev{font-size:26px;border-radius:13px;background:rgba(255,255,255,.07)}
+.custom-screen .custom-later{height:30px;color:#91a1bc}
+@media(max-height:700px){
+ .custom-slide{gap:6px}.custom-slide h3{font-size:17px}.custom-screen .custom-field input{height:34px}
+ .custom-step{padding:4px 8px 4px 12px}.custom-screen .custom-step button{height:32px}
+ .custom-screen .custom-remove{height:22px}.custom-recap li{padding:2px 0;font-size:12px}
+ .custom-screen .custom-main{flex-basis:38px}.custom-line{height:38px}.custom-saved{flex-basis:46px}
+}
+
+.month-picker-sheet .month-session-option.is-custom .month-option-copy strong{font-size:12px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+html body .home-month-day .month-day-activity{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.month-picker-sheet .month-session-options .month-session-option.is-custom{grid-column:1/-1}
+.custom-searchbar{flex:0 0 42px;position:relative}
+.custom-screen .custom-searchbar .custom-search{width:100%;padding-right:42px}
+.custom-screen .custom-clear{position:absolute;right:0;top:0;width:42px;height:42px;font-size:20px;color:#91a1bc}
+.custom-screen .custom-clear[hidden]{display:none}
+.custom-ex mark{background:none;color:#e2c994}
