@@ -1,0 +1,40 @@
+.progress-tabs{grid-template-columns:repeat(4,1fr)!important}
+#openStats{border:0;border-radius:9px;padding:11px 2px;background:transparent;color:#f5f8fc;font-size:13px;font-weight:800}
+.stats-filters{display:grid;grid-template-columns:1fr 1.3fr;gap:8px}
+.stats-filters select{width:100%;min-width:0;height:38px;margin:0;border:0;border-radius:11px;background:rgba(255,255,255,.07);color:#fff;font-size:13px;font-weight:700;padding:0 8px}
+.stats-page{flex:1;min-height:0;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+.stats-page h3{margin:0;font-size:14px;color:#fff}
+.stats-page p{margin:0}
+.stats-empty{margin:auto!important;text-align:center;color:#8fa3bf;font-size:13px;max-width:280px}
+.stats-hint{font-size:11px;color:#7f93af;text-align:center}
+.stats-big{font-size:24px;font-weight:900;color:#fff}
+.stats-state{padding:14px;border-radius:16px;background:rgba(255,255,255,.06);border-left:4px solid #f4f7fb}
+.stats-state.up{border-left-color:#2f7de1}
+.stats-state.down{border-left-color:#e63946}
+.stats-state strong{display:block;font-size:21px;color:#fff}
+.stats-state p{margin-top:4px;font-size:12px;color:#aebdd0}
+.stats-alert{padding:9px 12px;border-radius:12px;background:rgba(230,57,70,.16);color:#ff9aa2;font-size:12px;font-weight:700}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats-grid div,.stats-best{display:flex;flex-direction:column;gap:2px;padding:11px 12px;border-radius:14px;background:rgba(255,255,255,.06)}
+.stats-page small{font-size:10px;letter-spacing:.1em;color:#7f93af}
+.stats-page b{color:#fff;font-size:17px}
+.stats-page em{font-size:11px;font-style:normal;color:#aebdd0}
+.stats-chart{flex:1;min-height:120px}
+.stats-chart svg{display:block;width:100%;height:100%}
+.stats-chart .grid{stroke:rgba(177,199,226,.14)}
+.stats-chart text{fill:#7f93af;font-size:10px}
+.stats-chart .line{fill:none;stroke:#f4f7fb;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.stats-chart .dot{fill:#4ea2ff}
+.stats-chart .bar{fill:#2f7de1}
+.stats-chart .bar.is-last{fill:#e63946}
+.stats-rows{display:flex;flex-direction:column;gap:8px}
+.stats-row{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06)}
+.stats-row b{font-size:13px}
+.stats-row strong{font-size:13px;color:#fff}
+.stats-row i{grid-column:1/-1;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.stats-row i span{display:block;height:100%;background:#2f7de1}
+.stats-row i span.is-down{background:#e63946}
+.stats-row small{grid-column:1/-1;letter-spacing:0}
+.stats-row.is-thin{opacity:.65}
+.body-screen.stats-screen .body-ranges{flex:0 0 auto}
+@media(max-height:700px){.stats-filters select{height:30px}.stats-state{padding:8px 10px}.stats-state strong{font-size:16px}.stats-state p,.stats-alert{font-size:10px}.stats-grid{gap:5px}.stats-grid div,.stats-best{padding:5px 9px;gap:0}.stats-page b{font-size:13px}.stats-page{gap:5px}.stats-big{font-size:17px}.stats-rows{gap:4px}.stats-row{padding:4px 9px;gap:2px 8px}.stats-row i{height:4px}}
