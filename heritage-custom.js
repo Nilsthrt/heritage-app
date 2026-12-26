@@ -1,7 +1,7 @@
 /* HÉRITAGE — Créer ma propre séance : choisir les exercices, régler chacun, nommer, puis lancer. */
 (() => {
   const KEY = 'heritage-custom-v1';
-  const read = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); return { sessions: d?.sessions || {}, exercises: d?.exercises || [] }; } catch (e) { return { sessions: {}, exercises: [] }; } };
+  const read = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); return { sessions: d?.sessions || {}, exercises: d?.exercises || [], folders: d?.folders || [] }; } catch (e) { return { sessions: {}, exercises: [], folders: [] }; } };
   const write = data => {
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { alert('Enregistrement impossible sur cet appareil.'); return false; }
     window.heritageCustom.inject(); window.dispatchEvent(new Event('heritage-saved')); return true;
@@ -34,7 +34,7 @@
   };
   const FILTERS = ['TOUS', 'PUSH', 'PULL', 'LEGS', 'UPPER', 'LOWER', 'PERSO'];
 
-  let root, body, title, back, draft, filter = 'TOUS', query = '', page = 0;
+  let root, body, title, back, draft, filter = 'TOUS', query = '', page = 0, folder = '';
 
   // Une séance déjà créée s'enregistre d'elle-même à chaque retour ou fermeture.
   function keep() {
@@ -52,6 +52,7 @@
     root = h('section', 'body-screen custom-screen'); root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Créer ma séance');
     const head = h('div', 'body-head'); back = btn('body-back', '‹', close, 'Retour'); title = h('h2'); head.append(back, title, h('span'));
     body = h('div', 'body-content'); root.append(head, body); document.body.append(root);
+    folder = '';
     mode === 'list' ? home() : create();
   }
   // Dernière modification d'abord ; les anciennes séances prennent la date de leur création.
@@ -71,7 +72,19 @@
     const rename = input(draft.name, 'Nom de la séance', 'Nom de la séance', v => { draft.name = v; });
     rename.addEventListener('change', () => { if (!rename.value.trim()) rename.value = draft.name = read().sessions[id].name; keep(); title.textContent = draft.name.trim().toUpperCase(); });
     rename.addEventListener('keydown', e => { if (e.key === 'Enter') rename.blur(); });
-    const named = field('TITRE', rename); named.classList.add('custom-rename'); body.append(named);
+    const named = field('TITRE', rename);
+    const pick_ = h('select'); pick_.setAttribute('aria-label', 'Dossier');
+    const data = read(), inside = data.sessions[id].folder || '';
+    [['', 'Aucun'], ...data.folders.map(f => [f, f]), ['\n', '+ Nouveau…']].forEach(([value, text]) => { const o = h('option', '', text); o.value = value; pick_.append(o); });
+    pick_.value = inside;
+    pick_.onchange = () => {
+      let target = pick_.value;
+      if (target === '\n') target = addFolder();
+      if (target === null) { pick_.value = inside; return; }
+      const d = read(); if (target) d.sessions[id].folder = target; else delete d.sessions[id].folder;
+      if (write(d)) { folder = target; view(id, at); }
+    };
+    const top = h('div', 'custom-rename'); top.append(named, field('DOSSIER', pick_)); body.append(top);
     const list = h('div', 'custom-list');
     all.slice(at * size, at * size + size).forEach((ex, k) => {
       const i = at * size + k, row = h('div', 'custom-saved custom-exo');
@@ -90,25 +103,68 @@
     body.append(btn('custom-import-open', '+ AJOUTER UN EXERCICE', pick), btn('body-primary custom-main', 'COMMENCER LA SÉANCE', () => launch(id)));
   }
 
-  // Mes séances enregistrées
+  // Dossiers : seulement un classement, les séances elles-mêmes ne changent pas.
+  const clean = v => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 30);
+  function addFolder() {
+    const name = clean(prompt('Nom du dossier'));
+    if (!name) return null;
+    const data = read();
+    if (!data.folders.includes(name)) { data.folders.push(name); if (!write(data)) return null; }
+    return name;
+  }
+  function renameFolder(old) {
+    const name = clean(prompt('Nouveau nom du dossier', old));
+    if (!name || name === old) return;
+    const data = read();
+    data.folders = [...new Set(data.folders.map(f => f === old ? name : f))];
+    Object.values(data.sessions).forEach(s => { if (s.folder === old) s.folder = name; });
+    if (write(data)) home();
+  }
+  function removeFolder(name) {
+    if (!confirm('Supprimer le dossier « ' + name + ' » ? Les séances qu’il contient sont conservées.')) return;
+    const data = read();
+    data.folders = data.folders.filter(f => f !== name);
+    Object.values(data.sessions).forEach(s => { if (s.folder === name) delete s.folder; });
+    if (write(data)) home();
+  }
+
+  // Mes séances enregistrées : les dossiers d'abord, puis les séances sans dossier.
   function home(at = 0) {
     draft = null;
-    screen('AUTRE SÉANCE', close);
-    const all = saved(), size = innerHeight < 700 ? 6 : 8, pages = Math.max(1, Math.ceil(all.length / size));
-    at = Math.min(at, pages - 1);
+    const data = read(), sessions = saved();
+    if (folder && !data.folders.includes(folder)) folder = '';
+    screen(folder ? folder.toUpperCase() : 'AUTRE SÉANCE', folder ? () => { folder = ''; home(); } : close);
+    const rows = [
+      ...(folder ? [] : data.folders.map(f => ({ name: f }))),
+      ...sessions.filter(([, s]) => folder ? s.folder === folder : !data.folders.includes(s.folder)).map(([id, s]) => ({ id, s }))
+    ];
+    const size = innerHeight < 700 ? 5 : 8, pages = Math.max(1, Math.ceil(rows.length / size));
+    at = Math.max(0, Math.min(at, pages - 1));
     const list = h('div', 'custom-list');
-    all.slice(at * size, at * size + size).forEach(([id, s]) => {
+    rows.slice(at * size, at * size + size).forEach(({ id, s, name }) => {
       const row = h('div', 'custom-saved');
-      const go = btn('custom-go', null, () => view(id), 'Ouvrir ' + s.name);
-      go.append(h('b', '', s.name), h('small', '', s.exercises.length + (s.exercises.length > 1 ? ' exercices' : ' exercice') + ' · modifiée le ' + new Date(changed(id, s)).toLocaleDateString('fr-FR')));
-      row.append(go,
-        btn('', '✎', () => view(id), 'Modifier ' + s.name),
-        btn('', '×', () => { if (!confirm('Supprimer la séance « ' + s.name + ' » ? L’historique est conservé.')) return; const d = read(); d.sessions[id].deleted = true; if (write(d)) home(at); }, 'Supprimer ' + s.name));
+      if (!id) {
+        const n = sessions.filter(([, x]) => x.folder === name).length;
+        const go = btn('custom-go', null, () => { folder = name; home(); }, 'Ouvrir le dossier ' + name);
+        go.append(h('b', '', '▸ ' + name), h('small', '', 'Dossier · ' + n + (n > 1 ? ' séances' : ' séance')));
+        row.classList.add('is-folder');
+        row.append(go, btn('', '✎', () => renameFolder(name), 'Renommer le dossier ' + name), btn('', '×', () => removeFolder(name), 'Supprimer le dossier ' + name));
+      } else {
+        const go = btn('custom-go', null, () => view(id), 'Ouvrir ' + s.name);
+        go.append(h('b', '', s.name), h('small', '', s.exercises.length + (s.exercises.length > 1 ? ' exercices' : ' exercice') + ' · modifiée le ' + new Date(changed(id, s)).toLocaleDateString('fr-FR')));
+        row.append(go,
+          btn('', '✎', () => view(id), 'Modifier ' + s.name),
+          btn('', '×', () => { if (!confirm('Supprimer la séance « ' + s.name + ' » ? L’historique est conservé.')) return; const d = read(); d.sessions[id].deleted = true; if (write(d)) home(at); }, 'Supprimer ' + s.name));
+      }
       list.append(row);
     });
+    if (!rows.length) list.append(h('p', 'custom-empty', folder ? 'Dossier vide. Ouvre une séance et choisis ce dossier.' : 'Aucune séance pour le moment.'));
     body.append(list);
     if (pages > 1) body.append(pager(at, pages, home));
-    body.append(btn('custom-import-open', 'IMPORTER UNE SÉANCE', () => importer(home)), btn('body-primary custom-main', '+ NOUVELLE SÉANCE', create));
+    const tools = h('div', 'custom-two');
+    if (!folder) tools.append(btn('custom-import-open', '+ DOSSIER', () => { if (addFolder()) home(); }));
+    tools.append(btn('custom-import-open', 'IMPORTER', () => importer(home)));
+    body.append(tools, btn('body-primary custom-main', '+ NOUVELLE SÉANCE', create));
   }
   function pager(at, pages, go) {
     const p = h('div', 'body-pager'), prev = btn('', '‹', () => go(at - 1), 'Page précédente'), next = btn('', '›', () => go(at + 1), 'Page suivante');
@@ -242,7 +298,7 @@
       const taken = saved().filter(([k]) => k !== id).map(([, s]) => s.name);
       const base = draft.name.trim() || 'Ma séance';
       let title = base; for (let n = 2; taken.includes(title); n++) title = base + ' ' + n;
-      data.sessions[id] = { name: title, updated: Date.now(), exercises: draft.exercises.map(e => ({ ...e, reps: e.reps.trim() || '8-12' })) };
+      data.sessions[id] = { name: title, folder: (data.sessions[id] ? data.sessions[id].folder : folder) || undefined, updated: Date.now(), exercises: draft.exercises.map(e => ({ ...e, reps: e.reps.trim() || '8-12' })) };
       draft.id = id;
       return write(data) ? id : null;
     };

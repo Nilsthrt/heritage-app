@@ -80,3 +80,6 @@ html body .note-card .effort.was[aria-pressed="false"]{border-style:dashed;borde
 html body .x-card .caf-row input{width:100%;min-height:42px}
 html body .x-view .caf-row .end-check{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin:0;padding:0 14px;border:0;border-radius:12px;background:rgba(255,255,255,.06);color:#f4f7fb;font-size:15px;font-weight:800;text-align:left;text-transform:none;letter-spacing:0}
 html body .x-view.caf-view{z-index:2147483647!important}
+
+/* Nom du jour dans le calendrier */
+html body .month-picker-sheet .month-day-rename{display:inline-block;max-width:100%;min-height:30px;margin:6px 0 0;padding:0 12px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:transparent;color:#f4f7fb;font:inherit;font-size:12px;font-weight:800;text-transform:none;letter-spacing:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
