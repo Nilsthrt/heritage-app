@@ -1531,9 +1531,11 @@ function openMonthSessionPicker(key,date){
  const subtitle=document.createElement('p');subtitle.textContent=date.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
  copy.append(eyebrow,title,subtitle);
  // Nom affiché dans le calendrier pour ce jour seulement.
- const done=(history||[]).filter(s=>historyDateKey(s.date)===key&&!isRecordedRunningSession(s)).map(s=>monthCalendarWorkoutLabel(s.title||s.name||'Séance'));
- const usual=(current.session&&current.session!=='Repos'?monthSessionLabel(current.session):'')||done[0]||'';
- if(usual&&current.session!=='Repos'){
+ // Même ordre que la case du calendrier : ma séance effectuée, puis la prévue, puis l'effectuée.
+ const done=(history||[]).filter(s=>historyDateKey(s.date)===key&&!isRecordedRunningSession(s));
+ const own=done.filter(s=>String(s.title||'').endsWith(' · Ma séance')).map(s=>monthCalendarWorkoutLabel(s.title)).pop();
+ const usual=own||(current.session?monthSessionLabel(current.session):'')||done.map(s=>monthCalendarWorkoutLabel(s.title||s.name||'Séance'))[0]||'';
+ if(usual&&usual!=='Repos'){
   const rename=document.createElement('button');rename.type='button';rename.className='month-day-rename';rename.textContent='✎ '+(current.label||usual);rename.setAttribute('aria-label','Modifier le nom dans le calendrier');
   rename.onclick=()=>{
    const value=prompt('Nom dans le calendrier (laisser vide pour revenir à « '+usual+' »)',current.label||usual);
