@@ -7,6 +7,7 @@
   const pct = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fr(Math.abs(n)) + ' %';
   const mean = a => a.reduce((t, x) => t + x, 0) / a.length;
   const day = iso => String(iso).slice(8, 10) + '/' + String(iso).slice(5, 7);
+  const EASE = 'cubic-bezier(.22,.8,.24,1)';
   const FORMS = ['Très fatigué', 'Fatigué', 'Normal', 'En forme', 'Très en forme'];
   const SLOTS = [['Matin (5 h – 11 h)', 5, 11], ['Midi (11 h – 14 h)', 11, 14], ['Après-midi (14 h – 18 h)', 14, 18], ['Soir (après 18 h)', 18, 29]];
   const slotOf = time => { if (!time) return null; let n = parseInt(time, 10); if (n < 5) n += 24; return SLOTS.find(s => n >= s[1] && n < s[2])?.[0] || null; };
@@ -44,9 +45,7 @@
   }
 
   let root, body, tabs, tab = 'sum', period = 0, place = '', exercise = '', criterion = 0;
-  const TABS = [['sum', 'BILAN'], ['curve', 'PROGRÈS'], ['volume', 'VOLUME'], ['body', 'MUSCLES'], ['shape', 'FORME']];
-  let bodyView = 'radar', shapeView = 'curve';
-  const toggle = (options, value, change) => { const row = h('div', 'body-ranges'); options.forEach(([id, label]) => row.append(btn(id === value ? 'is-on' : '', label, () => { change(id); render(); }))); return row; };
+  const TABS = [['sum', 'BILAN'], ['curve', 'COURBE'], ['volume', 'TONNAGE'], ['by', 'CRITÈRES'], ['body', 'CORPS']];
   const PERIODS = [['4 SEM.', 28], ['3 MOIS', 91], ['TOUT', 0]];
 
   // Séances retenues par les filtres ; avec un exercice choisi, le score est celui de cet exercice.
@@ -82,9 +81,8 @@
     const all = sessions(), places = new Map(), names = new Set();
     all.forEach(s => { if (s.key) places.set(s.key, placeName(s)); Object.keys(s.best).forEach(n => names.add(n)); });
     if (tab === 'body' && window.heritageMuscles) {
-      const page = h('div', 'stats-page st-enter');
-      body.append(toggle([['radar', 'RADAR'], ['figure', 'CORPS']], bodyView, v => { bodyView = v; }), page);
-      if (bodyView === 'radar') radar(page, all); else window.heritageMuscles.render(page, all, render);
+      const page = h('div', 'stats-page st-enter'); body.append(page);
+      window.heritageMuscles.render(page, all, render);
       return;
     }
     const ranges = h('div', 'body-ranges');
@@ -93,11 +91,10 @@
     filters.append(select('Salle', [['', 'Toutes les salles'], ...places], place, v => { place = v; }),
       select('Exercice', [['', 'Tous les exercices'], ...[...names].sort((a, b) => a.localeCompare(b, 'fr')).map(n => [n, window.heritageNotes?.label(n) ?? n])], exercise, v => { exercise = v; }));
     const page = h('div', 'stats-page st-enter');
-    if (tab === 'shape') body.append(toggle([['curve', 'COURBE'], ['by', 'CONDITIONS']], shapeView, v => { shapeView = v; }));
     body.append(ranges, filters, page);
     const list = filtered(all);
     if (!list.length) { page.append(h('p', 'stats-empty', 'Aucune séance enregistrée avec ces filtres.')); return; }
-    ({ sum, curve, volume: tonnage, shape: shapeView === 'by' ? by : shape })[tab](page, list);
+    ({ sum, curve, volume: tonnage, by })[tab](page, list);
   }
 
   const groups = (list, label) => {
@@ -147,7 +144,7 @@
   }
 
   // Graphique SVG dessiné à la taille de la zone disponible.
-  function chart(points, bars, unit) {
+  function chart(points, bars, unit, live) {
     const box = h('div', 'body-chart stats-chart');
     requestAnimationFrame(() => {
       const W = box.clientWidth, H = box.clientHeight;
@@ -159,11 +156,24 @@
       const L = 40, R = 8, T = 8, B = 18, y = n => T + (hi - n) / (hi - lo || 1) * (H - T - B);
       [hi, (hi + lo) / 2, lo].forEach(g => { el('line', { x1: L, x2: W - R, y1: y(g), y2: y(g), class: 'grid' }); el('text', { x: 0, y: y(g) + 3 }, bars && g >= 1000 ? fr(g / 1000) + ' t' : fr(g, 0)); });
       const step = (W - L - R) / points.length;
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const x = i => bars ? L + step * (i + .5) : points.length === 1 ? (L + W - R) / 2 : L + 6 + i * (W - L - R - 12) / (points.length - 1);
-      if (bars) points.forEach((p, i) => { const w = Math.min(34, step * .7); el('rect', { x: x(i) - w / 2, y: y(p.value), width: w, height: Math.max(0, y(0) - y(p.value)), rx: 3, class: i === points.length - 1 ? 'bar is-last' : 'bar' }); });
+      if (bars) points.forEach((p, i) => { const w = Math.min(34, step * .7); el('rect', { x: x(i) - w / 2, y: y(p.value), width: w, height: Math.max(0, y(0) - y(p.value)), rx: 3, class: i === points.length - 1 ? 'bar is-last' : 'bar' });
+        const rect = svg.lastChild; if (p.color) rect.style.fill = p.color;
+        if (live && !calm) { rect.style.transformOrigin = `0 ${y(0)}px`; rect.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 550, delay: i * 40, easing: EASE, fill: 'backwards' }); } });
       else {
-        if (points.length > 1) el('polyline', { points: points.map((p, i) => x(i) + ',' + y(p.value)).join(' '), class: 'line' });
-        points.forEach((p, i) => el('circle', { cx: x(i), cy: y(p.value), r: i === points.length - 1 ? 5 : points.length > 40 ? 1.5 : 3, class: 'dot' }));
+        const line = points.map((p, i) => x(i) + ',' + y(p.value)).join(' ');
+        if (live && points.length > 1) { el('polygon', { points: `${x(0)},${H - B} ${line} ${x(points.length - 1)},${H - B}`, class: 'area' }); if (!calm) svg.lastChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, fill: 'backwards' }); }
+        if (points.length > 1) {
+          el('polyline', { points: line, class: 'line' });
+          if (live && !calm) { const path = svg.lastChild; requestAnimationFrame(() => { const len = path.getTotalLength(); path.animate([{ strokeDasharray: len, strokeDashoffset: len }, { strokeDasharray: len, strokeDashoffset: 0 }], { duration: 900, easing: EASE }); }); }
+        }
+        let best = v[0];
+        points.forEach((p, i) => {
+          const record = live && i && p.value > best + .01; if (record) best = p.value;
+          el('circle', { cx: x(i), cy: y(p.value), r: i === points.length - 1 ? 5 : record ? 3.5 : points.length > 40 ? 1.5 : 3, class: record ? 'dot is-record' : 'dot' });
+          if (live && !calm) svg.lastChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 900 * i / points.length, fill: 'backwards' });
+        });
       }
       el('text', { x: L, y: H - 3 }, day(points[0].date));
       if (points.length > 1) el('text', { x: W - R, y: H - 3, 'text-anchor': 'end' }, day(points[points.length - 1].date));
@@ -174,122 +184,38 @@
     return box;
   }
 
-  const C = () => window.heritageCharts;
-  const cycleOf = s => Object.keys(window.heritageCycles?.colors || {}).find(n => (String(s.phase || '') + ' ' + String(s.title || '')).includes(n)) || '';
-
-  // Progression : une courbe, les records en or.
   function curve(page, list) {
-    let points, title;
+    let points, title, hint;
     if (exercise) {
       points = list.map(s => ({ date: s.date, value: s.best[exercise] }));
-      title = 'Charge maximale estimée';
+      title = 'Charge maximale estimée (kg)'; hint = 'Calculée à partir de ta meilleure série.';
     } else {
       let index = 100;
       points = list.filter(s => s.score != null).map(s => ({ date: s.date, value: index *= 1 + s.score / 100 }));
-      title = 'Indice de performance · base 100';
+      title = 'Indice de performance'; hint = 'Base 100. Il monte quand tu fais mieux que la fois précédente.';
     }
     if (points.length < 2) { page.append(h('p', 'stats-empty', 'Pas encore assez de données : il faut 2 séances comparables pour tracer la courbe.')); return; }
-    const { S, header, count, area, cards, scrub, path, fade } = C();
-    const unit = exercise ? ' kg' : '', first = points[0].value, now = points[points.length - 1].value;
-    const top = header('', title), rest = () => { top.text.textContent = title; };
-    let record = first; const records = new Set();
-    points.forEach((p, i) => { if (i && p.value > record + .01) { records.add(i); record = p.value; } });
-    const box = area(title, (svg, W, H) => {
-      const v = points.map(p => p.value), hi = Math.max(...v), lo = Math.min(...v), pad = (hi - lo) * .15 || 2;
-      const y = n => 8 + (hi + pad - n) / (hi - lo + 2 * pad) * (H - 30), xs = points.map((p, i) => 8 + i * (W - 16) / (points.length - 1));
-      [hi, lo].forEach(g => { S('line', { x1: 0, x2: W, y1: y(g), y2: y(g), class: 'st-grid' }, svg); S('text', { x: 0, y: y(g) - 4 }, svg, fr(g)); });
-      const pts = points.map((p, i) => [xs[i], y(p.value)]);
-      fade(S('path', { d: 'M' + pts.map(a => a.join(' ')).join(' L') + ` L${W - 8} ${H - 16} L8 ${H - 16} Z`, class: 'st-fill' }, svg), 500);
-      path(svg, pts, 'st-line');
-      records.forEach(i => fade(S('circle', { cx: xs[i], cy: pts[i][1], r: 3.5, class: 'st-record' }, svg), 900 * i / points.length));
-      fade(S('circle', { cx: xs[xs.length - 1], cy: pts[pts.length - 1][1], r: 5.5, class: 'st-last' }, svg), 800);
-      S('text', { x: 0, y: H - 2 }, svg, day(points[0].date)); S('text', { x: W, y: H - 2, 'text-anchor': 'end' }, svg, day(points[points.length - 1].date));
-      scrub(svg, H - 16, xs, i => { top.value.dataset.token = ''; top.value.textContent = fr(points[i].value) + unit; top.text.textContent = day(points[i].date) + (records.has(i) ? ' · record' : ''); },
-        () => { top.value.textContent = fr(now) + unit; rest(); });
-    });
-    page.append(top.box, box, cards([[fr(Math.max(...points.map(p => p.value))) + unit, 'RECORD'], [pct((now / first - 1) * 100), 'SUR LA PÉRIODE']]));
-    count(top.value, now, n => fr(n) + unit);
+    const first = points[0].value, now = points[points.length - 1].value;
+    page.append(h('h3', '', title), h('p', 'stats-big', fr(now) + '  ·  ' + pct((now / first - 1) * 100)), chart(points, false, title, true), h('p', 'stats-hint', hint + ' Points dorés : tes records.'));
   }
 
-  // Volume : tonnage par semaine, couleur du cycle.
   function tonnage(page, list) {
     const monday = iso => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
     const value = s => !exercise ? s.volume : (s.items || []).filter(x => x.name === exercise).reduce((t, x) => t + (x.sets?.length ? x.sets : [x]).reduce((n, set) => n + num(set.load) * num(set.reps) + (window.heritageGym?.volume(set) || 0), 0), 0);
-    const weeks = new Map(), cycles = new Map();
-    list.forEach(s => { const k = monday(s.date); weeks.set(k, (weeks.get(k) || 0) + value(s)); if (cycleOf(s)) cycles.set(k, cycleOf(s)); });
+    const weeks = new Map(), cycles = new Map(), colors = window.heritageCycles?.colors || {};
+    list.forEach(s => {
+      const k = monday(s.date), cycle = Object.keys(colors).find(n => (String(s.phase || '') + ' ' + String(s.title || '')).includes(n));
+      weeks.set(k, (weeks.get(k) || 0) + value(s)); if (cycle) cycles.set(k, cycle);
+    });
     // Les semaines sans séance restent visibles, à zéro.
     const keys = [...weeks.keys()].sort(), points = [];
-    for (let d = new Date(keys[0] + 'T12:00:00Z'); d.toISOString().slice(0, 10) <= keys[keys.length - 1]; d.setUTCDate(d.getUTCDate() + 7)) { const k = d.toISOString().slice(0, 10); points.push({ date: k, value: weeks.get(k) || 0, cycle: cycles.get(k) || '' }); }
-    const shown = points.slice(-16), last = shown[shown.length - 1], prev = shown[shown.length - 2];
-    const { S, header, count, area, cards, scrub, grow } = C();
-    const tons = n => fr(n / 1000) + ' t', color = p => window.heritageCycles?.colors[p.cycle] || '#4d8dff';
-    const title = 'Tonnage de la dernière semaine', top = header('', title);
-    const box = area('Tonnage par semaine', (svg, W, H) => {
-      const hi = Math.max(1, ...shown.map(p => p.value)), step = W / shown.length, base = H - 16;
-      const xs = shown.map((p, i) => step * (i + .5)), w = Math.min(30, step * .66);
-      shown.forEach((p, i) => { const height = p.value / hi * (base - 8); const bar = S('rect', { x: xs[i] - w / 2, y: base - height, width: w, height, rx: 5, fill: color(p), opacity: i === shown.length - 1 ? 1 : .65 }, svg); grow(bar, base, i * 45); });
-      S('text', { x: 0, y: H - 2 }, svg, day(shown[0].date)); S('text', { x: W, y: H - 2, 'text-anchor': 'end' }, svg, day(last.date));
-      scrub(svg, base, xs, i => { top.value.dataset.token = ''; top.value.textContent = tons(shown[i].value); top.text.textContent = 'Semaine du ' + day(shown[i].date) + (shown[i].cycle ? ' · ' + shown[i].cycle : ''); },
-        () => { top.value.textContent = tons(last.value); top.text.textContent = title; });
-    });
-    const legend = h('div', 'st-legend');
-    [...new Set(shown.map(p => p.cycle).filter(Boolean))].forEach(n => { const item = h('span'), dot = h('i'); dot.style.background = window.heritageCycles.colors[n]; item.append(dot, n); legend.append(item); });
-    const active = shown.filter(p => p.value > 0);
-    page.append(top.box, box);
+    for (let d = new Date(keys[0] + 'T12:00:00Z'); d.toISOString().slice(0, 10) <= keys[keys.length - 1]; d.setUTCDate(d.getUTCDate() + 7)) { const k = d.toISOString().slice(0, 10); points.push({ date: k, value: weeks.get(k) || 0, color: colors[cycles.get(k)], cycle: cycles.get(k) }); }
+    const shown = points.slice(-16);
+    page.append(h('h3', '', 'Tonnage par semaine'), h('p', 'stats-big', fr(shown[shown.length - 1].value, 0) + ' kg'), chart(shown, true, 'Tonnage par semaine', true));
+    const legend = h('div', 'stats-legend');
+    [...new Set(shown.map(p => p.cycle).filter(Boolean))].forEach(n => { const item = h('span'), dot = h('i'); dot.style.background = colors[n]; item.append(dot, n); legend.append(item); });
     if (legend.childElementCount) page.append(legend);
-    page.append(cards([[prev?.value ? pct((last.value / prev.value - 1) * 100) : '—', 'CONTRE LA SEMAINE D’AVANT'], [tons(mean(active.map(p => p.value))), 'MOYENNE PAR SEMAINE']]));
-    count(top.value, last.value, tons);
-  }
-
-  // Forme : ressenti en haut, performance de la même séance en dessous.
-  function shape(page, list) {
-    const rows = list.filter(s => s.form).slice(-20);
-    if (rows.length < 2) { page.append(h('p', 'stats-empty', 'Coche ta forme au début de 2 séances pour voir la courbe.')); return; }
-    const { S, header, count, area, cards, scrub, path, grow, fade } = C();
-    const last = rows[rows.length - 1], title = 'Forme à la dernière séance', top = header('', title);
-    const box = area('Forme et performance par séance', (svg, W, H) => {
-      const xs = rows.map((s, i) => 10 + i * (W - 20) / (rows.length - 1)), split = H * .56, zero = split + (H - 16 - split) / 2 + 6;
-      const y = f => 18 + (5 - f) / 4 * (split - 28);
-      S('text', { x: 0, y: 9 }, svg, 'FORME'); S('text', { x: 0, y: split + 6 }, svg, 'PERFORMANCE');
-      [5, 3, 1].forEach(g => S('line', { x1: 0, x2: W, y1: y(g), y2: y(g), class: 'st-grid' }, svg));
-      path(svg, rows.map((s, i) => [xs[i], y(s.form)]), 'st-line');
-      rows.forEach((s, i) => fade(S('circle', { cx: xs[i], cy: y(s.form), r: 4, fill: s.form <= 2 ? '#e0344a' : s.form >= 4 ? '#3fcf72' : '#8fa3bf' }, svg), 900 * i / rows.length));
-      S('line', { x1: 0, x2: W, y1: zero, y2: zero, class: 'st-grid' }, svg);
-      const hi = Math.max(1, ...rows.map(s => Math.abs(s.score || 0))), w = Math.min(14, (W - 20) / rows.length * .6), room = (H - 16 - split) / 2 - 8;
-      rows.forEach((s, i) => { if (s.score == null) return; const height = Math.max(2, Math.abs(s.score) / hi * room); grow(S('rect', { x: xs[i] - w / 2, y: s.score < 0 ? zero : zero - height, width: w, height, rx: 3, fill: s.score < 0 ? '#e0344a' : '#4d8dff' }, svg), zero, i * 35); });
-      S('text', { x: 0, y: H - 2 }, svg, day(rows[0].date)); S('text', { x: W, y: H - 2, 'text-anchor': 'end' }, svg, day(last.date));
-      scrub(svg, H - 16, xs, i => { const s = rows[i]; top.value.dataset.token = ''; top.value.textContent = s.form + ' / 5'; top.text.textContent = day(s.date) + ' · ' + FORMS[s.form - 1] + (s.score == null ? '' : ' · ' + pct(s.score)); },
-        () => { top.value.textContent = last.form + ' / 5'; top.text.textContent = title; });
-    });
-    const good = scores(rows.filter(s => s.form >= 4)), bad = scores(rows.filter(s => s.form <= 2));
-    page.append(top.box, box, cards([[fr(mean(rows.map(s => s.form))) + ' / 5', 'FORME MOYENNE'], [good.length ? pct(mean(good)) : '—', 'PERF. LES BONS JOURS'], [bad.length ? pct(mean(bad)) : '—', 'PERF. LES JOURS FATIGUÉS']]));
-    count(top.value, last.form, n => Math.round(n) + ' / 5');
-  }
-
-  // Muscles : radar des séries par semaine, 4 dernières semaines contre les 4 d'avant.
-  const GROUPS = [['Pecs', ['pecs']], ['Dos', ['back', 'traps', 'lower']], ['Épaules', ['delts']], ['Bras', ['biceps', 'triceps', 'forearms']], ['Jambes', ['quads', 'hams', 'glutes', 'calves', 'adductors']], ['Abdos', ['abs']]];
-  function radar(page, all) {
-    const iso = back => { const d = new Date(Date.now() - back * 864e5); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
-    const sum = (from, to) => { const t = window.heritageMuscles.totals(all.filter(s => s.date >= from && s.date <= to)); return GROUPS.map(([, m]) => m.reduce((n, k) => n + (t[k] || 0), 0) / 4); };
-    const now = sum(iso(27), iso(0)), old = sum(iso(55), iso(28));
-    const total = a => a.reduce((n, v) => n + v, 0);
-    if (!total(now) && !total(old)) { page.append(h('p', 'stats-empty', 'Aucune série enregistrée sur les 8 dernières semaines.')); return; }
-    const { S, header, count, area, cards } = C();
-    const top = header('', 'Séries par semaine · 4 dernières semaines');
-    const box = area('Séries par semaine et par groupe : ' + GROUPS.map(([n], i) => n + ' ' + fr(now[i])).join(', '), (svg, W, H) => {
-      const cx = W / 2, cy = H / 2, R = Math.max(30, Math.min(W / 2 - 80, H / 2 - 22)), hi = Math.max(1, ...now, ...old);
-      const at = (i, r) => { const a = i * Math.PI / 3 - Math.PI / 2; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
-      const poly = v => v.map((n, i) => at(i, n / hi * R).join(',')).join(' ');
-      [1 / 3, 2 / 3, 1].forEach(k => S('polygon', { points: GROUPS.map((g, i) => at(i, k * R).join(',')).join(' '), class: 'st-web' }, svg));
-      GROUPS.forEach(([name], i) => { const [x, y] = at(i, R + 14), anchor = Math.abs(x - cx) < 5 ? 'middle' : x > cx ? 'start' : 'end'; S('text', { x, y: y + (y < cy - R ? 0 : 4), 'text-anchor': anchor, class: 'st-name' }, svg, name + ' ' + fr(now[i])); });
-      if (total(old)) S('polygon', { points: poly(old), class: 'st-old' }, svg);
-      const shape = S('polygon', { points: poly(now), class: 'st-now' }, svg);
-      shape.style.transformOrigin = `${cx}px ${cy}px`;
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) shape.animate([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 700, easing: 'cubic-bezier(.22,.8,.24,1)' });
-    });
-    const order = GROUPS.map(([n], i) => [n, now[i]]).sort((a, b) => b[1] - a[1]);
-    page.append(top.box, box, h('p', 'stats-hint', 'En pointillés : les 4 semaines d’avant.'), cards([[order[0][0], 'LE PLUS TRAVAILLÉ'], [order[order.length - 1][0], 'LE MOINS TRAVAILLÉ']]));
-    count(top.value, total(now), n => fr(n, 0));
+    page.append(h('p', 'stats-hint', 'Charge × répétitions, à la couleur du cycle.'));
   }
 
   const CRITERIA = [
