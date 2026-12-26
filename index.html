@@ -1076,7 +1076,7 @@ function renderWorkout(){
  const first=DATA.p[selected][3][0]?.[4].find(x=>DATA.ph[x[0]]===phaseSelect.value);$('phaseInfo').textContent=first?'Charges prescrites · phase sélectionnée.':'Saisis directement tes performances, série par série.';
  restoreWorkoutDraft();
  if(program)showWeekSuggestions(program,slides);
- slides.forEach((slide,i)=>{const ex=w[3][i],tech=window.heritageGym?.technique(ex);if(tech)slide.querySelectorAll('.entry-set-row').forEach(row=>window.heritageGym.attach(row,tech,ex[0]))});
+ slides.forEach((slide,i)=>window.heritageGym?.apply(slide,w[3][i]));
  slides.forEach(s=>s.suggestBackoff?.());
 }
 phaseSelect.onchange=()=>{saveWorkoutDraft();renderWorkout()};
@@ -1823,7 +1823,7 @@ if ("serviceWorker" in navigator) {
 <script src="./heritage-scrub.js?v=1"></script>
 <script src="./heritage-muscles.js?v=9" defer></script>
 <script src="./heritage-stats.js?v=10" defer></script>
-<script src="./heritage-gym.js?v=5" defer></script>
+<script src="./heritage-gym.js?v=7" defer></script>
 <script src="./heritage-custom.js?v=7" defer></script>
 <script src="./heritage-end.js?v=8" defer></script>
 <script src="./heritage-guide.js?v=3" defer></script>

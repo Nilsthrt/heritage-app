@@ -176,6 +176,31 @@
     return out;
   }
 
+  // Quelles séries portent la technique : la dernière, sauf les clusters (toutes les séries ; « S4-S5 » = semaines 4 et 5).
+  function apply(slide, ex) {
+    const tech = technique(ex), body = slide.querySelector('.entry-set-row')?.parentElement;
+    if (!tech || !body) return;
+    const late = /clusters?\s*S4\s*-\s*S5/i.test(ex[1]);
+    const week = Number(/\bS(\d+)/.exec(document.getElementById('phase')?.value || '')?.[1]) || 0;
+    const run = () => [...body.children].forEach((row, i, all) => {
+      const on = tech.name === 'Cluster' ? !late || week === 4 || week === 5 : i === all.length - 1;
+      // Une saisie déjà faite sur une autre série reste visible.
+      if (on || filled(row._fields.extra)) attach(row, tech, ex[0]);
+      else { row._fields.note.hidden = true; row._fields.note.parentElement.querySelector('.x-btn')?.remove(); }
+    });
+    run(); new MutationObserver(run).observe(body, { childList: true });
+  }
+  // Décharge du drop set : 20 % de moins, arrondie à 2,5 kg (1 kg sous 20 kg).
+  const lighter = load => { const v = num(load) * .8, step = v < 20 ? 1 : 2.5; return v > 0 ? String(Math.round(v / step) * step) : ''; };
+  const loadOf = row => row._fields.load.value || row._fields.load.placeholder;
+  // Les charges calculées suivent la charge de la série tant qu'elles n'ont pas été tapées à la main.
+  function recompute(row) {
+    const x = row._fields.extra; if (x?.kind !== 'drop') return;
+    let base = loadOf(row);
+    x.items.forEach(i => { if (i.auto) i.load = lighter(base) || i.load; base = i.load; });
+  }
+  document.addEventListener('input', e => { const row = e.target.closest?.('.entry-set-row'); if (row?._fields?.load === e.target) recompute(row); }, true);
+
   // Petit bouton à la place de la note ; la saisie s'ouvre dans une fiche en haut de l'écran.
   function attach(row, tech, exercise) {
     const note = row._fields.note, cell = note.parentElement, label = tech.short || 'P';
@@ -194,11 +219,13 @@
   function sheet(row, tech, exercise, done) {
     document.querySelector('.x-view')?.remove();
     const old = row._fields.extra || {}, before = row._fields.prevExtra || {};
-    const items = (old.items || []).map(i => ({ ...i }));
+    const items = (old.items || []).map(i => ({ ...i, manual: !i.auto && !!i.load }));
     const slots = () => Math.max(items.length, (before.items || []).length, 1);
     let partial = old.partial || '';
+    // Palier calculé : 20 % sous la série, puis sous le palier précédent.
+    const auto = k => lighter(k ? (items[k - 1]?.manual && items[k - 1].load) || auto(k - 1) : loadOf(row));
     const save = () => {
-      const kept = items.filter(i => i && (i.load || i.reps)).map(i => ({ load: i.load || '', reps: i.reps || '' }));
+      const kept = items.map((i, k) => i && (i.manual && i.load || i.reps) ? { load: i.load || '', reps: i.reps || '', ...(tech.kind === 'drop' && !i.manual ? { auto: true, load: auto(k) } : null) } : null).filter(Boolean);
       row._fields.extra = kept.length || partial ? { kind: tech.kind || '', count: !!tech.count, items: kept, partial } : null;
       done(); row.dispatchEvent(new Event('change', { bubbles: true }));
     };
@@ -212,11 +239,15 @@
         const line = h('div', 'x-line is-drop'), prev = (before.items || [])[k] || {};
         const at = () => (items[k] = items[k] || { load: '', reps: '' });
         line.append(h('span', '', tech.unit + ' ' + (k + 1)));
-        line.append(field(items[k]?.load, prev.load || (tech.kind !== 'drop' && (row._fields.load.value || row._fields.load.placeholder.replace('kg', ''))) || 'kg', 'decimal', 'Charge ' + tech.unit.toLowerCase() + ' ' + (k + 1), v => { at().load = v; }));
+        const drop = tech.kind === 'drop';
+        const weight = field(drop && !items[k]?.manual ? auto(k) : items[k]?.load, drop ? 'kg' : prev.load || loadOf(row).replace('kg', '') || 'kg', 'decimal', 'Charge ' + tech.unit.toLowerCase() + ' ' + (k + 1), v => { at().load = v; at().manual = v !== ''; });
+        if (drop) weight.dataset.palier = k;
+        line.append(weight);
         line.append(field(items[k]?.reps, prev.reps || 'reps', 'numeric', 'Répétitions ' + tech.unit.toLowerCase() + ' ' + (k + 1), v => { at().reps = v; }));
         list.append(line);
       }
     };
+    list.addEventListener('input', () => list.querySelectorAll('[data-palier]').forEach(i => { const k = +i.dataset.palier; if (!items[k]?.manual && i !== document.activeElement) i.value = auto(k); }));
     card.append(h('h3', '', (tech.name || 'Partielles') + ' · série ' + row.firstChild.textContent), h('p', '', exercise));
     if (tech.kind) { draw(); card.append(list, btn('x-add', '+ ' + tech.unit.toUpperCase(), () => { if (shown < 6) { shown++; draw(); } })); }
     if (tech.partial) { const line = h('div', 'x-line'); line.append(h('span', '', 'Partielles'), field(partial, before.partial || 'reps', 'numeric', 'Répétitions partielles', v => { partial = v; })); card.append(line); }
@@ -244,5 +275,5 @@
   }
   document.addEventListener('click', e => { if (e.target.closest('.session-more')) menu(); });
 
-  window.heritageGym = { caffeine, ask, meta, clear, placeKey, placeName, technique, superA, attach, volume, text, filled };
+  window.heritageGym = { caffeine, ask, meta, clear, placeKey, placeName, technique, superA, attach, apply, volume, text, filled };
 })();
