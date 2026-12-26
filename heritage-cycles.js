@@ -95,5 +95,5 @@
     grid.parentElement.querySelector('.home-week-head').after(line);
   }
 
-  window.heritageCycles = { decorate, runs };
+  window.heritageCycles = { colors: COLORS, decorate, runs };
 })();
