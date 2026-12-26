@@ -87,20 +87,33 @@ body[data-view="progression"][data-progress-tab="general"] #statsInline{display:
 @media(prefers-reduced-motion:reduce){.st-enter *,.st-enter>*{animation:none!important}}
 /* Trois questions */
 html body[data-view="progression"][data-progress-tab="general"] #dashboard .dashboard-grid{display:none!important}
-#statsInline .q-card{display:flex;flex-direction:column;gap:3px;flex:0 0 auto;width:100%;margin:0;padding:12px 14px;min-height:0;text-align:left;border:0;border-left:4px solid #8fa3bf;border-radius:14px;background:rgba(255,255,255,.06);color:#fff;font:inherit;animation:st-in .4s cubic-bezier(.22,.8,.24,1) backwards}
-#statsInline .q-card:nth-child(2){animation-delay:.07s}#statsInline .q-card:nth-child(3){animation-delay:.14s}
-#statsInline .q-card.up{border-left-color:#3fcf72}
-#statsInline .q-card.down{border-left-color:#e63946}
-#statsInline .q-card small{font-size:10px;font-weight:800;letter-spacing:.08em;color:#8fa3bf}
-#statsInline .q-card strong{font-size:19px;line-height:1.2}
-#statsInline .q-card>span{font-size:12px;line-height:1.35;color:#aebdd0}
-#statsInline .q-card i{display:flex;justify-content:space-between;gap:8px;font-style:normal;font-size:12px;line-height:1.3}
-#statsInline .q-card i span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#statsInline .q-card i b{flex:none;color:#fff}
-#statsInline.is-low{gap:5px}
-#statsInline.is-low .q-card{padding:6px 10px;gap:1px}
-#statsInline.is-low .q-card strong{font-size:15px}
-#statsInline.is-low .q-card>span{font-size:10px}
+#statsInline .q-card{display:flex;flex-direction:column;align-items:stretch;gap:4px;flex:0 0 auto;width:100%;min-width:0;min-height:0;margin:0;padding:12px 14px;text-align:left;border:0;border-radius:18px;background:rgba(255,255,255,.06);color:#fff;font:inherit;overflow:hidden;animation:st-in .4s cubic-bezier(.22,.8,.24,1) backwards}
+#statsInline .q-card small{font-size:10px;font-weight:800;letter-spacing:.08em;color:#8fa3bf;white-space:nowrap}
+#statsInline .q-card strong{font-size:22px;line-height:1.15;white-space:nowrap}
+#statsInline .q-card>span{font-size:12px;color:#aebdd0}
+#statsInline strong.up,#statsInline b.up{color:#3fcf72}
+#statsInline strong.down,#statsInline b.down{color:#ff6b76}
+#statsInline .q-split{display:flex;gap:3px;height:9px;margin-top:4px;border-radius:6px;overflow:hidden}
+#statsInline .q-split i{background:#8fa3bf}
+#statsInline .q-split i.up,#statsInline .q-dots i.up{background:#3fcf72}
+#statsInline .q-split i.down,#statsInline .q-dots i.down{background:#e63946}
+#statsInline .q-legend{display:flex;justify-content:space-between;font-size:11px}
+#statsInline .q-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+#statsInline .q-pair strong{font-size:17px}
+#statsInline .q-bars{display:flex;align-items:flex-end;gap:5px;height:38px;margin-top:auto}
+#statsInline .q-bars span{display:flex;flex:1;flex-direction:column;justify-content:flex-end;align-items:center;gap:1px}
+#statsInline .q-bars i{display:block;width:100%;border-radius:4px;background:#1f5fd0}
+#statsInline .q-bars em{font-style:normal;font-size:10px;color:#8fa3bf}
+#statsInline .q-dots{display:flex;align-items:center;gap:4px;height:38px;margin-top:auto}
+#statsInline .q-dots i{width:13px;max-width:13px;flex:1;aspect-ratio:1;border-radius:50%;background:#8fa3bf}
+#statsInline .q-muscles{flex:1 1 0}
+#statsInline .q-muscles .body-figure{flex:1;min-height:0;margin:0;pointer-events:none}
+#statsInline .q-muscles svg{display:block;width:100%;height:100%}
+#statsInline.is-low{gap:6px}
+#statsInline.is-low .q-card{padding:7px 10px;gap:2px}
+#statsInline.is-low .q-card strong{font-size:16px}
+#statsInline.is-low .q-bars,#statsInline.is-low .q-dots,#statsInline.is-low .q-legend{display:none}
+html body[data-view="progression"][data-progress-tab="general"] #openBody{background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.18)!important}
 .body-screen .q-row{display:grid;grid-template-columns:1fr auto;gap:3px 10px;flex:none;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);text-align:left;font-size:13px;letter-spacing:0}
 .body-screen .q-row b{font-size:13px}
 .body-screen .q-row span{text-align:right;font-weight:800}
@@ -120,3 +133,4 @@ html body[data-view="progression"][data-progress-tab="general"] #dashboard .dash
 .body-screen .q-row span.up{color:#3fcf72}
 .body-screen .q-row span.down{color:#ff6b76}
 .body-screen .form-chart~.q-row{padding-top:7px;padding-bottom:7px}
+#statsInline{margin-bottom:8px}

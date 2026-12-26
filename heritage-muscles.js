@@ -143,5 +143,16 @@
     }));
     return t;
   }
-  window.heritageMuscles = { render, of, totals };
+  // La dernière semaine entraînée, en image seule.
+  function preview(sessions) {
+    if (!sessions.length) return null;
+    const keep = [mode, back, chosen], page = h('div'); mode = 'week'; back = 0; chosen = '';
+    render(page, sessions, () => {});
+    [mode, back, chosen] = keep;
+    const figure = page.querySelector('.body-figure'), last = monday(sessions[sessions.length - 1].date), now = new Date();
+    const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    figure.querySelector('svg').removeAttribute('role');
+    return { figure, label: last === monday(today) ? 'Cette semaine' : 'Semaine du ' + day(last) };
+  }
+  window.heritageMuscles = { render, of, totals, preview };
 })();
