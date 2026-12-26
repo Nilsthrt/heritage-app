@@ -46,29 +46,58 @@
     calves: 'M34 176C31 184 33 193 39 197C45 194 46 184 44 175Z'
   };
 
-  const color = n => n <= 0 ? '#22344f' : n < 10 ? '#6fa8f5' : n <= 20 ? '#1f5fd0' : '#e63946';
-  const RANGES = [['7 JOURS', 7], ['4 SEM.', 28], ['3 MOIS', 91]];
-  let range = 1, chosen = '';
+  // Seuils des couleurs : sur une séance, puis sur une semaine.
+  const SCALES = { session: [4, 8], week: [10, 20], cycle: [10, 20] };
+  const color = (n, [low, high]) => n <= 0 ? '#22344f' : n < low ? '#6fa8f5' : n <= high ? '#1f5fd0' : '#e63946';
+  const MODES = [['session', 'SÉANCE'], ['week', 'SEMAINE'], ['cycle', 'CYCLE']];
+  let mode = 'week', back = 0, chosen = '';
+  const cycleOf = s => Object.keys(window.heritageCycles?.colors || {}).find(n => (String(s.phase || '') + ' ' + String(s.title || '')).includes(n)) || '';
+  const day = iso => String(iso).slice(8, 10) + '/' + String(iso).slice(5, 7);
+  const monday = iso => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
+  const gap = (a, b) => (Date.parse(b) - Date.parse(a)) / 864e5;
+
+  // Les séances (triées par date) découpées en séances, semaines ou passages de cycle.
+  function periods(list) {
+    if (mode === 'session') return list.map(s => ({ label: String(s.title || 'Séance').split(' · ')[0] + ' · ' + day(s.date), list: [s], weeks: 1 }));
+    const out = [];
+    list.forEach(s => {
+      const last = out[out.length - 1];
+      if (mode === 'week') {
+        const key = monday(s.date);
+        if (last?.key === key) last.list.push(s); else out.push({ key, label: 'Semaine du ' + day(key), list: [s], weeks: 1 });
+      } else {
+        const key = cycleOf(s);
+        if (!key) return;
+        if (last?.key === key && gap(last.list[last.list.length - 1].date, s.date) <= 21) last.list.push(s); else out.push({ key, list: [s] });
+      }
+    });
+    if (mode === 'cycle') out.forEach(p => { p.weeks = Math.floor(gap(monday(p.list[0].date), p.list[p.list.length - 1].date) / 7) + 1; p.label = p.key + ' · ' + p.weeks + ' sem.'; });
+    return out;
+  }
   const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const fr = n => n.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
   const filled = x => !!x.done || String(x.load ?? '') !== '' || String(x.reps ?? '') !== '';
 
-  // sessions : historique hors running. Rend la page dans le conteneur donné.
-  function render(page, sessions, redraw, mini) {
-    const days = RANGES[range][1], d = new Date(); d.setDate(d.getDate() - (days - 1));
-    const from = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  // sessions : historique hors running, de la plus ancienne à la plus récente.
+  function render(page, sessions, redraw) {
+    const all = periods(sessions);
+    back = Math.max(0, Math.min(back, all.length - 1));
+    const period = all[all.length - 1 - back] || { label: 'Aucune séance', list: [], weeks: 1 };
     const total = {}, detail = {};
-    sessions.filter(s => s.date >= from).forEach(s => (s.items || []).forEach(item => {
+    period.list.forEach(s => (s.items || []).forEach(item => {
       const sets = (item.sets?.length ? item.sets : [item]).filter(filled).length;
       if (sets) Object.entries(of(item.name)).forEach(([m, part]) => {
         total[m] = (total[m] || 0) + sets * part;
         (detail[m] = detail[m] || {})[item.name] = (detail[m][item.name] || 0) + sets * part;
       });
     }));
-    const weekly = m => (total[m] || 0) / (days / 7);
+    const amount = m => (total[m] || 0) / period.weeks, scale = SCALES[mode], unit = mode === 'cycle' ? ' séries / sem.' : ' séries';
 
     const chips = h('div', 'body-ranges');
-    RANGES.forEach(([label], i) => { const b = h('button', i === range ? 'is-on' : '', label); b.type = 'button'; b.onclick = () => { range = i; redraw(); }; chips.append(b); });
+    MODES.forEach(([id, label]) => { const b = h('button', id === mode ? 'is-on' : '', label); b.type = 'button'; b.onclick = () => { mode = id; back = 0; redraw(); }; chips.append(b); });
+    const nav = h('div', 'muscle-nav');
+    const arrow = (text, label, step, off) => { const b = h('button', '', text); b.type = 'button'; b.setAttribute('aria-label', label); b.disabled = off; b.onclick = () => { back += step; redraw(); }; return b; };
+    nav.append(arrow('‹', 'Précédent', 1, back >= all.length - 1), h('b', '', period.label), arrow('›', 'Suivant', -1, !back));
 
     const NS = 'http://www.w3.org/2000/svg';
     const make = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.append(e); return e; };
@@ -77,9 +106,13 @@
     const show = () => {
       svg.querySelectorAll('[data-muscle]').forEach(p => p.classList.toggle('is-on', p.dataset.muscle === chosen));
       info.replaceChildren();
-      if (!chosen) { info.append(h('p', '', 'Touche un muscle pour voir le détail.')); return; }
+      if (!chosen) {
+        const done = Object.keys(NAMES).filter(m => total[m]).sort((a, b) => amount(b) - amount(a));
+        info.append(h('b', '', mode === 'cycle' ? 'Séries par muscle et par semaine' : 'Séries par muscle'), h('p', '', done.length ? done.map(m => NAMES[m] + ' ' + fr(amount(m))).join(' · ') : 'Aucune série enregistrée.'));
+        return;
+      }
       const top = Object.entries(detail[chosen] || {}).sort((a, b) => b[1] - a[1]).slice(0, 2);
-      info.append(h('b', '', NAMES[chosen]), h('strong', '', fr(weekly(chosen)) + ' séries / sem.'),
+      info.append(h('b', '', NAMES[chosen]), h('strong', '', fr(amount(chosen)) + unit),
         h('p', '', top.length ? top.map(([n, v]) => (window.heritageNotes?.label(n) ?? n) + ' (' + fr(v) + ')').join(' · ') : 'Aucune série sur la période.'));
     };
     [[FRONT, 0, 'FACE'], [BACK, 120, 'DOS']].forEach(([shapes, x, caption]) => {
@@ -88,19 +121,27 @@
         const side = make('g', mirror ? { transform: mirror } : {}, g);
         make('path', { d: BODY, class: 'skin' }, side);
         Object.entries(shapes).forEach(([m, d]) => {
-          const p = make('path', { d, fill: color(weekly(m)), class: 'muscle', 'data-muscle': m }, side);
+          const p = make('path', { d, fill: color(amount(m), scale), class: 'muscle', 'data-muscle': m }, side);
           p.addEventListener('click', () => { chosen = chosen === m ? '' : m; show(); });
-          make('title', {}, p).textContent = NAMES[m] + ' : ' + fr(weekly(m)) + ' séries par semaine';
+          make('title', {}, p).textContent = NAMES[m] + ' : ' + fr(amount(m)) + unit;
         });
       });
-      if (!mini) make('text', { x: 50, y: 240, 'text-anchor': 'middle' }, g).textContent = caption;
+      make('text', { x: 50, y: 240, 'text-anchor': 'middle' }, g).textContent = caption;
     });
 
-    if (mini) { page.append(figure); return; }
     const legend = h('div', 'muscle-legend');
-    [['#22344f', 'Aucune'], ['#6fa8f5', 'Moins de 10'], ['#1f5fd0', '10 à 20'], ['#e63946', 'Plus de 20']].forEach(([c, t]) => { const s = h('span'), dot = h('i'); dot.style.background = c; s.append(dot, t); legend.append(s); });
-    page.append(chips, figure, legend, info);
+    [['#22344f', 'Aucune'], ['#6fa8f5', 'Moins de ' + scale[0]], ['#1f5fd0', scale[0] + ' à ' + scale[1]], ['#e63946', 'Plus de ' + scale[1]]].forEach(([c, t]) => { const s = h('span'), dot = h('i'); dot.style.background = c; s.append(dot, t); legend.append(s); });
+    page.append(chips, nav, figure, legend, info);
     show();
   }
-  window.heritageMuscles = { render, of };
+  // Séries par muscle sur les séances données.
+  function totals(sessions) {
+    const t = {};
+    sessions.forEach(s => (s.items || []).forEach(item => {
+      const sets = (item.sets?.length ? item.sets : [item]).filter(filled).length;
+      if (sets) Object.entries(of(item.name)).forEach(([m, part]) => { t[m] = (t[m] || 0) + sets * part; });
+    }));
+    return t;
+  }
+  window.heritageMuscles = { render, of, totals };
 })();

@@ -6,8 +6,11 @@
   const read = () => { try { return JSON.parse(localStorage.getItem(TIMER)) || {}; } catch (e) { return {}; } };
   const write = t => { try { localStorage.setItem(TIMER, JSON.stringify(t)); } catch (e) {} };
   const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
-  // Poids total : charge × répétitions des séries cochées.
-  const volume = entry => (entry.items || []).reduce((t, x) => t + (x.sets || []).reduce((s, set) => s + (set.done ? num(set.load) * num(set.reps) + (window.heritageGym?.volume(set) || 0) : 0), 0), 0);
+  // Tonnage : charge × répétitions des séries cochées ; sans aucune coche (anciennes séances), toutes les séries remplies.
+  const volume = entry => {
+    const sets = (entry.items || []).flatMap(x => x.sets?.length ? x.sets : [x]), done = sets.filter(set => set.done);
+    return (done.length ? done : sets).reduce((t, set) => t + num(set.load) * num(set.reps) + (window.heritageGym?.volume(set) || 0), 0);
+  };
   const kg = v => Math.round(v).toLocaleString('fr-FR') + ' kg';
   const length = min => min == null ? '—' : min < 60 ? min + ' min' : Math.floor(min / 60) + ' h ' + String(min % 60).padStart(2, '0');
   const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -23,14 +26,14 @@
     summary(entry) {
       if (entry.kind === 'running') return '';
       const total = volume(entry);
-      return [entry.time ? 'Début : ' + entry.time : '', total ? 'Poids total : ' + kg(total) : '', entry.duration ? 'Durée : ' + length(entry.duration) : '', entry.form ? 'Forme : ' + FORMS[entry.form - 1] : '', entry.rating ? RATINGS[entry.rating - 1] : '', entry.preworkout ? 'Pre-workout' : '', entry.place ? 'Lieu : ' + (entry.place === 'AUTRES' && entry.placeNote || entry.place) : ''].filter(Boolean).join(' · ');
+      return [total ? 'Tonnage : ' + kg(total) : '', entry.time ? 'Début : ' + entry.time : '', entry.duration ? 'Durée : ' + length(entry.duration) : '', entry.form ? 'Forme : ' + FORMS[entry.form - 1] : '', entry.rating ? RATINGS[entry.rating - 1] : '', entry.preworkout ? 'Pre-workout' : '', entry.place ? 'Lieu : ' + (entry.place === 'AUTRES' && entry.placeNote || entry.place) : ''].filter(Boolean).join(' · ');
     },
     // La séance est déjà enregistrée : chaque case cochée ici la complète aussitôt.
     show(entry, save) {
       const root = h('section', 'body-screen end-screen'); root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Bilan de la séance');
       const head = h('div', 'end-head'); head.append(h('h2', '', 'Séance terminée'), h('i'));
       const stats = h('div', 'end-stats');
-      [['POIDS TOTAL', kg(volume(entry))], ['DURÉE', length(entry.duration)]].forEach(([label, value]) => { const c = h('div'); c.append(h('small', '', label), h('strong', '', value)); stats.append(c); });
+      [['TONNAGE', kg(volume(entry))], ['DURÉE', length(entry.duration)]].forEach(([label, value]) => { const c = h('div'); c.append(h('small', '', label), h('strong', '', value)); stats.append(c); });
       const forms = h('div', 'end-forms'); forms.setAttribute('role', 'radiogroup'); forms.setAttribute('aria-label', 'Ma note');
       const check = (text, on) => { const b = h('button', 'end-check' + (on ? ' is-checked' : '')); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', on); b.append(h('i', '', on ? '✓' : ''), h('span', '', text)); return b; };
       const mark = (b, on) => { b.classList.toggle('is-checked', on); b.setAttribute('aria-checked', on); b.firstChild.textContent = on ? '✓' : ''; };
