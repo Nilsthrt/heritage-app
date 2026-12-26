@@ -1,251 +1,190 @@
-/* HÉRITAGE — Statistiques : performance, tonnage et conditions des séances. */
+/* HÉRITAGE — Statistiques : trois questions, des réponses en clair. */
 (() => {
   const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
   const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn, label) => { const b = h('button', cls, text); b.type = 'button'; b.onclick = fn; if (label) b.setAttribute('aria-label', label); return b; };
-  const fr = (n, d = 1) => n.toLocaleString('fr-FR', { maximumFractionDigits: d });
-  const pct = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fr(Math.abs(n)) + ' %';
-  const mean = a => a.reduce((t, x) => t + x, 0) / a.length;
+  const fr = n => n.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
   const day = iso => String(iso).slice(8, 10) + '/' + String(iso).slice(5, 7);
-  const EASE = 'cubic-bezier(.22,.8,.24,1)';
+  const iso = back => { const d = new Date(Date.now() - back * 864e5); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+  const name = n => window.heritageNotes?.label(n) ?? n;
   const FORMS = ['Très fatigué', 'Fatigué', 'Normal', 'En forme', 'Très en forme'];
-  const SLOTS = [['Matin (5 h – 11 h)', 5, 11], ['Midi (11 h – 14 h)', 11, 14], ['Après-midi (14 h – 18 h)', 14, 18], ['Soir (après 18 h)', 18, 29]];
-  const slotOf = time => { if (!time) return null; let n = parseInt(time, 10); if (n < 5) n += 24; return SLOTS.find(s => n >= s[1] && n < s[2])?.[0] || null; };
-  const placeKey = s => window.heritageGym?.placeKey(s) || '';
-  const placeName = s => window.heritageGym?.placeName(s) || '';
 
-  // Une charge maximale estimée (formule d'Epley, répétitions plafonnées à 15) par exercice et par séance.
   function sessions() {
     let raw = [];
     try { raw = JSON.parse(localStorage.getItem('heritage-overreaching-v2')) || []; } catch (e) {}
-    const list = raw.map((s, i) => ({ s, i })).filter(x => x.s.kind !== 'running' && x.s.date)
+    return raw.map((s, i) => ({ s, i })).filter(x => x.s.kind !== 'running' && x.s.date)
       .sort((a, b) => a.s.date.localeCompare(b.s.date) || String(a.s.time || '').localeCompare(String(b.s.time || '')) || a.i - b.i).map(x => x.s);
-    const last = {};
-    return list.map(s => {
-      const key = placeKey(s), best = {}, changes = {};
-      let volume = 0;
-      (s.items || []).forEach(item => {
-        const sets = item.sets?.length ? item.sets : [item];
-        sets.forEach(set => {
-          const load = num(set.load), reps = num(set.reps);
-          volume += load * reps + (window.heritageGym?.volume(set) || 0);
-          if (load > 0 && reps > 0) best[item.name] = Math.max(best[item.name] || 0, load * (1 + Math.min(reps, 15) / 30));
-        });
-      });
-      // Comparaison avec la fois précédente dans la même salle ; une séance sans salle vaut pour toutes.
-      Object.entries(best).forEach(([name, value]) => {
-        const past = last[name] || [];
-        const before = [...past].reverse().find(p => !key || !p.key || p.key === key);
-        if (before) changes[name] = Math.max(-20, Math.min(20, (value / before.value - 1) * 100));
-        (last[name] = past).push({ key, value });
-      });
-      const all = Object.values(changes);
-      return { ...s, key, best, changes, volume, score: all.length ? mean(all) : null };
-    });
   }
 
-  let root, body, tabs, tab = 'sum', period = 0, place = '', exercise = '', criterion = 0;
-  const TABS = [['sum', 'BILAN'], ['curve', 'COURBE'], ['volume', 'TONNAGE'], ['by', 'CRITÈRES'], ['body', 'CORPS']];
-  const PERIODS = [['4 SEM.', 28], ['3 MOIS', 91], ['TOUT', 0]];
-
-  // Séances retenues par les filtres ; avec un exercice choisi, le score est celui de cet exercice.
-  function filtered(all) {
-    const days = PERIODS[period][1], from = days ? new Date(Date.now() - days * 864e5).toISOString().slice(0, 10) : '';
-    return all.filter(s => s.date >= from && (!place || s.key === place) && (!exercise || s.best[exercise]))
-      .map(s => exercise ? { ...s, score: s.changes[exercise] ?? null } : s);
+  // Répétitions, tempo et techniques changent d'un cycle à l'autre : on ne compare qu'à l'intérieur du cycle en cours.
+  const cycleOf = s => Object.keys(window.heritageCycles?.colors || {}).find(n => (String(s.phase || '') + ' ' + String(s.title || '')).includes(n)) || '';
+  const perf = p => fr(p.value) + ' kg × ' + p.reps;
+  function change(x) {
+    if (x.diff == null) return 'nouveau';
+    const kg = x.last.value - x.ref.value, reps = x.last.reps - x.ref.reps;
+    const parts = [kg && (kg > 0 ? '+' : '−') + fr(Math.abs(kg)) + ' kg', reps && (reps > 0 ? '+' : '−') + Math.abs(reps) + ' rép.'].filter(Boolean);
+    return parts.join(', ') || 'identique';
   }
 
-  function close() { root?.remove(); root = null; }
-  function open(start) {
-    close();
-    period = 2; place = ''; exercise = ''; tab = start || 'sum';
-    root = h('section', 'body-screen stats-screen'); root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Statistiques');
-    const head = h('div', 'body-head'); head.append(btn('body-back', '‹', close, 'Retour'), h('h2', '', 'STATISTIQUES'), h('span'));
-    tabs = h('div', 'body-tabs');
-    TABS.forEach(([id, label]) => tabs.append(btn('', label, () => { tab = id; render(); })));
-    body = h('div', 'body-content');
-    root.append(head, tabs, body);
-    document.body.append(root);
-    render();
-  }
-
-  function select(label, options, value, change) {
-    const s = h('select'); s.setAttribute('aria-label', label);
-    options.forEach(([v, t]) => s.append(new Option(t, v)));
-    s.value = value; s.onchange = () => { change(s.value); render(); };
-    return s;
-  }
-  function render() {
-    [...tabs.children].forEach((c, i) => c.classList.toggle('is-on', TABS[i][0] === tab));
-    body.replaceChildren();
-    const all = sessions(), places = new Map(), names = new Set();
-    all.forEach(s => { if (s.key) places.set(s.key, placeName(s)); Object.keys(s.best).forEach(n => names.add(n)); });
-    if (tab === 'body' && window.heritageMuscles) {
-      const page = h('div', 'stats-page st-enter'); body.append(page);
-      window.heritageMuscles.render(page, all, render);
-      return;
-    }
-    const ranges = h('div', 'body-ranges');
-    PERIODS.forEach(([label], i) => ranges.append(btn(i === period ? 'is-on' : '', label, () => { period = i; render(); })));
-    const filters = h('div', 'stats-filters');
-    filters.append(select('Salle', [['', 'Toutes les salles'], ...places], place, v => { place = v; }),
-      select('Exercice', [['', 'Tous les exercices'], ...[...names].sort((a, b) => a.localeCompare(b, 'fr')).map(n => [n, window.heritageNotes?.label(n) ?? n])], exercise, v => { exercise = v; }));
-    const page = h('div', 'stats-page st-enter');
-    body.append(ranges, filters, page);
-    const list = filtered(all);
-    if (!list.length) { page.append(h('p', 'stats-empty', 'Aucune séance enregistrée avec ces filtres.')); return; }
-    ({ sum, curve, volume: tonnage, by })[tab](page, list);
-  }
-
-  const groups = (list, label) => {
+  // Meilleure série de chaque séance, par exercice ; départ = première fois dans ce passage du cycle (même salle).
+  function exercises(all) {
     const map = new Map();
-    list.forEach(s => { const k = label(s); if (k == null) return; (map.get(k) || map.set(k, []).get(k)).push(s); });
-    return map;
-  };
-  const scores = list => list.map(s => s.score).filter(x => x != null);
+    all.forEach(s => {
+      const best = {};
+      (s.items || []).forEach(item => (item.sets?.length ? item.sets : [item]).forEach(set => {
+        const value = num(set.load), reps = num(set.reps), score = value * (1 + Math.min(reps, 15) / 30);
+        if (value > 0 && reps > 0 && score > (best[item.name]?.score || 0)) best[item.name] = { value, reps, score };
+      }));
+      const place = window.heritageGym?.placeKey(s) || '', cycle = cycleOf(s);
+      Object.entries(best).forEach(([n, set]) => (map.get(n) || map.set(n, []).get(n)).push({ date: s.date, place, cycle, ...set }));
+    });
+    const recent = iso(28);
+    return [...map].map(([n, every]) => {
+      const last = every[every.length - 1], points = [last];
+      for (let i = every.length - 2; i >= 0; i--) {
+        const p = every[i];
+        if (p.cycle !== last.cycle || (Date.parse(points[0].date) - Date.parse(p.date)) / 864e5 > 21) continue;
+        if (!last.place || !p.place || p.place === last.place) points.unshift(p);
+      }
+      const ref = points[0], diff = points.length < 2 ? null : last.score / ref.score - 1;
+      return { name: n, points, ref, last, total: every.length, diff: diff != null && Math.abs(diff) < .005 ? 0 : diff, active: last.date >= recent };
+    }).sort((a, b) => b.total - a.total);
+  }
 
-  // Diagnostic partagé entre le Bilan et l'aperçu de Progression.
-  function verdict(list) {
-    const scored = scores(list), recent = scored.slice(-4);
-    let state = 'Pas assez de données', tone = '', why = 'Il faut 6 séances comparables, tu en as ' + scored.length + '.';
-    if (scored.length >= 6) {
-      const m = mean(recent);
-      [state, tone] = m > .5 ? ['En progression', 'up'] : m < -.5 ? ['En baisse', 'down'] : ['Stable', ''];
-      why = 'Tes 4 dernières séances comparables : ' + pct(m) + ' en moyenne par rapport à la fois précédente.' + (scored.length < 10 ? ' Tendance à confirmer.' : '');
+  function progress(list) {
+    const seen = list.filter(x => x.active && x.diff != null), up = seen.filter(x => x.diff > 0), down = seen.filter(x => x.diff < 0);
+    if (!seen.length) return { answer: 'Trop tôt pour le dire', why: 'Il faut refaire un exercice dans le même cycle.', tone: '', rows: [] };
+    const [answer, tone] = up.length > down.length ? ['Oui', 'up'] : down.length > up.length ? ['Pas en ce moment', 'down'] : ['Ça se maintient', ''];
+    const why = 'Depuis le début du cycle : ' + up.length + ' en hausse, ' + down.length + ' en baisse, sur ' + seen.length + ' exercices.';
+    return { answer, why, tone, rows: (tone === 'down' ? down : up.length ? up : seen).slice(0, 3) };
+  }
+
+  function rhythm(all) {
+    const recent = all.filter(s => s.date >= iso(27));
+    const weeks = all.length ? Math.min(4, Math.max(1, (Date.parse(iso(0)) - Date.parse(all[0].date)) / 864e5 / 7)) : 1;
+    const per = recent.length / weeks;
+    const GROUPS = [['les pecs', ['pecs']], ['le dos', ['back', 'traps', 'lower']], ['les épaules', ['delts']], ['les bras', ['biceps', 'triceps', 'forearms']], ['les jambes', ['quads', 'hams', 'glutes', 'calves', 'adductors']], ['les abdos', ['abs']]];
+    const t = window.heritageMuscles?.totals(recent) || {};
+    const least = GROUPS.map(([label, m]) => [label, m.reduce((n, k) => n + (t[k] || 0), 0)]).sort((a, b) => a[1] - b[1])[0];
+    return recent.length ? { answer: fr(Math.round(per * 2) / 2) + ' séances par semaine', why: 'Sur 4 semaines. Ce que tu travailles le moins : ' + least[0] + '.', tone: '' }
+      : { answer: 'Aucune séance ce mois-ci', why: 'Sur les 4 dernières semaines.', tone: '' };
+  }
+
+  function feeling(all) {
+    const last = all.filter(s => s.form).slice(-3);
+    if (!last.length) return { answer: 'Pas encore noté', why: 'Coche ta forme au début de tes séances.', tone: '' };
+    const average = last.reduce((t, s) => t + s.form, 0) / last.length;
+    const tired = last.length === 3 && last.every(s => s.form <= 2);
+    return { answer: FORMS[Math.round(average) - 1], tone: average >= 3.5 ? 'up' : average <= 2.5 ? 'down' : '',
+      why: tired ? 'Fatigué 3 séances de suite : pense à alléger.' : 'D’après ' + (last.length > 1 ? 'tes ' + last.length + ' dernières séances.' : 'ta dernière séance.') };
+  }
+
+  let root, body;
+  function close() { root?.remove(); root = null; }
+  function screen(title, back) {
+    close();
+    root = h('section', 'body-screen stats-screen'); root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', title);
+    const head = h('div', 'body-head'); head.append(btn('body-back', '‹', back || close, 'Retour'), h('h2', '', title), h('span'));
+    body = h('div', 'body-content stats-page st-enter');
+    root.append(head, body);
+    document.body.append(root);
+  }
+
+  // Liste des exercices, 7 par page.
+  function openProgress(page = 0) {
+    screen('MES EXERCICES');
+    const list = exercises(sessions());
+    if (!list.length) { body.append(h('p', 'stats-empty', 'Tes exercices apparaîtront après ta première séance.')); return; }
+    body.append(h('p', 'stats-hint', 'Ta meilleure série, comparée au début du même cycle. Touche un exercice.'));
+    const pages = Math.ceil(list.length / 7);
+    list.slice(page * 7, page * 7 + 7).forEach(x => {
+      const row = btn('q-row', null, () => openExercise(x, page));
+      row.append(h('b', '', name(x.name)), h('span', '', perf(x.last)), h('em', x.diff > 0 ? 'up' : x.diff < 0 ? 'down' : '', x.diff == null ? 'Pas encore comparable dans ce cycle' : change(x)));
+      body.append(row);
+    });
+    if (pages > 1) {
+      const pager = h('div', 'q-pager');
+      const prev = btn('', '‹', () => openProgress(page - 1), 'Page précédente'), next = btn('', '›', () => openProgress(page + 1), 'Page suivante');
+      prev.disabled = !page; next.disabled = page === pages - 1;
+      pager.append(prev, h('span', '', (page + 1) + ' / ' + pages), next); body.append(pager);
     }
-    return { state, tone, why, short: scored.length >= 6 ? pct(mean(recent)) : scored.length + ' / 6 séances' };
   }
 
-  function sum(page, list) {
-    const { state, tone, why } = verdict(list);
-    const card = h('div', 'stats-state ' + tone); card.append(h('strong', '', state), h('p', '', why)); page.append(card);
-    const forms = list.filter(s => s.form).slice(-3);
-    if (forms.length === 3 && forms.every(s => s.form <= 2)) page.append(h('p', 'stats-alert', 'Fatigue signalée sur tes 3 dernières séances : pense à alléger.'));
-    const slots = [...groups(list.filter(s => s.score != null), s => slotOf(s.time))].filter(([, l]) => l.length >= 3).map(([k, l]) => [k, mean(scores(l))]).sort((a, b) => b[1] - a[1]);
-    const felt = list.map((s, i) => ({ s, i })).filter(x => x.s.form).sort((a, b) => String(a.s.date).localeCompare(String(b.s.date)) || b.i - a.i).slice(-14);
-    const shape = h('div', 'stats-form'), bars = h('div', 'stats-form-bars');
-    shape.append(h('small', '', 'MA FORME'), h('em', '', felt.length ? FORMS[felt[felt.length - 1].s.form - 1] : 'À cocher au début de tes séances'));
-    for (const { s } of felt) { const b = h('i', s.form <= 2 ? 'is-low' : s.form >= 4 ? 'is-high' : ''); b.style.height = s.form * 20 + '%'; b.title = String(s.date).slice(8, 10) + '/' + String(s.date).slice(5, 7) + ' · ' + FORMS[s.form - 1]; bars.append(b); }
-    if (felt.length) shape.append(bars);
-    page.append(shape);
-    const grid = h('div', 'stats-grid');
-    const tile = (label, value, hint) => { const t = h('div'); t.append(h('small', '', label), h('b', '', value)); if (hint) t.append(h('em', '', hint)); grid.append(t); };
-    tile('SÉANCES', String(list.length));
-    tile('TONNAGE MOYEN', fr(mean(list.map(s => s.volume)), 0) + ' kg');
-    const rated = list.filter(s => s.rating);
-    tile('TA NOTE', rated.length ? fr(mean(rated.map(s => s.rating))) + ' / 5' : '—');
-    const timed = list.filter(s => s.duration);
-    tile('DURÉE MOYENNE', timed.length ? Math.round(mean(timed.map(s => s.duration))) + ' min' : '—');
-    page.append(grid);
-    const best = h('div', 'stats-best');
-    best.append(h('small', '', 'TON MEILLEUR CRÉNEAU'), h('b', '', slots.length >= 2 ? slots[0][0] : 'Pas encore assez de données'),
-      h('em', '', slots.length >= 2 ? pct(slots[0][1]) + ' en moyenne' : 'Il faut 3 séances sur au moins 2 créneaux.'));
-    page.append(best);
+  function openExercise(x, page) {
+    screen('EXERCICE', () => openProgress(page));
+    body.append(h('h3', '', name(x.name)), h('p', 'stats-big', perf(x.last)),
+      h('p', 'stats-hint', 'Ta meilleure série à chaque séance' + (x.last.cycle ? ' du cycle ' + x.last.cycle : '') + '. Le graphique montre la charge.'));
+    if (x.points.length < 2) body.append(h('p', 'stats-empty', 'La courbe apparaît après 2 séances dans ce cycle.'));
+    else body.append(chart(x.points));
   }
 
-  // Graphique SVG dessiné à la taille de la zone disponible.
-  function chart(points, bars, unit, live) {
+  function chart(points) {
     const box = h('div', 'body-chart stats-chart');
     requestAnimationFrame(() => {
       const W = box.clientWidth, H = box.clientHeight;
       if (!W || !H) return;
       const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
-      svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', unit);
-      const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; svg.append(e); };
-      const v = points.map(p => p.value), hi = bars ? Math.max(1, ...v) * 1.08 : Math.ceil(Math.max(...v) + 1), lo = bars ? 0 : Math.floor(Math.min(...v) - 1);
-      const L = 40, R = 8, T = 8, B = 18, y = n => T + (hi - n) / (hi - lo || 1) * (H - T - B);
-      [hi, (hi + lo) / 2, lo].forEach(g => { el('line', { x1: L, x2: W - R, y1: y(g), y2: y(g), class: 'grid' }); el('text', { x: 0, y: y(g) + 3 }, bars && g >= 1000 ? fr(g / 1000) + ' t' : fr(g, 0)); });
-      const step = (W - L - R) / points.length;
-      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const x = i => bars ? L + step * (i + .5) : points.length === 1 ? (L + W - R) / 2 : L + 6 + i * (W - L - R - 12) / (points.length - 1);
-      if (bars) points.forEach((p, i) => { const w = Math.min(34, step * .7); el('rect', { x: x(i) - w / 2, y: y(p.value), width: w, height: Math.max(0, y(0) - y(p.value)), rx: 3, class: i === points.length - 1 ? 'bar is-last' : 'bar' });
-        const rect = svg.lastChild; if (p.color) rect.style.fill = p.color;
-        if (live && !calm) { rect.style.transformOrigin = `0 ${y(0)}px`; rect.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 550, delay: i * 40, easing: EASE, fill: 'backwards' }); } });
-      else {
-        const line = points.map((p, i) => x(i) + ',' + y(p.value)).join(' ');
-        if (live && points.length > 1) { el('polygon', { points: `${x(0)},${H - B} ${line} ${x(points.length - 1)},${H - B}`, class: 'area' }); if (!calm) svg.lastChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, fill: 'backwards' }); }
-        if (points.length > 1) {
-          el('polyline', { points: line, class: 'line' });
-          if (live && !calm) { const path = svg.lastChild; requestAnimationFrame(() => { const len = path.getTotalLength(); path.animate([{ strokeDasharray: len, strokeDashoffset: len }, { strokeDasharray: len, strokeDashoffset: 0 }], { duration: 900, easing: EASE }); }); }
-        }
-        let best = v[0];
-        points.forEach((p, i) => {
-          const record = live && i && p.value > best + .01; if (record) best = p.value;
-          el('circle', { cx: x(i), cy: y(p.value), r: i === points.length - 1 ? 5 : record ? 3.5 : points.length > 40 ? 1.5 : 3, class: record ? 'dot is-record' : 'dot' });
-          if (live && !calm) svg.lastChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 900 * i / points.length, fill: 'backwards' });
-        });
-      }
-      el('text', { x: L, y: H - 3 }, day(points[0].date));
-      if (points.length > 1) el('text', { x: W - R, y: H - 3, 'text-anchor': 'end' }, day(points[points.length - 1].date));
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Charge la plus lourde par séance');
+      const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; svg.append(e); return e; };
+      const v = points.map(p => p.value), hi = Math.max(...v) + 2.5, lo = Math.max(0, Math.min(...v) - 2.5);
+      const y = n => 8 + (hi - n) / (hi - lo) * (H - 30), x = i => 44 + i * (W - 52) / (points.length - 1);
+      [hi - 2.5, lo + 2.5].forEach(g => { el('line', { x1: 40, x2: W, y1: y(g), y2: y(g), class: 'grid' }); el('text', { x: 0, y: y(g) + 3 }, fr(g) + ' kg'); });
+      const line = el('polyline', { points: points.map((p, i) => x(i) + ',' + y(p.value)).join(' '), class: 'line' });
+      points.forEach((p, i) => el('circle', { cx: x(i), cy: y(p.value), r: i === points.length - 1 ? 5 : 3, class: 'dot' }));
+      el('text', { x: 40, y: H - 3 }, day(points[0].date)); el('text', { x: W, y: H - 3, 'text-anchor': 'end' }, day(points[points.length - 1].date));
       box.append(svg);
-      const full = iso => String(iso).slice(8, 10) + '/' + String(iso).slice(5, 7);
-      window.heritageScrub?.(svg, points.map((p, i) => ({ x: x(i), y: y(p.value), text: (bars ? 'Sem. du ' : '') + full(p.date) + ' · ' + fr(p.value, bars ? 0 : 1) + (bars || unit.includes('kg') ? ' kg' : '') })));
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { const len = line.getTotalLength(); line.animate([{ strokeDasharray: len, strokeDashoffset: len }, { strokeDasharray: len, strokeDashoffset: 0 }], { duration: 900, easing: 'ease-out' }); }
+      window.heritageScrub?.(svg, points.map((p, i) => ({ x: x(i), y: y(p.value), text: day(p.date) + ' · ' + perf(p) })));
     });
     return box;
   }
 
-  function curve(page, list) {
-    let points, title, hint;
-    if (exercise) {
-      points = list.map(s => ({ date: s.date, value: s.best[exercise] }));
-      title = 'Charge maximale estimée (kg)'; hint = 'Calculée à partir de ta meilleure série.';
-    } else {
-      let index = 100;
-      points = list.filter(s => s.score != null).map(s => ({ date: s.date, value: index *= 1 + s.score / 100 }));
-      title = 'Indice de performance'; hint = 'Base 100. Il monte quand tu fais mieux que la fois précédente.';
-    }
-    if (points.length < 2) { page.append(h('p', 'stats-empty', 'Pas encore assez de données : il faut 2 séances comparables pour tracer la courbe.')); return; }
-    const first = points[0].value, now = points[points.length - 1].value;
-    page.append(h('h3', '', title), h('p', 'stats-big', fr(now) + '  ·  ' + pct((now / first - 1) * 100)), chart(points, false, title, true), h('p', 'stats-hint', hint + ' Points dorés : tes records.'));
+  function openMuscles() {
+    screen('MUSCLES TRAVAILLÉS');
+    const page = h('div', 'stats-page'); body.append(page);
+    const draw = () => { page.replaceChildren(); window.heritageMuscles?.render(page, sessions(), draw); };
+    draw();
   }
 
-  function tonnage(page, list) {
-    const monday = iso => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
-    const value = s => !exercise ? s.volume : (s.items || []).filter(x => x.name === exercise).reduce((t, x) => t + (x.sets?.length ? x.sets : [x]).reduce((n, set) => n + num(set.load) * num(set.reps) + (window.heritageGym?.volume(set) || 0), 0), 0);
-    const weeks = new Map(), cycles = new Map(), colors = window.heritageCycles?.colors || {};
-    list.forEach(s => {
-      const k = monday(s.date), cycle = Object.keys(colors).find(n => (String(s.phase || '') + ' ' + String(s.title || '')).includes(n));
-      weeks.set(k, (weeks.get(k) || 0) + value(s)); if (cycle) cycles.set(k, cycle);
+  // Forme cochée au début (horizontale) face à la note de la séance (verticale).
+  function openFeeling() {
+    screen('MA FORME');
+    const both = sessions().filter(s => s.form && s.rating);
+    if (!both.length) { body.append(h('p', 'stats-empty', 'Coche ta forme au début et ta note à la fin de tes séances : le graphique apparaîtra ici.')); return; }
+    body.append(h('p', 'stats-hint', 'En bas, ta forme au début. À gauche, ta note de la séance. Plus le rond est gros, plus c’est arrivé souvent. La courbe montre ta note moyenne.'));
+    body.append(matrix(both));
+    const count = fn => both.filter(fn).length;
+    [['Fatigué, mais bonne séance', count(s => s.form <= 2 && s.rating >= 4), 'up'],
+      ['Fatigué, et mauvaise séance', count(s => s.form <= 2 && s.rating <= 2), 'down'],
+      ['En forme, mais mauvaise séance', count(s => s.form >= 4 && s.rating <= 2), 'down'],
+      ['En forme, et bonne séance', count(s => s.form >= 4 && s.rating >= 4), 'up']].forEach(([text, n, tone]) => {
+      const row = h('div', 'q-row'); row.append(h('b', '', text), h('span', tone, n + ' fois')); body.append(row);
     });
-    // Les semaines sans séance restent visibles, à zéro.
-    const keys = [...weeks.keys()].sort(), points = [];
-    for (let d = new Date(keys[0] + 'T12:00:00Z'); d.toISOString().slice(0, 10) <= keys[keys.length - 1]; d.setUTCDate(d.getUTCDate() + 7)) { const k = d.toISOString().slice(0, 10); points.push({ date: k, value: weeks.get(k) || 0, color: colors[cycles.get(k)], cycle: cycles.get(k) }); }
-    const shown = points.slice(-16);
-    page.append(h('h3', '', 'Tonnage par semaine'), h('p', 'stats-big', fr(shown[shown.length - 1].value, 0) + ' kg'), chart(shown, true, 'Tonnage par semaine', true));
-    const legend = h('div', 'stats-legend');
-    [...new Set(shown.map(p => p.cycle).filter(Boolean))].forEach(n => { const item = h('span'), dot = h('i'); dot.style.background = colors[n]; item.append(dot, n); legend.append(item); });
-    if (legend.childElementCount) page.append(legend);
-    page.append(h('p', 'stats-hint', 'Charge × répétitions, à la couleur du cycle.'));
   }
 
-  const CRITERIA = [
-    ['HEURE', s => slotOf(s.time), SLOTS.map(s => s[0])],
-    ['FORME', s => s.form ? FORMS[s.form - 1] : null, FORMS],
-    ['PRE-WO', s => s.preworkout === undefined ? null : s.preworkout ? 'Avec pre-workout' : 'Sans pre-workout', ['Avec pre-workout', 'Sans pre-workout']],
-    ['SALLE', s => placeName(s) || null, null],
-    ['DURÉE', s => !s.duration ? null : s.duration < 60 ? 'Moins d’1 h' : s.duration <= 75 ? '1 h à 1 h 15' : 'Plus d’1 h 15', ['Moins d’1 h', '1 h à 1 h 15', 'Plus d’1 h 15']]
-  ];
-  function by(page, list) {
-    const chips = h('div', 'body-ranges');
-    CRITERIA.forEach(([label], i) => chips.append(btn(i === criterion ? 'is-on' : '', label, () => { criterion = i; render(); })));
-    const [, label, order] = CRITERIA[criterion], map = groups(list, label);
-    const keys = (order ? order.filter(k => map.has(k)) : [...map.keys()]).slice(0, 5);
-    page.append(chips);
-    if (!keys.length) { page.append(h('p', 'stats-empty', 'Aucune séance avec cette information. Elle se remplit à partir de tes prochaines séances.')); return; }
-    const top = Math.max(1, ...keys.map(k => Math.abs(scores(map.get(k)).length ? mean(scores(map.get(k))) : 0)));
-    const rows = h('div', 'stats-rows');
-    keys.forEach(k => {
-      const group = map.get(k), values = scores(group), m = values.length ? mean(values) : null, rated = group.filter(s => s.rating);
-      const row = h('div', 'stats-row' + (values.length < 3 ? ' is-thin' : ''));
-      const bar = h('i'), fill = h('span', m < 0 ? 'is-down' : ''); fill.style.width = (m == null ? 0 : Math.abs(m) / top * 100) + '%'; bar.append(fill);
-      row.append(h('b', '', k), h('strong', '', m == null ? '—' : pct(m)), bar,
-        h('small', '', group.length + (group.length > 1 ? ' séances' : ' séance') + (rated.length ? ' · note ' + fr(mean(rated.map(s => s.rating))) + '/5' : '') + (values.length < 3 ? ' · peu de données' : '')));
-      rows.append(row);
+  function matrix(list) {
+    const box = h('div', 'body-chart stats-chart form-chart');
+    requestAnimationFrame(() => {
+      const W = box.clientWidth, H = box.clientHeight;
+      if (!W || !H) return;
+      const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Note de la séance selon la forme au début');
+      const el = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; svg.append(e); return e; };
+      const left = 70, step = (W - left - 8) / 5, x = f => left + step * (f - .5), y = r => 8 + (5 - r) / 4 * (H - 36);
+      ['Très mauvaise', 'Mauvaise', 'Correcte', 'Bonne', 'Très bonne'].forEach((t, i) => { el('line', { x1: left, x2: W, y1: y(i + 1), y2: y(i + 1), class: 'grid' }); el('text', { x: 0, y: y(i + 1) + 3 }, t); });
+      ['Épuisé', 'Fatigué', 'Normal', 'En forme', 'Au top'].forEach((t, i) => el('text', { x: x(i + 1), y: H - 3, 'text-anchor': 'middle' }, t));
+      const cells = {};
+      list.forEach(s => { cells[s.form + '-' + s.rating] = (cells[s.form + '-' + s.rating] || 0) + 1; });
+      Object.entries(cells).forEach(([key, n]) => { const [f, r] = key.split('-').map(Number); el('circle', { cx: x(f), cy: y(r), r: Math.min(12, 3 + 2 * Math.sqrt(n)), class: 'bubble' }); });
+      const means = [1, 2, 3, 4, 5].map(f => { const of = list.filter(s => s.form === f); return of.length ? [x(f), y(of.reduce((t, s) => t + s.rating, 0) / of.length)] : null; }).filter(Boolean);
+      if (means.length > 1) el('polyline', { points: means.map(p => p.join(',')).join(' '), class: 'line' });
+      means.forEach(p => el('circle', { cx: p[0], cy: p[1], r: 3.5, class: 'dot' }));
+      box.append(svg);
     });
-    page.append(rows, h('p', 'stats-hint', 'Progression moyenne par rapport à la fois précédente.'));
+    return box;
   }
 
-  // Aperçu visible dès l'arrivée dans Progression, sous Mensurations ; il occupe la place restante.
+  // Les trois questions, directement dans Progression.
   function inline() {
     const anchor = document.getElementById('openBody'); if (!anchor) return;
     let box = document.getElementById('statsInline');
@@ -257,23 +196,19 @@
       if (!box.isConnected || box.childElementCount || !box.getClientRects().length) return;
       const floor = nav ? nav.parentElement.getBoundingClientRect().top : innerHeight;
       const free = Math.floor(floor - box.getBoundingClientRect().top - 12);
-      box.style.height = Math.max(0, Math.min(free, 430)) + 'px';
-      box.classList.toggle('is-low', free < 190);
-      const all = sessions(), { state, tone, short } = verdict(all);
-      const head = btn('stats-state ' + tone, null, () => open('sum'), 'Ouvrir le bilan');
-      head.append(h('strong', '', state), h('span', '', short + ' ›'));
-      const grid = h('div', 'inline-grid');
-      const left = h('div', 'inline-tile'), right = h('div', 'inline-tile');
-      let index = 100;
-      const points = all.filter(s => s.score != null).map(s => ({ date: s.date, value: index *= 1 + s.score / 100 }));
-      left.append(btn('', 'PERFORMANCE ›', () => open('curve')));
-      left.append(points.length > 1 ? chart(points, false, 'Indice de performance') : h('p', '', 'La courbe apparaît après 2 séances comparables.'));
-      right.append(btn('', 'MUSCLES · 4 SEM. ›', () => open('body')));
-      const body = btn('inline-body', null, () => open('body'), 'Voir les muscles travaillés');
-      window.heritageMuscles?.render(body, all, () => {}, true);
-      right.append(body);
-      grid.append(left, right);
-      box.append(head, grid);
+      box.style.height = Math.max(0, free) + 'px';
+      const all = sessions(), first = progress(exercises(all));
+      [['EST-CE QUE JE PROGRESSE ?', first, () => openProgress()], ['EST-CE QUE JE M’ENTRAÎNE ASSEZ ?', rhythm(all), openMuscles], ['COMMENT JE ME SENS ?', feeling(all), openFeeling]].forEach(([question, r, open]) => {
+        const card = btn('q-card ' + r.tone, null, open);
+        card.append(h('small', '', question + '  ›'), h('strong', '', r.answer), h('span', '', r.why));
+        r.rows?.forEach(x => { const line = h('i'); line.append(h('span', '', name(x.name)), h('b', '', change(x))); card.append(line); });
+        box.append(card);
+      });
+      // Sur un petit écran, on retire le détail des exercices plutôt que de couper.
+      const fits = () => [...box.children].reduce((t, c) => t + c.scrollHeight + 8, -8) <= box.clientHeight;
+      const lines = [...box.querySelectorAll('.q-card i')];
+      while (!fits() && lines.length) lines.pop().remove();
+      box.classList.toggle('is-low', !fits());
     });
   }
   new MutationObserver(inline).observe(document.body, { attributes: true, attributeFilter: ['data-view', 'data-progress-tab'] });
@@ -281,8 +216,5 @@
   window.addEventListener('resize', inline);
   inline();
 
-  document.addEventListener('click', e => {
-    if (e.target.closest('#openStats')) open();
-    else if (e.target.closest('.nav-item')) close();
-  });
+  document.addEventListener('click', e => { if (e.target.closest('.nav-item')) close(); });
 })();
