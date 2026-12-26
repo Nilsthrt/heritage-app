@@ -176,13 +176,14 @@
     return out;
   }
 
-  // Quelles séries portent la technique : la dernière, sauf les clusters (toutes, ou les séries 4 et 5).
+  // Quelles séries portent la technique : la dernière, sauf les clusters (toutes les séries ; « S4-S5 » = semaines 4 et 5).
   function apply(slide, ex) {
     const tech = technique(ex), body = slide.querySelector('.entry-set-row')?.parentElement;
     if (!tech || !body) return;
     const late = /clusters?\s*S4\s*-\s*S5/i.test(ex[1]);
+    const week = Number(/\bS(\d+)/.exec(document.getElementById('phase')?.value || '')?.[1]) || 0;
     const run = () => [...body.children].forEach((row, i, all) => {
-      const on = tech.name === 'Cluster' ? !late || i === 3 || i === 4 : i === all.length - 1;
+      const on = tech.name === 'Cluster' ? !late || week === 4 || week === 5 : i === all.length - 1;
       // Une saisie déjà faite sur une autre série reste visible.
       if (on || filled(row._fields.extra)) attach(row, tech, ex[0]);
       else { row._fields.note.hidden = true; row._fields.note.parentElement.querySelector('.x-btn')?.remove(); }
