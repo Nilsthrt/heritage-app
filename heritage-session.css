@@ -90,3 +90,10 @@ html body[data-view="training"].session-selected #exercises .rest-timer-display{
 /* Barre tricolore : trois tiers bleu, blanc, rouge révélés au fil des exercices */
 html body[data-view="training"].session-selected #exercises .exercise-progress-bar{height:5px;container-type:inline-size}
 html body[data-view="training"].session-selected #exercises .exercise-progress-bar span{background:linear-gradient(90deg,#1f5fd0 0 33.333%,#fff 33.333% 66.666%,#e63946 66.666%) left/100cqw 100% no-repeat;border-radius:0}
+
+/* L'espace libre se place entre les séries et le chrono (cinq séries : lignes un peu plus basses pour le garder). */
+@media (min-height:700px){
+ html body[data-view="training"].session-selected #exercises .exercise-slide>.rest-inline{margin-top:auto!important;padding-top:14px!important}
+ html body[data-view="training"].session-selected #exercises .entry-sets:has(tbody tr:nth-child(5)){border-spacing:0 3px!important}
+ html body[data-view="training"].session-selected #exercises .entry-sets:has(tbody tr:nth-child(5)) :is(input:not([type="checkbox"]),.x-btn){height:36px!important;min-height:0!important}
+}
