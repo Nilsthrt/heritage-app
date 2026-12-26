@@ -1,4 +1,4 @@
-/* HÉRITAGE — avant la séance (salle, forme, pre-workout) et mini-séries d'intensification. */
+/* HÉRITAGE — avant la séance (salle, forme, caféine) et mini-séries d'intensification. */
 (() => {
   const META = 'heritage-session-meta-v1', LAST = 'heritage-gym-last';
   const PLACES = ['BASIC-FIT', 'SPORTFIT', 'AUTRES'];
@@ -18,6 +18,7 @@
     document.querySelector('.gym-screen')?.remove();
     const saved = meta(key), fresh = saved && Date.now() - saved.at < 5 * 3600000, last = get(LAST, {});
     const s = { place: (fresh ? saved.place : last.place) || '', placeNote: (fresh ? saved.placeNote : last.placeNote) || '', form: fresh ? saved.form || 0 : 0, preworkout: !!(fresh && saved.preworkout) };
+    s.caffeine = { pre: s.preworkout, monster: 0, cafe: 0, ...(fresh ? saved.caffeine : null) };
     const root = h('section', 'body-screen gym-screen'); root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Avant la séance');
     const head = h('div', 'body-head'); head.append(btn('body-back', '‹', () => root.remove()), h('h2', '', 'AVANT LA SÉANCE'), h('span'));
     const where = h('input'); where.type = 'text'; where.autocomplete = 'off'; where.maxLength = 60; where.placeholder = 'Nom de la salle'; where.setAttribute('aria-label', 'Nom de la salle');
@@ -31,15 +32,45 @@
     const mark = (b, on) => { b.classList.toggle('is-checked', on); b.setAttribute('aria-pressed', on); b.firstChild.textContent = on ? '✓' : ''; };
     const forms = h('div', 'end-forms');
     FORMS.forEach((text, i) => { const b = check(text, () => { s.form = s.form === i + 1 ? 0 : i + 1; [...forms.children].forEach((x, j) => mark(x, s.form === j + 1)); }); mark(b, s.form === i + 1); forms.append(b); });
-    const pre = check('Pre-workout', () => { s.preworkout = !s.preworkout; mark(pre, s.preworkout); }); pre.classList.add('end-pre'); mark(pre, s.preworkout);
+    const caf = check('', () => caffeineSheet(s, paintCaf)); caf.classList.add('end-pre');
+    const paintCaf = () => { const text = caffeine(s); mark(caf, !!text); caf.lastChild.textContent = text ? 'Caféine : ' + text : 'Caféine'; };
+    paintCaf();
     const start = btn('body-primary gym-start', action, () => {
       const all = get(META, {}); all[key] = { ...s, at: Date.now() }; set(META, all);
       if (s.place) set(LAST, { place: s.place, placeNote: s.placeNote });
       root.remove(); go();
     });
     paint();
-    root.append(head, h('small', 'end-label', 'SALLE'), places, where, h('small', 'end-label', 'MA FORME'), forms, pre, start);
+    root.append(head, h('small', 'end-label', 'SALLE'), places, where, h('small', 'end-label', 'MA FORME'), forms, caf, start);
     document.body.append(root);
+  }
+
+  // ---------- Caféine : une ou plusieurs prises, avec la quantité pour les boissons ----------
+  function caffeine(entry) {
+    const c = entry.caffeine || { pre: entry.preworkout };
+    return [c.pre ? 'Pre-workout' : '', c.monster ? c.monster + ' Monster' : '', c.cafe ? c.cafe + (c.cafe > 1 ? ' cafés' : ' café') : ''].filter(Boolean).join(', ');
+  }
+  function caffeineSheet(s, done) {
+    document.querySelector('.x-view')?.remove();
+    const view = h('div', 'x-view caf-view'), card = h('div', 'x-card'); view.setAttribute('role', 'dialog'); view.setAttribute('aria-label', 'Caféine');
+    const c = s.caffeine;
+    const changed = () => { s.preworkout = c.pre; done(); };
+    const row = (key, text) => {
+      const line = h('div', 'caf-row'), box = btn('end-check', null, () => { c[key] = key === 'pre' ? !c.pre : c[key] ? 0 : 1; paint(); changed(); });
+      box.append(h('i'), h('span', '', text));
+      let qty = null;
+      if (key === 'pre') line.append(h('span'));
+      else {
+        qty = h('input'); qty.type = 'text'; qty.inputMode = 'numeric'; qty.maxLength = 2; qty.placeholder = 'Qté'; qty.setAttribute('aria-label', 'Quantité : ' + text);
+        qty.onfocus = () => qty.select();
+        qty.oninput = () => { c[key] = parseInt(qty.value, 10) || 0; paint(true); changed(); };
+        line.append(qty);
+      }
+      const paint = typing => { const on = !!c[key]; box.classList.toggle('is-checked', on); box.setAttribute('aria-pressed', on); box.firstChild.textContent = on ? '✓' : ''; if (qty && !typing) qty.value = c[key] || ''; };
+      paint(); line.append(box); return line;
+    };
+    card.append(h('h3', '', 'Caféine'), h('p', '', 'Un ou plusieurs choix'), row('pre', 'Pre-workout'), row('monster', 'Monster'), row('cafe', 'Café'), btn('body-primary', 'OK', () => view.remove()));
+    view.append(card); view.onclick = e => { if (e.target === view) view.remove(); }; document.body.append(view);
   }
 
   // ---------- Techniques d'intensification ----------
@@ -126,12 +157,12 @@
     card.append(h('h3', '', 'Séance'));
     item('Suspendre la séance', 'Tu la reprends plus tard, chrono en pause', api.suspend);
     item('Terminer et enregistrer', 'Enregistre ce qui est saisi', api.finish);
-    if (!api.running()) item('Changer de salle', 'Salle, forme, pre-workout', api.changeGym);
+    if (!api.running()) item('Changer de salle', 'Salle, forme, caféine', api.changeGym);
     item('Annuler la séance', 'Efface la saisie en cours', () => { if (confirm('Annuler la séance ? Ce que tu as saisi sera effacé.')) api.cancel(); }, 'is-danger');
     item('Continuer', '', null, 'is-close');
     view.append(card); view.onclick = e => { if (e.target === view) view.remove(); }; document.body.append(view);
   }
   document.addEventListener('click', e => { if (e.target.closest('.session-more')) menu(); });
 
-  window.heritageGym = { ask, meta, clear, placeKey, placeName, technique, superA, attach, volume, text, filled };
+  window.heritageGym = { caffeine, ask, meta, clear, placeKey, placeName, technique, superA, attach, volume, text, filled };
 })();

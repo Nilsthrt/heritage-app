@@ -74,3 +74,9 @@ html body .note-card .effort[aria-pressed="true"]{background:var(--tone);color:#
 .is-light{--tone:#3fcf72}.is-hard{--tone:#f59e3b}.is-max{--tone:#ff5a64}
 .effort-tag{color:var(--tone);font-weight:800}
 html body .note-card .effort.was[aria-pressed="false"]{border-style:dashed;border-width:2px;background:color-mix(in srgb,var(--tone) 25%,transparent)}
+
+/* Caféine */
+.caf-row{display:grid;grid-template-columns:58px 1fr;gap:8px;align-items:center;margin-bottom:8px}
+html body .x-card .caf-row input{width:100%;min-height:42px}
+html body .x-view .caf-row .end-check{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin:0;padding:0 14px;border:0;border-radius:12px;background:rgba(255,255,255,.06);color:#f4f7fb;font-size:15px;font-weight:800;text-align:left;text-transform:none;letter-spacing:0}
+html body .x-view.caf-view{z-index:2147483647!important}
