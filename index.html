@@ -1063,7 +1063,7 @@ function renderWorkout(){
   }
   const below=restTimer||Object.assign(document.createElement('p'),{className:'superset-note',textContent:'Superset : enchaîne sans repos'});
   section.append(setsPanel,below);
-  if(window.heritageNotes)section.append(section.noteLine=window.heritageNotes.line(section,ex[0],window.heritageNotes.previous(history,ex[0],removeWeekdayLabels(w[0]).toUpperCase())));
+  if(window.heritageNotes)section.append(section.noteLine=window.heritageNotes.line(section,ex[0],window.heritageNotes.previous(history,ex[0],removeWeekdayLabels(w[0]).toUpperCase(),phaseSelect.value)));
   track.append(section);slides.push(section);
  });
  function goTo(index){workoutSlideIndex=Math.max(0,Math.min(slides.length-1,index));persistSessionPosition();track.scrollTo({left:slides[workoutSlideIndex].offsetLeft-track.offsetLeft,behavior:'smooth'});updateNav()}

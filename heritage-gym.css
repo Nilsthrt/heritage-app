@@ -73,3 +73,4 @@ html body .note-card .effort{min-height:38px;margin:0;padding:0 2px;border:1px s
 html body .note-card .effort[aria-pressed="true"]{background:var(--tone);color:#071224}
 .is-light{--tone:#3fcf72}.is-hard{--tone:#f59e3b}.is-max{--tone:#ff5a64}
 .effort-tag{color:var(--tone);font-weight:800}
+html body .note-card .effort.was[aria-pressed="false"]{border-style:dashed;border-width:2px;background:color-mix(in srgb,var(--tone) 25%,transparent)}
