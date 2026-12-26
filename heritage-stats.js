@@ -16,8 +16,10 @@
       .sort((a, b) => a.s.date.localeCompare(b.s.date) || String(a.s.time || '').localeCompare(String(b.s.time || '')) || a.i - b.i).map(x => x.s);
   }
 
-  // Répétitions, tempo et techniques changent d'un cycle à l'autre : on ne compare qu'à l'intérieur du cycle en cours.
-  const cycleOf = s => Object.keys(window.heritageCycles?.colors || {}).find(n => (String(s.phase || '') + ' ' + String(s.title || '')).includes(n)) || '';
+  // Répétitions, tempo et techniques changent d'un cycle à l'autre : on ne compare qu'à l'intérieur d'un même passage.
+  // « Overreaching 1 » et « Overreaching » sont deux passages ; une séance libre ne se compare qu'à la même séance.
+  const cycleOf = s => { const base = String(s.phase || '').split(' · ')[0].trim(); return base === 'Séance libre' || !base ? String(s.title || '') : base; };
+  const weekOf = s => num(/· S(\d+)/.exec(String(s.phase || ''))?.[1]);
   const perf = p => fr(p.value) + ' kg × ' + p.reps;
   function change(x) {
     if (x.diff == null) return 'nouveau';
@@ -35,15 +37,17 @@
         const value = num(set.load), reps = num(set.reps), score = value * (1 + Math.min(reps, 15) / 30);
         if (value > 0 && reps > 0 && score > (best[item.name]?.score || 0)) best[item.name] = { value, reps, score };
       }));
-      const place = window.heritageGym?.placeKey(s) || '', cycle = cycleOf(s);
-      Object.entries(best).forEach(([n, set]) => (map.get(n) || map.set(n, []).get(n)).push({ date: s.date, place, cycle, ...set }));
+      const place = window.heritageGym?.placeKey(s) || '', cycle = cycleOf(s), week = weekOf(s);
+      Object.entries(best).forEach(([n, set]) => (map.get(n) || map.set(n, []).get(n)).push({ date: s.date, place, cycle, week, ...set }));
     });
     const recent = iso(28);
     return [...map].map(([n, every]) => {
       const last = every[every.length - 1], points = [last];
       for (let i = every.length - 2; i >= 0; i--) {
         const p = every[i];
-        if (p.cycle !== last.cycle || (Date.parse(points[0].date) - Date.parse(p.date)) / 864e5 > 21) continue;
+        if (p.cycle !== last.cycle) continue;
+        // Plus de 3 semaines sans l'exercice, ou retour à une semaine précédente : un nouveau passage a commencé.
+        if ((Date.parse(points[0].date) - Date.parse(p.date)) / 864e5 > 21 || p.week > points[0].week) break;
         if (!last.place || !p.place || p.place === last.place) points.unshift(p);
       }
       const ref = points[0], diff = points.length < 2 ? null : last.score / ref.score - 1;
@@ -52,31 +56,29 @@
   }
 
   function progress(list) {
-    const seen = list.filter(x => x.active && x.diff != null), up = seen.filter(x => x.diff > 0), down = seen.filter(x => x.diff < 0);
-    if (!seen.length) return { answer: 'Trop tôt pour le dire', why: 'Il faut refaire un exercice dans le même cycle.', tone: '', rows: [] };
-    const [answer, tone] = up.length > down.length ? ['Oui', 'up'] : down.length > up.length ? ['Pas en ce moment', 'down'] : ['Ça se maintient', ''];
-    const why = 'Depuis le début du cycle : ' + up.length + ' en hausse, ' + down.length + ' en baisse, sur ' + seen.length + ' exercices.';
-    return { answer, why, tone, rows: (tone === 'down' ? down : up.length ? up : seen).slice(0, 3) };
+    const seen = list.filter(x => x.active && x.diff != null), up = seen.filter(x => x.diff > 0).length, down = seen.filter(x => x.diff < 0).length;
+    if (!seen.length) return { answer: 'Trop tôt pour le dire', tone: '', total: 0 };
+    const [answer, tone] = up > down ? ['En hausse', 'up'] : down > up ? ['En baisse', 'down'] : ['Stable', ''];
+    return { answer, tone, up, down, same: seen.length - up - down, total: seen.length };
   }
 
+  // Séances des 4 dernières semaines, du lundi au dimanche.
   function rhythm(all) {
+    const today = new Date(iso(0) + 'T12:00:00Z'), since = (today.getUTCDay() + 6) % 7;
+    const weeks = [3, 2, 1, 0].map(n => {
+      const from = iso(since + 7 * n), to = iso(since + 7 * n - 6);
+      return { label: day(from), count: all.filter(s => s.date >= from && s.date <= to).length };
+    });
     const recent = all.filter(s => s.date >= iso(27));
-    const weeks = all.length ? Math.min(4, Math.max(1, (Date.parse(iso(0)) - Date.parse(all[0].date)) / 864e5 / 7)) : 1;
-    const per = recent.length / weeks;
-    const GROUPS = [['les pecs', ['pecs']], ['le dos', ['back', 'traps', 'lower']], ['les épaules', ['delts']], ['les bras', ['biceps', 'triceps', 'forearms']], ['les jambes', ['quads', 'hams', 'glutes', 'calves', 'adductors']], ['les abdos', ['abs']]];
-    const t = window.heritageMuscles?.totals(recent) || {};
-    const least = GROUPS.map(([label, m]) => [label, m.reduce((n, k) => n + (t[k] || 0), 0)]).sort((a, b) => a[1] - b[1])[0];
-    return recent.length ? { answer: fr(Math.round(per * 2) / 2) + ' séances par semaine', why: 'Sur 4 semaines. Ce que tu travailles le moins : ' + least[0] + '.', tone: '' }
-      : { answer: 'Aucune séance ce mois-ci', why: 'Sur les 4 dernières semaines.', tone: '' };
+    const span = all.length ? Math.min(4, Math.max(1, (Date.parse(iso(0)) - Date.parse(all[0].date)) / 864e5 / 7)) : 1;
+    return { per: Math.round(recent.length / span * 2) / 2, weeks };
   }
 
   function feeling(all) {
-    const last = all.filter(s => s.form).slice(-3);
-    if (!last.length) return { answer: 'Pas encore noté', why: 'Coche ta forme au début de tes séances.', tone: '' };
-    const average = last.reduce((t, s) => t + s.form, 0) / last.length;
-    const tired = last.length === 3 && last.every(s => s.form <= 2);
-    return { answer: FORMS[Math.round(average) - 1], tone: average >= 3.5 ? 'up' : average <= 2.5 ? 'down' : '',
-      why: tired ? 'Fatigué 3 séances de suite : pense à alléger.' : 'D’après ' + (last.length > 1 ? 'tes ' + last.length + ' dernières séances.' : 'ta dernière séance.') };
+    const felt = all.filter(s => s.form).slice(-7);
+    if (!felt.length) return { answer: 'Pas noté', tone: '', felt };
+    const last = felt[felt.length - 1].form;
+    return { answer: FORMS[last - 1], tone: last >= 4 ? 'up' : last <= 2 ? 'down' : '', felt };
   }
 
   let root, body;
@@ -113,7 +115,7 @@
   function openExercise(x, page) {
     screen('EXERCICE', () => openProgress(page));
     body.append(h('h3', '', name(x.name)), h('p', 'stats-big', perf(x.last)),
-      h('p', 'stats-hint', 'Ta meilleure série à chaque séance' + (x.last.cycle ? ' du cycle ' + x.last.cycle : '') + '. Le graphique montre la charge.'));
+      h('p', 'stats-hint', 'Ta meilleure série à chaque séance' + (x.last.cycle ? ' de « ' + x.last.cycle + ' »' : '') + '. Le graphique montre la charge.'));
     if (x.points.length < 2) body.append(h('p', 'stats-empty', 'La courbe apparaît après 2 séances dans ce cycle.'));
     else body.append(chart(x.points));
   }
@@ -184,31 +186,52 @@
     return box;
   }
 
-  // Les trois questions, directement dans Progression.
+  // Progression > Général : progression, rythme, forme et corps humain.
+  function card(cls, title, open) { const c = btn('q-card ' + cls, null, open); c.append(h('small', '', title + '  ›')); return c; }
   function inline() {
     const anchor = document.getElementById('openBody'); if (!anchor) return;
     let box = document.getElementById('statsInline');
-    if (!box) { box = h('div'); box.id = 'statsInline'; anchor.after(box); }
+    if (!box) { box = h('div'); box.id = 'statsInline'; anchor.before(box); }
     box.replaceChildren();
     if (document.body.dataset.view !== 'progression' || (document.body.dataset.progressTab || 'general') !== 'general') return;
     requestAnimationFrame(() => {
       const nav = document.querySelector('.nav-item');
       if (!box.isConnected || box.childElementCount || !box.getClientRects().length) return;
       const floor = nav ? nav.parentElement.getBoundingClientRect().top : innerHeight;
-      const free = Math.floor(floor - box.getBoundingClientRect().top - 12);
+      const free = Math.floor(floor - box.getBoundingClientRect().top - anchor.offsetHeight - 20);
       box.style.height = Math.max(0, free) + 'px';
-      const all = sessions(), first = progress(exercises(all));
-      [['EST-CE QUE JE PROGRESSE ?', first, () => openProgress()], ['EST-CE QUE JE M’ENTRAÎNE ASSEZ ?', rhythm(all), openMuscles], ['COMMENT JE ME SENS ?', feeling(all), openFeeling]].forEach(([question, r, open]) => {
-        const card = btn('q-card ' + r.tone, null, open);
-        card.append(h('small', '', question + '  ›'), h('strong', '', r.answer), h('span', '', r.why));
-        r.rows?.forEach(x => { const line = h('i'); line.append(h('span', '', name(x.name)), h('b', '', change(x))); card.append(line); });
-        box.append(card);
-      });
-      // Sur un petit écran, on retire le détail des exercices plutôt que de couper.
-      const fits = () => [...box.children].reduce((t, c) => t + c.scrollHeight + 8, -8) <= box.clientHeight;
-      const lines = [...box.querySelectorAll('.q-card i')];
-      while (!fits() && lines.length) lines.pop().remove();
-      box.classList.toggle('is-low', !fits());
+      const all = sessions();
+
+      const p = progress(exercises(all)), first = card('q-progress', 'MA PROGRESSION', () => openProgress());
+      first.append(h('strong', p.tone, p.answer));
+      if (p.total) {
+        const bar = h('span', 'q-split'), legend = h('span', 'q-legend');
+        [[p.up, 'up', 'en hausse'], [p.same, 'same', p.same > 1 ? 'stables' : 'stable'], [p.down, 'down', 'en baisse']].forEach(([n, tone, text]) => {
+          if (n) { const part = h('i', tone); part.style.flex = n; bar.append(part); }
+          legend.append(h('b', tone, n + ' ' + text));
+        });
+        first.append(bar, legend);
+      } else first.append(h('span', '', 'Refais un exercice dans le même cycle.'));
+
+      const r = rhythm(all), pace = card('q-rhythm', 'RYTHME', openMuscles);
+      pace.append(h('strong', '', fr(r.per) + ' / sem.'));
+      const bars = h('span', 'q-bars'), most = Math.max(1, ...r.weeks.map(w => w.count));
+      r.weeks.forEach(w => { const col = h('span'), fill = h('i'); fill.style.height = Math.max(3, w.count / most * 24) + 'px'; col.append(fill, h('em', '', String(w.count))); col.title = 'Semaine du ' + w.label; bars.append(col); });
+      pace.append(bars);
+
+      const f = feeling(all), form = card('q-form', 'FORME', openFeeling);
+      form.append(h('strong', f.tone, f.answer));
+      const dots = h('span', 'q-dots');
+      f.felt.forEach(s => dots.append(h('i', s.form >= 4 ? 'up' : s.form <= 2 ? 'down' : '')));
+      form.append(dots);
+
+      const pair = h('div', 'q-pair'); pair.append(pace, form);
+      const muscles = card('q-muscles', 'MUSCLES', openMuscles);
+      const week = window.heritageMuscles?.preview(all);
+      if (week?.figure) { muscles.firstChild.textContent = 'MUSCLES · ' + week.label.toUpperCase() + '  ›'; muscles.append(week.figure); }
+      box.append(first, pair, muscles);
+      // Petit écran : on garde le corps humain et on resserre le reste.
+      if (muscles.clientHeight < 150) box.classList.add('is-low'); else box.classList.remove('is-low');
     });
   }
   new MutationObserver(inline).observe(document.body, { attributes: true, attributeFilter: ['data-view', 'data-progress-tab'] });
