@@ -64,3 +64,13 @@ html body[data-view="training"].session-selected #exercises .exercise-slide .res
 .x-menu button.is-danger b{color:#ff9aa2}
 .x-menu button.is-close{align-items:center;justify-content:center;margin:4px 0 0;background:#f4f7fb;color:#071224}
 .x-line.is-drop{grid-template-columns:78px 1fr 1fr}
+
+/* Ressenti par série */
+.x-view .note-card{display:flex;flex-direction:column;max-height:100%;box-sizing:border-box}
+.note-card .effort-list{flex:0 1 auto;min-height:0;overflow-y:auto;margin-bottom:10px}
+.effort-row{display:grid;grid-template-columns:52px repeat(3,1fr);align-items:center;gap:6px;margin-bottom:6px;color:#cfe0f5;font-size:12px;font-weight:700}
+html body .note-card .effort{min-height:38px;margin:0;padding:0 2px;border:1px solid var(--tone);border-radius:11px;background:transparent;color:var(--tone);font-size:12px;font-weight:800;text-transform:none;letter-spacing:0}
+html body .note-card .effort[aria-pressed="true"]{background:var(--tone);color:#071224}
+.is-light{--tone:#3fcf72}.is-hard{--tone:#f59e3b}.is-max{--tone:#ff5a64}
+.effort-tag{color:var(--tone);font-weight:800}
+html body .note-card .effort.was[aria-pressed="false"]{border-style:dashed;border-width:2px;background:color-mix(in srgb,var(--tone) 25%,transparent)}
