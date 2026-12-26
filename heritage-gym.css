@@ -83,3 +83,12 @@ html body .x-view.caf-view{z-index:2147483647!important}
 
 /* Nom du jour dans le calendrier */
 html body .month-picker-sheet .month-day-rename{display:inline-block;max-width:100%;min-height:30px;margin:6px 0 0;padding:0 12px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:transparent;color:#f4f7fb;font:inherit;font-size:12px;font-weight:800;text-transform:none;letter-spacing:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+/* Échauffement */
+.warm-screen .warm-middle{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.warm-screen .warm-clock{font-size:min(28vw,120px);line-height:1;font-weight:900;font-variant-numeric:tabular-nums;color:#f4f7fb}
+.warm-screen .warm-clock.is-ending{color:#ff4d5a}
+.warm-screen .warm-steps{display:flex;gap:10px}
+html body .warm-screen .warm-middle button{min-height:44px;padding:0 22px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#f4f7fb;font:inherit;font-size:13px;font-weight:800}
+html body .warm-screen .warm-middle .warm-play{min-width:220px;min-height:52px;border-color:#f4f7fb}
+html body .warm-screen .warm-middle .warm-reset{border:0;color:#7f93af;font-size:12px}
