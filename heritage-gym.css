@@ -92,3 +92,8 @@ html body .month-picker-sheet .month-day-rename{display:inline-block;max-width:1
 html body .warm-screen .warm-middle button{min-height:44px;padding:0 22px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#f4f7fb;font:inherit;font-size:13px;font-weight:800}
 html body .warm-screen .warm-middle .warm-play{min-width:220px;min-height:52px;border-color:#f4f7fb}
 html body .warm-screen .warm-middle .warm-reset{border:0;color:#7f93af;font-size:12px}
+
+/* Vitre brisée */
+.shatter{position:fixed;z-index:2147483647;overflow:hidden;pointer-events:none}
+.shatter .shard{position:absolute;inset:0;filter:drop-shadow(0 0 1px rgba(207,224,245,.8))}
+.shatter svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:rgba(225,238,255,.85);stroke-width:1.1}

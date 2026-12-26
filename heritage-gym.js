@@ -85,8 +85,44 @@
       play.textContent = end ? 'PAUSE' : !left ? 'RECOMMENCER' : left < minutes * 60000 ? 'REPRENDRE' : 'DÉMARRER LE CHRONO';
     };
     const middle = h('div', 'warm-middle'); middle.append(clock, steps, play, reset);
-    root.append(head, middle, btn('body-primary gym-start', 'ATTAQUER LA SÉANCE', () => { leave(); go(); }));
+    root.append(head, middle, btn('body-primary gym-start', 'ATTAQUER LA SÉANCE', e => { clearInterval(timer); shatter(root, e); go(); }));
     paint(); document.body.append(root);
+  }
+
+  // L'écran se brise comme une vitre depuis le point touché et dévoile le premier exercice.
+  function shatter(screen, event) {
+    const box = screen.getBoundingClientRect(), W = box.width, H = box.height;
+    if (!screen.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { screen.remove(); return; }
+    const cx = event?.clientX ? event.clientX - box.left : W / 2, cy = event?.clientY ? event.clientY - box.top : H * .9;
+    const RAYS = 11, RINGS = [0, .12, .3, .58, 2], far = Math.hypot(W, H), jit = n => 1 + (Math.random() - .5) * n;
+    const rays = Array.from({ length: RAYS }, (_, i) => (i + (Math.random() - .5) * .6) / RAYS * Math.PI * 2);
+    // Points partagés entre éclats voisins : aucun trou dans la vitre avant qu'elle tombe.
+    const points = rays.map(a => RINGS.map((r, k) => { const d = far * r * (k && r < 1 ? jit(.35) : 1); return [cx + Math.cos(a) * d, cy + Math.sin(a) * d]; }));
+    const layer = h('div', 'shatter'); layer.setAttribute('aria-hidden', 'true');
+    layer.style.cssText = 'left:' + box.left + 'px;top:' + box.top + 'px;width:' + W + 'px;height:' + H + 'px';
+    const NS = 'http://www.w3.org/2000/svg', cracks = document.createElementNS(NS, 'svg');
+    cracks.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    const done = [];
+    for (let i = 0; i < RAYS; i++) for (let k = 0; k < RINGS.length - 1; k++) {
+      const n = (i + 1) % RAYS, shape = [points[i][k], points[i][k + 1], points[n][k + 1], points[n][k]];
+      const mx = shape.reduce((t, p) => t + p[0], 0) / 4, my = shape.reduce((t, p) => t + p[1], 0) / 4;
+      const line = document.createElementNS(NS, 'polygon'); line.setAttribute('points', shape.map(p => p.join(',')).join(' ')); cracks.append(line);
+      const shard = h('div', 'shard'), copy = screen.cloneNode(true);
+      copy.removeAttribute('role'); shard.append(copy);
+      shard.style.clipPath = 'polygon(' + shape.map(p => p[0] + 'px ' + p[1] + 'px').join(',') + ')';
+      shard.style.transformOrigin = mx + 'px ' + my + 'px';
+      layer.append(shard);
+      const push = Math.random() * 70 + 30, angle = Math.atan2(my - cy, mx - cx), turn = (Math.random() - .5) * 110;
+      done.push(shard.animate([
+        { transform: 'none', opacity: 1 },
+        { transform: 'translate(' + Math.cos(angle) * 4 + 'px,' + Math.sin(angle) * 4 + 'px)', opacity: 1, offset: .22 },
+        { transform: 'translate(' + Math.cos(angle) * push + 'px,' + (Math.sin(angle) * push + H * (.45 + Math.random() * .4)) + 'px) rotate(' + turn + 'deg) scale(.85)', opacity: 0 }
+      ], { duration: 1000, delay: k * 35, easing: 'cubic-bezier(.45,0,.8,.6)', fill: 'forwards' }));
+    }
+    cracks.animate([{ opacity: 1 }, { opacity: .9, offset: .5 }, { opacity: 0 }], { duration: 420, fill: 'forwards' });
+    layer.append(cracks); document.body.append(layer); screen.remove();
+    Promise.allSettled(done.map(a => a.finished)).then(() => layer.remove());
+    setTimeout(() => layer.remove(), 2000);
   }
 
   // ---------- Caféine : une ou plusieurs prises, avec la quantité pour les boissons ----------
