@@ -26,7 +26,7 @@
     summary(entry) {
       if (entry.kind === 'running') return '';
       const total = volume(entry);
-      return [total ? 'Tonnage : ' + kg(total) : '', entry.time ? 'Début : ' + entry.time : '', entry.duration ? 'Durée : ' + length(entry.duration) : '', entry.form ? 'Forme : ' + FORMS[entry.form - 1] : '', entry.rating ? RATINGS[entry.rating - 1] : '', entry.preworkout ? 'Pre-workout' : '', entry.place ? 'Lieu : ' + (entry.place === 'AUTRES' && entry.placeNote || entry.place) : ''].filter(Boolean).join(' · ');
+      return [total ? 'Tonnage : ' + kg(total) : '', entry.time ? 'Début : ' + entry.time : '', entry.duration ? 'Durée : ' + length(entry.duration) : '', entry.form ? 'Forme : ' + FORMS[entry.form - 1] : '', entry.rating ? RATINGS[entry.rating - 1] : '', window.heritageGym?.caffeine(entry) ? 'Caféine : ' + window.heritageGym.caffeine(entry) : '', entry.place ? 'Lieu : ' + (entry.place === 'AUTRES' && entry.placeNote || entry.place) : ''].filter(Boolean).join(' · ');
     },
     // La séance est déjà enregistrée : chaque case cochée ici la complète aussitôt.
     show(entry, save) {
