@@ -33,7 +33,7 @@
     const forms = h('div', 'end-forms');
     FORMS.forEach((text, i) => { const b = check(text, () => { s.form = s.form === i + 1 ? 0 : i + 1; [...forms.children].forEach((x, j) => mark(x, s.form === j + 1)); }); mark(b, s.form === i + 1); forms.append(b); });
     const caf = check('', () => caffeineSheet(s, paintCaf)); caf.classList.add('end-pre');
-    const paintCaf = () => { const text = caffeine(s); mark(caf, !!text); caf.lastChild.textContent = text ? 'Caféine : ' + text : 'Caféine'; };
+    const paintCaf = () => { mark(caf, !!caffeine(s)); caf.lastChild.textContent = 'Caféine'; };
     paintCaf();
     const start = btn('body-primary gym-start', action, () => {
       const all = get(META, {}); all[key] = { ...s, at: Date.now() }; set(META, all);
