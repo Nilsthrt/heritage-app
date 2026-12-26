@@ -102,5 +102,14 @@
     page.append(chips, figure, legend, info);
     show();
   }
-  window.heritageMuscles = { render, of };
+  // Séries par muscle sur les séances données.
+  function totals(sessions) {
+    const t = {};
+    sessions.forEach(s => (s.items || []).forEach(item => {
+      const sets = (item.sets?.length ? item.sets : [item]).filter(filled).length;
+      if (sets) Object.entries(of(item.name)).forEach(([m, part]) => { t[m] = (t[m] || 0) + sets * part; });
+    }));
+    return t;
+  }
+  window.heritageMuscles = { render, of, totals };
 })();
