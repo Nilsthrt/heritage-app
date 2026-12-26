@@ -38,11 +38,55 @@
     const start = btn('body-primary gym-start', action, () => {
       const all = get(META, {}); all[key] = { ...s, at: Date.now() }; set(META, all);
       if (s.place) set(LAST, { place: s.place, placeNote: s.placeNote });
-      root.remove(); go();
+      root.remove();
+      // Échauffement au début seulement : pas en reprenant une séance déjà commencée.
+      if (action !== 'VALIDER' && !started(key)) warmup(go); else go();
     });
     paint();
     root.append(head, h('small', 'end-label', 'SALLE'), places, where, h('small', 'end-label', 'MA FORME'), forms, caf, start);
     document.body.append(root);
+  }
+
+  // ---------- Échauffement : un chrono seul à l'écran, avant le premier exercice ----------
+  const WARM = 'heritage-warmup-min';
+  const started = key => get('heritage-suspended-v1', {}).selected === key ||
+    Object.entries(get('heritage-workout-draft-v1', {})).some(([id, d]) => id.startsWith(key + '|') && Object.values(d.items || {}).some(rows => rows.some(r => r.done || r.load || r.reps)));
+  function warmup(go) {
+    let minutes = Math.min(30, Math.max(1, Number(get(WARM, 5)) || 5)), left = minutes * 60000, end = 0, timer = 0;
+    const root = h('section', 'body-screen gym-screen warm-screen'); root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Échauffement');
+    const leave = () => { clearInterval(timer); root.remove(); };
+    const head = h('div', 'body-head'); head.append(btn('body-back', '‹', leave), h('h2', '', 'ÉCHAUFFEMENT'), h('span'));
+    const clock = h('strong', 'warm-clock'); clock.setAttribute('role', 'timer');
+    const minus = btn('', '− 1 min', () => add(-1)), plus = btn('', '+ 1 min', () => add(1));
+    const steps = h('div', 'warm-steps'); steps.append(minus, plus);
+    const play = btn('warm-play', '', () => { if (end) stop(); else run(); paint(); });
+    const reset = btn('warm-reset', 'Remettre à zéro', () => { stop(); left = minutes * 60000; paint(); });
+    const rest = () => end ? Math.max(0, end - Date.now()) : left;
+    const stop = () => { left = rest(); end = 0; clearInterval(timer); };
+    const run = () => {
+      if (!left) left = minutes * 60000;
+      end = Date.now() + left;
+      timer = setInterval(() => {
+        if (!root.isConnected) { clearInterval(timer); return; }
+        if (!rest()) { stop(); window.heritageComfort?.chime(); }
+        paint();
+      }, 250);
+    };
+    const add = d => {
+      const next = Math.min(30, Math.max(1, minutes + d)); if (next === minutes) return;
+      const shift = (next - minutes) * 60000; minutes = next; set(WARM, minutes);
+      if (end) end += shift; else left = Math.max(0, left + shift);
+      paint();
+    };
+    const paint = () => {
+      const s = Math.ceil(rest() / 1000);
+      clock.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+      clock.classList.toggle('is-ending', !!end && s <= 5);
+      play.textContent = end ? 'PAUSE' : !left ? 'RECOMMENCER' : left < minutes * 60000 ? 'REPRENDRE' : 'DÉMARRER LE CHRONO';
+    };
+    const middle = h('div', 'warm-middle'); middle.append(clock, steps, play, reset);
+    root.append(head, middle, btn('body-primary gym-start', 'ATTAQUER LA SÉANCE', () => { leave(); go(); }));
+    paint(); document.body.append(root);
   }
 
   // ---------- Caféine : une ou plusieurs prises, avec la quantité pour les boissons ----------
