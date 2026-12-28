@@ -37,6 +37,10 @@
     'Développé incliné haltères (30°)': inclineBench(30) + H(22, 25) + T('M30 33L49 44') + L('M49 44L65 40L69 59H74') + L('M32 33L32 13') + disc(32, 11, 5) + A(45, 31, 45, 8),
     'Pec deck / Butterfly machine': E('M22 16V40M74 16V40', 3.4) + E('M22 14H74', 1.6) + seatFront + legsFront + T('M48 26V42') + H(48, 15)
       + L('M45 26L34 31L24 27') + L('M51 26L62 31L72 27') + A(24, 17, 40, 19, 33, 9) + A(72, 17, 56, 19, 63, 9),
+    'Écartés câble hauteur d\'épaules': post(8) + post(88) + floor + standFront + T('M48 23V39') + H(48, 12)
+      + C('M9 26L33 34M87 26L63 34') + L('M45 24L38 30L33 34') + L('M51 24L58 30L63 34') + A(22, 42, 38, 40, 30, 44) + A(74, 42, 58, 40, 66, 44),
+    'Adduction machine': floor + E('M34 46H62M48 46V60', 3) + E('M25 40V55M71 40V55', 4.5) + T('M48 25V43') + H(48, 15)
+      + L('M45 27L40 38') + L('M51 27L56 38') + L('M45 43L31 49V59') + L('M51 43L65 49V59') + A(14, 48, 22, 48) + A(82, 48, 74, 48),
     'Écartés câble bas → haut': post(8) + post(88) + standFront + T('M48 23V39') + H(48, 12)
       + C('M9 56L34 37M87 56L62 37') + L('M45 23L36 32L34 37') + L('M51 23L60 32L62 37') + A(25, 37, 42, 18, 26, 20) + A(71, 37, 54, 18, 70, 20),
     'Développé épaules haltères assis': shoulderPress,
@@ -103,7 +107,7 @@
     'haltère': floor + db(48, 32) + stroke('M36 32H60', '#f4f7fb', 3) + disc(32, 32, 8) + disc(64, 32, 8)
   });
   // Toutes les variantes d'un même mouvement partagent son dessin.
-  const RULES = [[/oiseau|reverse/, 'oiseau machine'], [/pec deck|butterfly/, 'Pec deck / Butterfly machine'], [/pull.?over/, 'pull-over'], [/ecartes.*(haltere|inclin)/, 'écartés haltères'], [/ecartes/, 'Écartés câble bas → haut'],
+  const RULES = [[/oiseau|reverse/, 'oiseau machine'], [/pec deck|butterfly/, 'Pec deck / Butterfly machine'], [/pull.?over/, 'pull-over'], [/ecartes.*(haltere|inclin)/, 'écartés haltères'], [/ecartes.*bas/, 'Écartés câble bas → haut'], [/ecartes/, 'Écartés câble hauteur d\'épaules'], [/adduction/, 'Adduction machine'],
     [/convergent|chest press/, 'machine inclinée'], [/incline.*barre/, 'Développé incliné barre (45°)'], [/developpe (incline|couche)/, 'Développé incliné haltères (30°)'], [/developpe (militaire|epaule)|shoulder press/, 'Développé militaire haltères assis'],
     [/laterales.*(cable.*penche|penche)/, 'Élévations latérales câble (penché 30°)'], [/laterales.*cable/, 'Élévations latérales câble unilatéral'], [/laterales/, 'Élévations latérales haltères (assis)'],
     [/abduction/, 'Abduction câble debout'], [/bulgar|fente/, 'Bulgarian split squat haltères'], [/hack/, 'hack squat'], [/presse/, 'Presse à cuisses (pieds centre)'], [/squat/, 'Squat barre haut'],
