@@ -96,3 +96,10 @@ html body #homeWeek .home-month-day span.month-day-bath{position:absolute;top:1p
 html body[data-view="progression"] #openBody{display:block;width:100%;min-height:46px;margin:0 0 14px;border:0;border-radius:14px;background:#f4f7fb;color:#071224;font:800 13px var(--font-body,system-ui);letter-spacing:.1em}
 html body:not([data-view="progression"]) #openBody,html body[data-progress-tab="exercises"] #openBody,html body[data-progress-tab="records"] #openBody{display:none!important}
 @media(max-height:700px){html body[data-view="progression"] #openBody{min-height:36px;margin-bottom:6px}}
+
+/* Aperçu d'une séance : muscles travaillés et durée estimée, au-dessus du bouton Commencer */
+.session-plan{margin:18px 0 4px;padding:6px 16px;border:1px solid #303139;border-radius:17px;background:linear-gradient(145deg,rgba(24,28,35,.97),rgba(16,19,25,.98))}
+.session-plan-row{margin:0;padding:11px 0;display:flex;gap:14px;align-items:baseline;justify-content:space-between;font-size:14px}
+.session-plan-row+.session-plan-row{border-top:1px solid #2b2c30}
+.session-plan-row span{flex:0 0 auto;font-size:11px;letter-spacing:.16em;font-weight:800;text-transform:uppercase;color:#d4bd8e}
+.session-plan-row strong{font-weight:600;text-align:right;color:#f6f1e7;line-height:1.4}

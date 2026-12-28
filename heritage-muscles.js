@@ -154,5 +154,43 @@
     figure.querySelector('svg').removeAttribute('role');
     return { figure, label: last === monday(today) ? 'Cette semaine' : 'Semaine du ' + day(last) };
   }
-  window.heritageMuscles = { render, of, totals, preview };
+  // Séance à venir : séries prévues par muscle et durée estimée.
+  // Durée = pour chaque série, temps sous tension (reps × tempo) + repos ; 30 s de mise en place par exercice ; + échauffement.
+  const WARMUP_MIN = 12;
+  const restSeconds = text => {
+    const all = [...String(text || '').matchAll(/(\d+)\s*(min(?:ute)?s?|m|sec(?:onde)?s?|s)(?:\s*(\d{1,2}))?\b/gi)];
+    if (!all.length) return 60;
+    const x = all[all.length - 1], n = Number(x[1]);
+    return /^m/i.test(x[2]) ? n * 60 + Number(x[3] || 0) : n;
+  };
+  const tempoSeconds = text => {
+    const d = String(text || '').split('·')[0].match(/\d+|X/gi);
+    return d && d.length === 3 ? d.reduce((a, x) => a + (/x/i.test(x) ? 1 : Number(x)), 0) : 3;
+  };
+  const readTarget = text => {
+    const m = /(\d+)\s*[×x]\s*(\d+)(?:\s*[-–]\s*(\d+))?\s*(s\b)?\s*(\/\s*jambe)?/i.exec(String(text || ''));
+    if (!m) return { sets: parseInt(text, 10) || 3, reps: 10, hold: false, sided: false };
+    const lo = Number(m[2]), hi = m[3] ? Number(m[3]) : lo;
+    return { sets: Number(m[1]), reps: (lo + hi) / 2, hold: !!m[4], sided: !!m[5] };
+  };
+  function planned(exercises, week) {
+    const muscles = {}; let sets = 0, seconds = 0;
+    (exercises || []).forEach(ex => {
+      const t = readTarget(ex[5]?.[week] || ex[1]), tempo = ex[2] || '';
+      let rest = restSeconds(tempo); if (rest === 0) rest = 15; // premier exercice d'un superset : le temps de changer de poste
+      const work = (t.hold ? t.reps : t.reps * tempoSeconds(tempo)) * (t.sided ? 2 : 1);
+      seconds += t.sets * (work + rest) + 30; sets += t.sets;
+      Object.entries(of(ex[0])).forEach(([m, part]) => { muscles[m] = (muscles[m] || 0) + t.sets * part; });
+    });
+    const SIZE = ['back', 'pecs', 'quads', 'glutes', 'hams', 'delts', 'triceps', 'biceps', 'adductors']; // du plus gros au plus petit
+    const sets_ = Object.keys(NAMES).filter(m => !['abs', 'traps', 'forearms', 'lower', 'calves'].includes(m) && muscles[m] >= (m === 'delts' ? 4 : 3)).sort((a, b) => SIZE.indexOf(a) - SIZE.indexOf(b));
+    const minutes = Math.round((seconds / 60 + WARMUP_MIN) / 5) * 5;
+    const clock = m => (m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '') : m + ' min');
+
+    const box = h('section', 'session-plan'); box.setAttribute('aria-label', 'Muscles travaillés et durée estimée');
+    const row = (label, value) => { const r = h('p', 'session-plan-row'); r.append(h('span', '', label), h('strong', '', value)); return r; };
+    box.append(row('Muscles', sets_.map(m => NAMES[m]).join(', ')), row('Durée estimée', clock(minutes).replace(/^(\d+) h (\d+)$/, '$1h$2').replace(/^(\d+) h$/, '$1h')));
+    return box;
+  }
+  window.heritageMuscles = { render, of, totals, preview, planned };
 })();
