@@ -96,5 +96,3 @@ html body .warm-screen .warm-middle .warm-reset{border:0;color:#7f93af;font-size
 /* Vitre brisée */
 /* Les éclats retiennent les touchers : un second appui ne doit pas atteindre la barre du bas. */
 .shatter{position:fixed;z-index:2147483647;overflow:hidden;pointer-events:auto;touch-action:none}
-.shatter .shard{position:absolute;inset:0;filter:drop-shadow(0 0 1px rgba(207,224,245,.8))}
-.shatter svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:rgba(225,238,255,.85);stroke-width:1.1}
