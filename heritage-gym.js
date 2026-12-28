@@ -90,39 +90,70 @@
   }
 
   // L'écran se brise comme une vitre depuis le point touché et dévoile le premier exercice.
+  // Une seule image dessinée sur un seul canevas : recopier l'écran par éclat faisait planter l'iPhone.
+  function picture(screen, box, scale) {
+    const image = document.createElement('canvas'); image.width = box.width * scale; image.height = box.height * scale;
+    const c = image.getContext('2d'); c.scale(scale, scale);
+    c.fillStyle = '#020b18'; c.fillRect(0, 0, box.width, box.height);
+    screen.querySelectorAll('h2,strong,button').forEach(el => {
+      const r = el.getBoundingClientRect(), st = getComputedStyle(el), x = r.left - box.left, y = r.top - box.top;
+      if (el.tagName === 'BUTTON') {
+        c.beginPath();
+        const radius = Math.min(parseFloat(st.borderTopLeftRadius) || 0, r.height / 2);
+        c.roundRect ? c.roundRect(x, y, r.width, r.height, radius) : c.rect(x, y, r.width, r.height);
+        if (st.backgroundColor !== 'rgba(0, 0, 0, 0)') { c.fillStyle = st.backgroundColor; c.fill(); }
+        if (parseFloat(st.borderTopWidth)) { c.strokeStyle = st.borderTopColor; c.stroke(); }
+      }
+      c.fillStyle = st.color; c.font = st.fontWeight + ' ' + st.fontSize + ' ' + st.fontFamily;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(el.textContent, x + r.width / 2, y + r.height / 2, r.width);
+    });
+    return image;
+  }
   function shatter(screen, event) {
     const box = screen.getBoundingClientRect(), W = box.width, H = box.height;
-    if (!screen.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { screen.remove(); return; }
-    const cx = event?.clientX ? event.clientX - box.left : W / 2, cy = event?.clientY ? event.clientY - box.top : H * .9;
-    const RAYS = 11, RINGS = [0, .12, .3, .58, 2], far = Math.hypot(W, H), jit = n => 1 + (Math.random() - .5) * n;
-    const rays = Array.from({ length: RAYS }, (_, i) => (i + (Math.random() - .5) * .6) / RAYS * Math.PI * 2);
-    // Points partagés entre éclats voisins : aucun trou dans la vitre avant qu'elle tombe.
-    const points = rays.map(a => RINGS.map((r, k) => { const d = far * r * (k && r < 1 ? jit(.35) : 1); return [cx + Math.cos(a) * d, cy + Math.sin(a) * d]; }));
-    const layer = h('div', 'shatter'); layer.setAttribute('aria-hidden', 'true');
-    layer.style.cssText = 'left:' + box.left + 'px;top:' + box.top + 'px;width:' + W + 'px;height:' + H + 'px';
-    const NS = 'http://www.w3.org/2000/svg', cracks = document.createElementNS(NS, 'svg');
-    cracks.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    const done = [];
-    for (let i = 0; i < RAYS; i++) for (let k = 0; k < RINGS.length - 1; k++) {
-      const n = (i + 1) % RAYS, shape = [points[i][k], points[i][k + 1], points[n][k + 1], points[n][k]];
-      const mx = shape.reduce((t, p) => t + p[0], 0) / 4, my = shape.reduce((t, p) => t + p[1], 0) / 4;
-      const line = document.createElementNS(NS, 'polygon'); line.setAttribute('points', shape.map(p => p.join(',')).join(' ')); cracks.append(line);
-      const shard = h('div', 'shard'), copy = screen.cloneNode(true);
-      copy.removeAttribute('role'); shard.append(copy);
-      shard.style.clipPath = 'polygon(' + shape.map(p => p[0] + 'px ' + p[1] + 'px').join(',') + ')';
-      shard.style.transformOrigin = mx + 'px ' + my + 'px';
-      layer.append(shard);
-      const push = Math.random() * 70 + 30, angle = Math.atan2(my - cy, mx - cx), turn = (Math.random() - .5) * 110;
-      done.push(shard.animate([
-        { transform: 'none', opacity: 1 },
-        { transform: 'translate(' + Math.cos(angle) * 4 + 'px,' + Math.sin(angle) * 4 + 'px)', opacity: 1, offset: .22 },
-        { transform: 'translate(' + Math.cos(angle) * push + 'px,' + (Math.sin(angle) * push + H * (.45 + Math.random() * .4)) + 'px) rotate(' + turn + 'deg) scale(.85)', opacity: 0 }
-      ], { duration: 1000, delay: k * 35, easing: 'cubic-bezier(.45,0,.8,.6)', fill: 'forwards' }));
-    }
-    cracks.animate([{ opacity: 1 }, { opacity: .9, offset: .5 }, { opacity: 0 }], { duration: 420, fill: 'forwards' });
-    layer.append(cracks); document.body.append(layer); screen.remove();
-    Promise.allSettled(done.map(a => a.finished)).then(() => layer.remove());
-    setTimeout(() => layer.remove(), 2000);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { screen.remove(); return; }
+    let layer;
+    try {
+      const scale = Math.min(devicePixelRatio || 1, 2), image = picture(screen, box, scale);
+      layer = document.createElement('canvas'); layer.className = 'shatter'; layer.setAttribute('aria-hidden', 'true');
+      layer.width = image.width; layer.height = image.height;
+      layer.style.cssText = 'left:' + box.left + 'px;top:' + box.top + 'px;width:' + W + 'px;height:' + H + 'px';
+      const c = layer.getContext('2d');
+      const cx = event?.clientX ? event.clientX - box.left : W / 2, cy = event?.clientY ? event.clientY - box.top : H * .9;
+      const RAYS = 11, RINGS = [0, .12, .3, .58, 2], far = Math.hypot(W, H), jit = n => 1 + (Math.random() - .5) * n;
+      const rays = Array.from({ length: RAYS }, (_, i) => (i + (Math.random() - .5) * .6) / RAYS * Math.PI * 2);
+      // Points partagés entre éclats voisins : aucun trou dans la vitre avant qu'elle tombe.
+      const points = rays.map(a => RINGS.map((r, k) => { const d = far * r * (k && r < 1 ? jit(.35) : 1); return [cx + Math.cos(a) * d, cy + Math.sin(a) * d]; }));
+      const shards = [];
+      for (let i = 0; i < RAYS; i++) for (let k = 0; k < RINGS.length - 1; k++) {
+        const n = (i + 1) % RAYS, shape = [points[i][k], points[i][k + 1], points[n][k + 1], points[n][k]];
+        const x = shape.reduce((t, p) => t + p[0], 0) / 4, y = shape.reduce((t, p) => t + p[1], 0) / 4;
+        shards.push({ shape, x, y, delay: k * 35, angle: Math.atan2(y - cy, x - cx), push: Math.random() * 70 + 30, fall: H * (.45 + Math.random() * .4), turn: (Math.random() - .5) * 1.9 });
+      }
+      let start = 0;
+      const draw = now => {
+        const t = now - (start ||= now);
+        c.setTransform(scale, 0, 0, scale, 0, 0); c.clearRect(0, 0, W, H);
+        shards.forEach(s => {
+          const p = Math.max(0, Math.min(1, (t - s.delay) / 1000));
+          if (p >= 1) return;
+          // D'abord la fissure (les éclats s'écartent à peine), puis la chute.
+          const open = Math.min(1, p / .22) * 4, q = Math.max(0, (p - .22) / .78) ** 2;
+          c.save(); c.globalAlpha = 1 - q;
+          c.translate(s.x + Math.cos(s.angle) * (open + s.push * q), s.y + Math.sin(s.angle) * (open + s.push * q) + s.fall * q);
+          c.rotate(s.turn * q); c.translate(-s.x, -s.y);
+          c.beginPath(); s.shape.forEach((pt, i) => i ? c.lineTo(pt[0], pt[1]) : c.moveTo(pt[0], pt[1])); c.closePath();
+          c.strokeStyle = 'rgba(225,238,255,.8)'; c.lineWidth = 2; c.stroke();
+          c.clip(); c.drawImage(image, 0, 0, W, H);
+          c.restore();
+        });
+        if (t < 1140 && layer.isConnected) requestAnimationFrame(draw); else layer.remove();
+      };
+      document.body.append(layer); draw(performance.now()); requestAnimationFrame(draw);
+      setTimeout(() => layer.remove(), 2000);
+    } catch (e) { layer?.remove(); }
+    screen.remove();
   }
 
   // ---------- Caféine : une ou plusieurs prises, avec la quantité pour les boissons ----------
