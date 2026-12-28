@@ -66,10 +66,10 @@
   ];
   const START = ['Charges de départ', 'Tirées de tes carnets. Ajuste dès la 1re série selon le RIR.'];
   const BLOCKS = {
-    f1: { sum: 'Force · 4 semaines · 70 à 85 min', load: ['80', '84', '88', '88'], scheme: ['4×5', '4×4', '5×3', '3×3'], rir: ['2-3', '2', '1-2', '2'], extra: [START, ['Ensuite', 'Semaine de test 3RM : affûtage, volume -50 %.']] },
-    hy: { sum: 'Hypertrophie · 5 semaines · 6 à 20 reps · 60 à 75 %', rir: ['3', '2', '2', '1', '0-1'], extra: [START, ['Ensuite', 'Deload : mêmes séances, moitié des séries, charges -10 à -20 %, RIR 4, aucune technique.']] },
-    sm: { sum: 'Stress mécanique · 4 semaines · 70 à 82 %', rir: ['3', '2', '1-2', '1'], extra: [['Reps', '6 à 10 sur les composés, 10 à 15 en isolation.'], START, ['Ensuite', 'Surcharge optionnelle (2 semaines max, à sauter si sommeil, douleurs ou perfs en baisse), puis deload obligatoire.']] },
-    f2: { sum: 'Force · 5 semaines', load: ['80', '84', '87', '90', '90'], scheme: ['4×5', '4×4', '5×3', '4×2-3', '3×2'], rir: ['3', '2', '2', '1', '2'], extra: [['Charges de départ', 'Environ 80 % du meilleur 1RM estimé.'], ['Ensuite', 'Test 1RM ou 3RM, puis bilan et repos actif.']] }
+    f1: { sum: 'Force · 4 semaines · 75 à 90 min', load: ['80', '84', '88', '88'], scheme: ['4×5', '4×4', '5×3', '3×3'], rir: ['2-3', '2', '1-2', '2'], extra: [START, ['Bras', 'Extension triceps overhead en fin de Push, curl marteau en fin de Pull : 8 séries de triceps et 9 de biceps par semaine, à RIR 2-3.'], ['Ensuite', 'Semaine de test 3RM : affûtage, volume -50 %.']] },
+    hy: { sum: 'Hypertrophie · 5 semaines · 6 à 20 reps · 60 à 75 %', rir: ['3', '2', '2', '1', '0-1'], extra: [START, ['Bras', 'Extension triceps unilatérale en fin de Push, curl marteau en fin de Pull : jusqu’à 14 séries directes par bras au pic (S3 à S5).'], ['Ensuite', 'Deload : mêmes séances, moitié des séries, charges -10 à -20 %, RIR 4, aucune technique.']] },
+    sm: { sum: 'Stress mécanique · 4 semaines · 70 à 82 %', rir: ['3', '2', '1-2', '1'], extra: [['Reps', '6 à 10 sur les composés, 10 à 15 en isolation.'], START, ['Bras', 'Extension triceps unilatérale en fin de Push, curl pupitre ou concentré en fin de Pull : 12 séries directes par bras.'], ['Ensuite', 'Surcharge optionnelle (2 semaines max, à sauter si sommeil, douleurs ou perfs en baisse), puis deload obligatoire.']] },
+    f2: { sum: 'Force · 5 semaines', load: ['80', '84', '87', '90', '90'], scheme: ['4×5', '4×4', '5×3', '4×2-3', '3×2'], rir: ['3', '2', '2', '1', '2'], extra: [['Charges de départ', 'Environ 80 % du meilleur 1RM estimé.'], ['Bras', 'Extension triceps overhead en fin de Push, curl marteau en fin de Pull : 8 séries de triceps et 9 de biceps par semaine, à RIR 2-3.'], ['Ensuite', 'Test 1RM ou 3RM, puis bilan et repos actif.']] }
   };
   // Séries par semaine, comptées directement dans les séances de l'application.
   const volume = id => {

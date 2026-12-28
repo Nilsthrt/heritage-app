@@ -79,6 +79,10 @@
       + L('M54 42L64 59') + F('M52 42L57 59') + T('M44 26L53 40') + H(38, 17) + L('M45 24L65 27L83 26') + L('M43 25L32 31L21 33') + roll(20, 33) + A(23, 53, 10, 39, 9, 52),
     'Curl EZ barre (prise large)': floor + standFront + T('M48 23V39') + H(48, 12) + L('M44 23L36 37L30 27') + L('M52 23L60 37L66 27')
       + stroke('M20 27H38L43 30L48 26L53 30L58 27H76', '#b9c8e0', 2) + E('M20 22V32M76 22V32', 4) + A(84, 46, 84, 22),
+    'Extension triceps unilatérale poulie': post(80) + floor + E('M70 7H80', 3) + C('M79 7L47 51') + F('M40 40L34 59H39') + L('M40 40L43 59H48') + T('M43 25L40 39') + H(45, 15)
+      + L('M43 25L43 37L47 51') + roll(47, 51) + A(60, 28, 60, 52, 68, 42),
+    'Curl pupitre (pupitre ou concentré)': floor + E('M14 43H36M22 43V60', 3) + E('M42 28L64 48', 5) + E('M52 44V60', 3) + H(28, 12) + T('M28 22L31 40') + F('M31 42H47L49 59H54') + L('M31 41H49L51 59H56')
+      + L('M30 25L56 38') + L('M56 38L66 21') + disc(68, 19, 4.6) + A(72, 44, 78, 23, 80, 37),
     'Skull crushers EZ barre': floor + E('M14 46H64M22 46V60M56 46V60', 3) + H(19, 36) + T('M26 40L46 41') + L('M46 41L62 33L70 59H75') + L('M29 39L29 20L13 29') + disc(12, 29, 6) + A(9, 17, 30, 8, 14, 4),
     'Soulevé de terre roumain (RDL)': floor + F('M34 33L35 46L30 59') + L('M34 33L40 46L38 59H44') + T('M36 32L57 27') + H(66, 23) + L('M57 28L54 46') + disc(54, 48, 9) + A(72, 52, 72, 30),
     'Hip thrust barre': floor + E('M10 39H26M13 39V60M23 39V60', 3.4) + H(18, 28) + T('M25 35H46') + L('M47 36L64 34V59H70') + L('M27 35L43 31') + disc(47, 33, 10) + A(47, 19, 47, 3),
@@ -106,8 +110,8 @@
     [/leg extension/, 'Leg extension machine'], [/leg curl allonge/, 'Leg curl allongé (machine)'], [/leg curl/, 'Leg curl assis (machine)'], [/souleve|rdl|deadlift/, 'Soulevé de terre roumain (RDL)'], [/hip.?thrust/, 'Hip thrust barre'],
     [/face pull/, 'Face pull câble (corde, poulie haute)'], [/traction|pull.?up/, 'Tractions prise large (pronation)'], [/tirage vertical|lat pulldown/, 'Tirage vertical poulie prise neutre'], [/tirage horizontal/, 'tirage horizontal'],
     [/rowing.*(chest|machine|support)/, 'Rowing machine chest supported'], [/rowing haltere/, 'Rowing haltère unilatéral'], [/rowing|tirage/, 'Rowing barre pronation (penché)'],
-    [/push.?down|pushdown/, 'Pushdown câble barre droite'], [/skull|barre au front/, 'Skull crushers EZ barre'], [/triceps/, 'Extension triceps overhead câble (corde)'],
-    [/marteau/, 'Curl marteau câble (corde)'], [/curl.*inclin/, 'Curl haltères incliné (45°)'], [/curl|biceps/, 'Curl EZ barre (prise large)'],
+    [/push.?down|pushdown/, 'Pushdown câble barre droite'], [/skull|barre au front/, 'Skull crushers EZ barre'], [/triceps.*(unilat|poulie)/, 'Extension triceps unilatérale poulie'], [/triceps/, 'Extension triceps overhead câble (corde)'],
+    [/marteau/, 'Curl marteau câble (corde)'], [/pupitre/, 'Curl pupitre (pupitre ou concentré)'], [/curl.*inclin/, 'Curl haltères incliné (45°)'], [/curl|biceps/, 'Curl EZ barre (prise large)'],
     [/crunch/, 'Crunch poulie haute (corde à genoux)'], [/releve/, 'Relevés de jambes en suspension'], [/gainage|planche/, 'Gainage dynamique (planche)']];
   const plain = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const find = name => P[name] ? name : (RULES.find(([re]) => re.test(plain(name))) || [0, 'haltère'])[1];
