@@ -2,7 +2,7 @@
 (() => {
   const plain = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const PHOTOS = {
-    'ecarte a la machine : bras qui s\'ouvrent et se referment': { src: './photos/machine-ecarte.jpg', caption: 'Machine aux gros bras noirs, près du mur « PUSH »' },
+    'developpe machine a bras independants': { src: './photos/machine-ecarte.jpg', caption: 'Machine aux gros bras noirs, près du mur « PUSH » : développé à bras indépendants' },
     'tirage horizontal assis (rowing)': { src: './photos/machine-rowing-assis.jpg', caption: 'Rowing assis à plaques : siège, pieds sur les plateaux' }
   };
   window.heritageMachines = { photoFor: name => PHOTOS[plain(name)] || null };
