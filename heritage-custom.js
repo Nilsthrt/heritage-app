@@ -85,7 +85,7 @@
   function view(id, at = 0) {
     edit(id);
     screen(draft.name.toUpperCase(), () => home());
-    const all = draft.exercises, size = innerHeight < 700 ? 4 : 7, pages = Math.max(1, Math.ceil(all.length / size));
+    const all = draft.exercises, size = innerHeight < 700 ? 4 : innerHeight < 800 ? 7 : 8, pages = Math.max(1, Math.ceil(all.length / size));
     at = Math.max(0, Math.min(at, pages - 1));
     // Titre modifiable : enregistré dès qu'on quitte le champ.
     const rename = input(draft.name, 'Nom de la séance', 'Nom de la séance', v => { draft.name = v; });
