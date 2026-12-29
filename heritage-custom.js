@@ -32,6 +32,25 @@
     }
     return span;
   };
+  // Séances fournies avec l'app : ajoutées une seule fois (si on la supprime, elle ne revient pas).
+  const SEEDS = [{ id: 'custom:seed-corona-dos-pecs-bras', name: 'Dos · Pecs · Bras (Corona Gym)', exercises: [
+    { name: 'Développé incliné haltères 30°', sets: 3, reps: '6-10', rest: 150, tempo: '2-1-1', note: 'Banc à 30°, coudes à 45°' },
+    { name: 'Tirage vertical machine', sets: 4, reps: '8-12', rest: 120, tempo: '2-1-1', note: 'Tire avec les coudes, poitrine sortie' },
+    { name: 'Développé machine convergente', sets: 3, reps: '8-12', rest: 120, tempo: '2-1-1', note: 'Bras indépendants ; évite de partir trop bas si la clavicule tire' },
+    { name: 'Rowing buste penché machine', sets: 4, reps: '8-12', rest: 120, tempo: '2-1-1', note: 'Megamass ; dos plat, charge prudente au début' },
+    { name: 'Écarté machine pec deck', sets: 3, reps: '12-15', rest: 75, tempo: '2-1-1', note: 'Étirement contrôlé, 1 rep en réserve' },
+    { name: 'Rowing assis machine', sets: 3, reps: '10-12', rest: 120, tempo: '2-1-1', note: 'Pause 1 s en contraction' },
+    { name: 'Curl poulie basse', sets: 3, reps: '10-12', rest: 15, tempo: '2-1-1', note: 'SUPERSET A : enchaîne avec le triceps, sans repos' },
+    { name: 'Extension triceps overhead', sets: 3, reps: '10-12', rest: 90, tempo: '2-1-1', note: 'SUPERSET B : après le curl, puis repos' }
+  ] }];
+  (() => {
+    try {
+      const d = read(); let added = false;
+      SEEDS.forEach(x => { if (!d.sessions[x.id]) { d.sessions[x.id] = { name: x.name, exercises: x.exercises, updated: Date.now(), seed: true }; added = true; } });
+      if (added) { localStorage.setItem(KEY, JSON.stringify(d)); window.heritageCustom?.inject?.(); }
+    } catch (e) {}
+  })();
+
   const FILTERS = ['TOUS', 'PUSH', 'PULL', 'LEGS', 'UPPER', 'LOWER', 'PERSO'];
 
   let root, body, title, back, draft, filter = 'TOUS', query = '', page = 0, folder = '';
@@ -100,6 +119,8 @@
     });
     body.append(list);
     if (pages > 1) body.append(pager(at, pages, p => view(id, p)));
+    const plan = window.heritageMuscles?.planned?.(all.map(e => [e.name, e.sets + ' × ' + e.reps, (e.tempo || 'libre') + ' · ' + restText(e.rest), e.note || '', [], [], '']), 0);
+    if (plan) body.append(plan);
     body.append(btn('custom-import-open', '+ AJOUTER UN EXERCICE', pick), btn('body-primary custom-main', 'COMMENCER LA SÉANCE', () => launch(id)));
   }
 

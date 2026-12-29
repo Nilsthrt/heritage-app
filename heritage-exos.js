@@ -115,7 +115,7 @@
     [/face pull/, 'Face pull câble (corde, poulie haute)'], [/traction|pull.?up/, 'Tractions prise large (pronation)'], [/tirage vertical|lat pulldown/, 'Tirage vertical poulie prise neutre'], [/tirage horizontal/, 'tirage horizontal'],
     [/rowing.*(chest|machine|support)/, 'Rowing machine chest supported'], [/rowing haltere/, 'Rowing haltère unilatéral'], [/rowing|tirage/, 'Rowing barre pronation (penché)'],
     [/push.?down|pushdown/, 'Pushdown câble barre droite'], [/skull|barre au front/, 'Skull crushers EZ barre'], [/triceps.*(unilat|poulie)/, 'Extension triceps unilatérale poulie'], [/triceps/, 'Extension triceps overhead câble (corde)'],
-    [/marteau/, 'Curl marteau câble (corde)'], [/pupitre/, 'Curl pupitre (pupitre ou concentré)'], [/curl.*inclin/, 'Curl haltères incliné (45°)'], [/curl|biceps/, 'Curl EZ barre (prise large)'],
+    [/curl.*(poulie|cable)/, 'Curl marteau câble (corde)'], [/marteau/, 'Curl marteau câble (corde)'], [/pupitre/, 'Curl pupitre (pupitre ou concentré)'], [/curl.*inclin/, 'Curl haltères incliné (45°)'], [/curl|biceps/, 'Curl EZ barre (prise large)'],
     [/crunch/, 'Crunch poulie haute (corde à genoux)'], [/releve/, 'Relevés de jambes en suspension'], [/gainage|planche/, 'Gainage dynamique (planche)']];
   const plain = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const find = name => P[name] ? name : (RULES.find(([re]) => re.test(plain(name))) || [0, 'haltère'])[1];

@@ -64,7 +64,9 @@
     const field = h('textarea', 'x-text'); field.rows = 2; field.maxLength = 400; field.value = slide._comment || ''; field.placeholder = last || 'Commentaire (facultatif)'; field.setAttribute('aria-label', 'Commentaire');
     const ok = btn('body-primary', 'OK', () => { view.remove(); rows.forEach((row, i) => { row._fields.effort = picked[i]; }); done(field.value.trim()); });
     const hint = before.efforts.length ? ' · en pointillés : la dernière fois' : '';
-    card.append(h('h3', '', 'Note'), h('p', '', label(name) + hint), list, field, ok);
+    const pic = window.heritageMachines?.photoFor(name), photo = pic ? h('figure', 'machine-photo') : null;
+    if (photo) { const img = h('img'); img.src = pic.src; img.alt = 'Photo de la machine : ' + label(name); photo.append(img, h('figcaption', '', pic.caption)); }
+    card.append(h('h3', '', 'Note'), h('p', '', label(name) + hint), ...(photo ? [photo] : []), list, field, ok);
     view.append(card); view.onclick = e => { if (e.target === view) view.remove(); };
     document.body.append(view);
   }
@@ -75,7 +77,7 @@
     const b = btn('ex-note', '', () => noteSheet(slide, name, before, v => { b.set(v); b.dispatchEvent(new Event('change', { bubbles: true })); }));
     b.set = v => {
       slide._comment = v || '';
-      b.textContent = '✎ ' + (slide._comment || (last || 'Ajouter une note'));
+      b.textContent = '✎ ' + (slide._comment || (last || 'Ajouter une note')) + (window.heritageMachines?.photoFor(name) ? ' · 📷 machine' : '');
       b.classList.toggle('is-ghost', !slide._comment);
     };
     b.set(''); return b;
