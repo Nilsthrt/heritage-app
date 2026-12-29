@@ -96,3 +96,17 @@ html body .warm-screen .warm-middle .warm-reset{border:0;color:#7f93af;font-size
 /* Vitre brisée */
 /* Les éclats retiennent les touchers : un second appui ne doit pas atteindre la barre du bas. */
 .shatter{position:fixed;z-index:2147483647;overflow:hidden;pointer-events:auto;touch-action:none}
+
+/* Ordre des exercices */
+.order-screen .order-hint{margin:0;color:#7f93af;font-size:12px;line-height:1.4}
+.order-screen .order-list{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.order-screen .order-row{display:flex;align-items:center;gap:10px;flex:0 1 64px;min-height:0;padding:0 14px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:#0a1730;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.order-screen .order-row>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.order-screen .order-row b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.order-screen .order-row small{font-size:10px;color:#7f93af}
+.order-screen .order-row.is-done{opacity:.55}
+.order-screen .order-row.is-moving{position:relative;z-index:2;border-color:#f4f7fb;background:#122544}
+.order-screen .order-grip{font-size:22px;color:#7f93af}
+html body[data-view="training"].session-selected #exercises .exercise-progress{position:relative}
+html body[data-view="training"].session-selected #exercises .order-open{position:absolute;left:2px;top:0;min-height:22px;padding:0 10px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:transparent;color:#f4f7fb;font:inherit;font-size:10px;font-weight:800}
+html body[data-view="training"].session-selected #exercises .exercise-count{min-height:18px;line-height:18px}

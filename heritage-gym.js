@@ -290,6 +290,36 @@
   // Secouer le téléphone : l'annulation n'efface plus rien (la fenêtre iOS se désactive dans les Réglages de l'iPhone).
   document.addEventListener('beforeinput', e => { if (e.inputType === 'historyUndo' || e.inputType === 'historyRedo') e.preventDefault(); }, true);
 
+  // Changer l'ordre des exercices en les faisant glisser.
+  function reorder(blocks, save) {
+    const root = h('section', 'body-screen gym-screen order-screen'); root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Ordre des exercices');
+    const head = h('div', 'body-head'); head.append(btn('body-back', '‹', () => root.remove()), h('h2', '', 'ORDRE'), h('span'));
+    const list = h('div', 'order-list');
+    blocks.forEach(block => {
+      const row = h('div', 'order-row' + (block.done ? ' is-done' : '')); row.ids = block.ids;
+      const text = h('div'); block.names.forEach(n => text.append(h('b', '', n)));
+      if (block.done || block.ids.length > 1) text.append(h('small', '', block.done ? 'Terminé' : 'Superset'));
+      const grip = h('span', 'order-grip', '≡'); grip.setAttribute('aria-hidden', 'true');
+      row.append(text, grip); list.append(row);
+      row.onpointerdown = e => {
+        e.preventDefault(); row.setPointerCapture(e.pointerId); row.classList.add('is-moving');
+        let y = e.clientY;
+        row.onpointermove = m => {
+          let dy = m.clientY - y;
+          const prev = row.previousElementSibling, next = row.nextElementSibling;
+          // On échange avec la voisine quand on a dépassé sa moitié.
+          if (prev && dy < -prev.offsetHeight / 2) { const step = prev.offsetHeight + 8; list.insertBefore(prev, row.nextSibling); y -= step; dy += step; }
+          else if (next && dy > next.offsetHeight / 2) { const step = next.offsetHeight + 8; list.insertBefore(next, row); y += step; dy -= step; }
+          row.style.transform = 'translateY(' + dy + 'px)';
+        };
+        row.onpointerup = row.onpointercancel = () => { row.onpointermove = null; row.style.transform = ''; row.classList.remove('is-moving'); };
+      };
+    });
+    const ok = btn('body-primary gym-start', 'VALIDER L’ORDRE', () => { const order = [...list.children].flatMap(r => r.ids); root.remove(); save(order); });
+    root.append(head, h('p', 'order-hint', 'Fais glisser un exercice. Ceux qui changent de place ne comptent pas pour les comparaisons, seulement pour tes records.'), list, ok);
+    document.body.append(root);
+  }
+
   function menu() {
     document.querySelector('.x-view')?.remove();
     const api = window.heritageSession; if (!api) return;
@@ -305,5 +335,5 @@
   }
   document.addEventListener('click', e => { if (e.target.closest('.session-more')) menu(); });
 
-  window.heritageGym = { caffeine, ask, meta, clear, placeKey, placeName, technique, superA, attach, apply, volume, text, filled };
+  window.heritageGym = { reorder, caffeine, ask, meta, clear, placeKey, placeName, technique, superA, attach, apply, volume, text, filled };
 })();

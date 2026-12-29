@@ -33,7 +33,7 @@
     const map = new Map();
     all.forEach(s => {
       const best = {};
-      (s.items || []).forEach(item => (item.sets?.length ? item.sets : [item]).forEach(set => {
+      (s.items || []).filter(item => !item.moved).forEach(item => (item.sets?.length ? item.sets : [item]).forEach(set => {
         const value = num(set.load), reps = num(set.reps), score = value * (1 + Math.min(reps, 15) / 30);
         if (value > 0 && reps > 0 && score > (best[item.name]?.score || 0)) best[item.name] = { value, reps, score };
       }));
