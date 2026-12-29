@@ -33,20 +33,20 @@
     return span;
   };
   // Séances fournies avec l'app : ajoutées une seule fois (si on la supprime, elle ne revient pas).
-  const SEEDS = [{ id: 'custom:seed-corona-dos-pecs-bras', name: 'Dos · Pecs · Bras (Corona Gym)', exercises: [
-    { name: 'Développé incliné haltères 30°', sets: 3, reps: '6-10', rest: 150, tempo: '2-1-1', note: 'Banc à 30°, coudes à 45°' },
-    { name: 'Tirage vertical machine', sets: 4, reps: '8-12', rest: 120, tempo: '2-1-1', note: 'Tire avec les coudes, poitrine sortie' },
-    { name: 'Développé machine convergente', sets: 3, reps: '8-12', rest: 120, tempo: '2-1-1', note: 'Bras indépendants ; évite de partir trop bas si la clavicule tire' },
-    { name: 'Rowing buste penché machine', sets: 4, reps: '8-12', rest: 120, tempo: '2-1-1', note: 'Megamass ; dos plat, charge prudente au début' },
-    { name: 'Écarté machine pec deck', sets: 3, reps: '12-15', rest: 75, tempo: '2-1-1', note: 'Étirement contrôlé, 1 rep en réserve' },
-    { name: 'Rowing assis machine', sets: 3, reps: '10-12', rest: 120, tempo: '2-1-1', note: 'Pause 1 s en contraction' },
-    { name: 'Curl poulie basse', sets: 3, reps: '10-12', rest: 15, tempo: '2-1-1', note: 'SUPERSET A : enchaîne avec le triceps, sans repos' },
-    { name: 'Extension triceps overhead', sets: 3, reps: '10-12', rest: 90, tempo: '2-1-1', note: 'SUPERSET B : après le curl, puis repos' }
+  const SEEDS = [{ id: 'custom:seed-corona-dos-pecs-bras', rev: 2, name: 'Dos · Pecs · Bras (Corona Gym)', exercises: [
+    { name: 'Développé incliné aux haltères', sets: 3, reps: '6-10', rest: 150, tempo: '2-1-1', note: 'Banc à 30° environ, coudes à 45° du corps. Descends jusqu\'à un étirement confortable pour l\'épaule.' },
+    { name: 'Tirage vertical (machine à disques)', sets: 4, reps: '8-12', rest: 120, tempo: '2-1-1', note: 'Assis face à la machine, tire les poignées vers la poitrine, coudes vers le bas. Près du mur « PULL ».' },
+    { name: 'Développé machine à bras indépendants', sets: 3, reps: '8-12', rest: 120, tempo: '2-1-1', note: 'Assis, dos contre le dossier, pousse les deux bras. Évite de partir trop bas si la clavicule tire.' },
+    { name: 'Rowing buste penché à la machine (Megamass)', sets: 4, reps: '8-12', rest: 120, tempo: '2-1-1', note: 'Dos plat, tire vers le ventre, serre les omoplates 1 s. Charge prudente au début : le bas du dos travaille aussi.' },
+    { name: 'Écarté à la machine : bras qui s\'ouvrent et se referment', sets: 3, reps: '12-15', rest: 75, tempo: '2-1-1', note: 'Machine aux gros bras noirs, près du mur « PUSH ». Étirement contrôlé, 1 rep en réserve. À défaut : poulies à hauteur d\'épaules.' },
+    { name: 'Tirage horizontal assis (rowing)', sets: 3, reps: '10-12', rest: 120, tempo: '2-1-1', note: 'Assis, pieds sur les plateaux, tire les poignées vers le ventre. Pause 1 s en contraction.' },
+    { name: 'Curl biceps à la poulie basse', sets: 3, reps: '10-12', rest: 15, tempo: '2-1-1', note: 'SUPERSET A : enchaîne avec le triceps (7B), sans repos. Coudes collés au corps, sans balancer.' },
+    { name: 'Triceps à la poulie, bras au-dessus de la tête', sets: 3, reps: '10-12', rest: 90, tempo: '2-1-1', note: 'SUPERSET B : après le curl, puis repos. Dos à la poulie, mains derrière la tête, tends les bras vers le haut.' }
   ] }];
   (() => {
     try {
       const d = read(); let added = false;
-      SEEDS.forEach(x => { if (!d.sessions[x.id]) { d.sessions[x.id] = { name: x.name, exercises: x.exercises, updated: Date.now(), seed: true }; added = true; } });
+      SEEDS.forEach(x => { const cur = d.sessions[x.id]; if (!cur || (cur.seed && (cur.rev || 1) < x.rev && !cur.deleted)) { d.sessions[x.id] = { name: x.name, exercises: x.exercises, updated: Date.now(), seed: true, rev: x.rev, ...(cur?.folder ? { folder: cur.folder } : {}) }; added = true; } });
       if (added) { localStorage.setItem(KEY, JSON.stringify(d)); window.heritageCustom?.inject?.(); }
     } catch (e) {}
   })();
