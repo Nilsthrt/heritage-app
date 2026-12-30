@@ -92,28 +92,63 @@
     document.body.append(root);
   }
 
-  // Liste des exercices, 7 par page.
-  function openProgress(page = 0) {
-    screen('MES EXERCICES');
-    const every = exercises(sessions()), list = every.filter(x => x.diff !== 0);
-    if (!list.length) { body.append(h('p', 'stats-empty', every.length ? 'Aucun changement pour l’instant.' : 'Tes exercices apparaîtront après ta première séance.')); return; }
-    body.append(h('p', 'stats-hint', 'Ta meilleure série, comparée au début du même cycle. Touche un exercice.'));
-    const pages = Math.ceil(list.length / 7);
-    list.slice(page * 7, page * 7 + 7).forEach(x => {
-      const row = btn('q-row', null, () => openExercise(x, page));
-      row.append(h('b', '', name(x.name)), h('span', '', perf(x.last)), h('em', x.diff > 0 ? 'up' : x.diff < 0 ? 'down' : '', x.diff == null ? 'Pas encore comparable dans ce cycle' : change(x)));
+  // Mes exercices : un pourcentage par muscle, puis le détail des exercices du muscle.
+  const ORDER = ['pecs', 'back', 'delts', 'biceps', 'triceps', 'quads', 'hams', 'glutes', 'adductors', 'abs', 'lower', 'traps', 'forearms', 'calves', 'other'];
+  const muscleName = m => window.heritageMuscles?.names?.[m] || 'Autres';
+  // Un exercice est rangé dans son muscle principal (le premier de sa règle).
+  const muscleOf = n => Object.keys(window.heritageMuscles?.of(n) || {})[0] || 'other';
+  const pct = v => { const n = Math.round(v * 1000) / 10; return (n > 0 ? '+' : n < 0 ? '−' : '') + fr(Math.abs(n)) + ' %'; };
+  const tone = v => v == null || Math.round(v * 1000) === 0 ? '' : v > 0 ? 'up' : 'down';
+
+  function muscles() {
+    const map = new Map();
+    exercises(sessions()).forEach(x => { const m = muscleOf(x.name); (map.get(m) || map.set(m, []).get(m)).push(x); });
+    return ORDER.filter(m => map.has(m)).map(m => {
+      const list = map.get(m), seen = list.filter(x => x.diff != null);
+      // La moyenne compte aussi les exercices identiques (0 %), même s'ils ne sont pas listés.
+      return { id: m, list, gain: seen.length ? seen.reduce((s, x) => s + x.diff, 0) / seen.length : null };
+    });
+  }
+
+  function openProgress() {
+    screen('MES MUSCLES');
+    const all = muscles();
+    if (!all.length) { body.append(h('p', 'stats-empty', 'Tes exercices apparaîtront après ta première séance.')); return; }
+    body.append(h('p', 'stats-hint', 'Progression moyenne depuis le début du cycle. Touche un muscle.'));
+    const top = Math.max(.001, ...all.map(g => Math.abs(g.gain || 0)));
+    all.forEach(g => {
+      const row = btn('q-muscle', null, () => openMuscle(g.id));
+      const track = h('i', ''), fill = h('u', tone(g.gain));
+      fill.style.width = Math.round(Math.abs(g.gain || 0) / top * 100) + '%'; track.append(fill);
+      row.append(h('b', '', muscleName(g.id)), h('em', tone(g.gain), g.gain == null ? 'à venir' : pct(g.gain)), h('span', '', '›'), track);
+      body.append(row);
+    });
+  }
+
+  // Exercices d'un muscle, 6 par page.
+  function openMuscle(id, page = 0) {
+    const group = muscles().find(g => g.id === id);
+    if (!group) return openProgress();
+    screen(muscleName(id).toUpperCase(), openProgress);
+    body.append(h('p', 'stats-big ' + tone(group.gain), group.gain == null ? 'À venir' : pct(group.gain)));
+    const list = group.list.filter(x => x.diff !== 0).sort((a, b) => (a.diff == null) - (b.diff == null));
+    if (!list.length) { body.append(h('p', 'stats-empty', 'Aucun changement pour l’instant.')); return; }
+    const pages = Math.ceil(list.length / 6);
+    list.slice(page * 6, page * 6 + 6).forEach(x => {
+      const row = btn('q-row', null, () => openExercise(x, id, page));
+      row.append(h('b', '', name(x.name)), h('span', '', perf(x.last)), h('em', tone(x.diff), x.diff == null ? 'Pas encore comparable dans ce cycle' : pct(x.diff) + ' · ' + change(x)));
       body.append(row);
     });
     if (pages > 1) {
       const pager = h('div', 'q-pager');
-      const prev = btn('', '‹', () => openProgress(page - 1), 'Page précédente'), next = btn('', '›', () => openProgress(page + 1), 'Page suivante');
+      const prev = btn('', '‹', () => openMuscle(id, page - 1), 'Page précédente'), next = btn('', '›', () => openMuscle(id, page + 1), 'Page suivante');
       prev.disabled = !page; next.disabled = page === pages - 1;
       pager.append(prev, h('span', '', (page + 1) + ' / ' + pages), next); body.append(pager);
     }
   }
 
-  function openExercise(x, page) {
-    screen('EXERCICE', () => openProgress(page));
+  function openExercise(x, id, page) {
+    screen('EXERCICE', () => openMuscle(id, page));
     body.append(h('h3', '', name(x.name)), h('p', 'stats-big', perf(x.last)),
       h('p', 'stats-hint', 'Ta meilleure série à chaque séance' + (x.last.cycle ? ' de « ' + x.last.cycle + ' »' : '') + '. Le graphique montre la charge.'));
     if (x.points.length < 2) body.append(h('p', 'stats-empty', 'La courbe apparaît après 2 séances dans ce cycle.'));
