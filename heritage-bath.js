@@ -10,7 +10,7 @@
   const winter = k => Number(k.slice(0, 4)) - (Number(k.slice(5, 7)) < 7 ? 1 : 0);
   const title = y => 'HIVER ' + y + '-' + String((y + 1) % 100).padStart(2, '0');
   const now = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  const shade = t => t == null ? '#6f85a6' : t <= 10 ? '#eaf8ff' : t <= 11 ? '#bfe6ff' : t <= 12.5 ? '#86c8f5' : t <= 13 ? '#5aa6e0' : '#3d7fc0';
+  const shade = t => t == null ? '#6f85a6' : t <= 10 ? '#2463d6' : t <= 11 ? '#3b87e6' : t <= 12.5 ? '#68b0ee' : t <= 13 ? '#a9d8fa' : '#f2fbff';
 
   function all() {
     try { return (JSON.parse(localStorage.getItem('heritage-body-v1'))?.baths || []).filter(b => b && typeof b.date === 'string').sort((a, b) => a.date.localeCompare(b.date)); }
@@ -46,7 +46,7 @@
     pick.append(step('‹', at - 1, 'Hiver précédent'), h('strong', '', title(year)), step('›', at + 1, 'Hiver suivant'));
 
     const count = h('div', 'bath-count'); count.append(h('b', '', String(list.length)), h('span', '', list.length > 1 ? 'bains' : 'bain'));
-    const info = h('p', 'bath-info', list.length ? 'Plus le cristal est clair, plus l’eau était froide.' : 'Ton premier bain de l’hiver posera le premier cristal.');
+    const info = h('p', 'bath-info', list.length ? 'Plus le cristal est foncé, plus l’eau était froide.' : 'Ton premier bain de l’hiver posera le premier cristal.');
 
     // Au moins 20 emplacements ; la grille se resserre quand l'hiver se remplit.
     let cols = 4; while (Math.ceil(Math.max(20, list.length) / cols) > cols + 1) cols++;
