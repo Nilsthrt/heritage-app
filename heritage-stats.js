@@ -29,6 +29,7 @@
   }
 
   // Fourchette de répétitions prévue (« 3 × 10-12 · RIR 2 » → 10 à 12). Rien pour les durées et les séries fractionnées.
+  window.heritageReps = range;
   function range(target) {
     let text = String(target ?? '').split('·')[0];
     if (/\(|sec|\d\s*s\b/i.test(text)) return null;
@@ -46,9 +47,9 @@
         const plan = range(item.target);
         (item.sets?.length ? item.sets : [item]).forEach(set => {
           const value = num(set.load), reps = num(set.reps);
-          // Sous les répétitions prévues, la série ne compte pas ; au-dessus, elle compte comme le maximum prévu.
+          // Sous les répétitions prévues, la série ne compte pas ; au-dessus, chaque répétition compte.
           if (plan && reps < plan[0]) return;
-          const score = value * (1 + Math.min(reps, plan ? plan[1] : 15, 15) / 30);
+          const score = value * (1 + Math.min(reps, plan ? 30 : 15) / 30);
           if (value > 0 && reps > 0 && score > (best[item.name]?.score || 0)) best[item.name] = { value, reps, score };
         });
       });

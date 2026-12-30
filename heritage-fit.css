@@ -253,3 +253,6 @@ html body[data-view="training"] #dayPicker #days .preview-start{width:100%;min-h
 @media(max-height:700px){html body[data-view="training"] #dayPicker #days .day.preview-row{padding-top:6px!important;padding-bottom:6px!important}html body[data-view="training"] #dayPicker #days .preview-start{min-height:44px;margin-top:8px}}
 
 html body[data-view="training"].session-selected #exercises .exercise-slide .exercise-nav{margin-top:auto;padding-top:6px}
+
+/* Charge augmentée : la dernière fois, la fourchette de répétitions était dépassée. */
+html body[data-view] #exercises .entry-sets input.suggested.raised::placeholder{color:#3fcf72!important;-webkit-text-fill-color:#3fcf72!important;opacity:.85!important}
