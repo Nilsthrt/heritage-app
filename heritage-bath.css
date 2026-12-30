@@ -1,0 +1,22 @@
+#dashboard{position:relative}
+#openBath{display:none}
+html body[data-view="progression"] #openBath{display:flex;position:absolute;right:0;top:0;align-items:center;justify-content:center;width:40px;height:40px;min-height:0;margin:0;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:transparent;color:#9fdcff;font-size:19px;line-height:1}
+.body-screen.bath-screen{gap:8px}
+.bath-screen .bath-winter{display:flex;align-items:center;justify-content:center;gap:14px}
+.body-screen .bath-winter button{width:36px;height:30px;font-size:24px;color:#9fdcff}
+.bath-winter strong{font-size:12px;letter-spacing:.2em}
+.bath-count{display:flex;align-items:baseline;justify-content:center;gap:8px;line-height:1}
+.bath-count b{font-size:48px;font-weight:900}
+.bath-count span{font-size:16px;color:#9fdcff}
+.bath-screen p{margin:0;text-align:center;font-size:12px;color:#8ea3bf}
+.bath-screen .bath-info.is-picked{color:#f4f7fb;font-weight:800}
+.bath-grid{flex:1 1 0;min-height:0;width:100%;background:#07152c;border-radius:18px;padding:8px}
+.bath-grid text{font:700 11px var(--font-body,system-ui);fill:#f4f7fb}
+.bath-grid .bath-cell{cursor:pointer;outline:none}
+.bath-compare{background:#0a1730;border-radius:16px;padding:4px 12px}
+.bath-row{display:grid;grid-template-columns:1fr 68px 68px 46px;align-items:center;min-height:29px;font-size:12px;color:#aebdd0;border-top:1px solid rgba(255,255,255,.06)}
+.bath-row>*:not(:first-child){text-align:right;white-space:nowrap}
+.bath-row b{font-size:14px;color:#f4f7fb}
+.bath-row i{font-style:normal;font-size:11px;color:#9fdcff}
+.bath-th{border-top:0;font-size:9px;font-weight:800;letter-spacing:.06em;color:#8fa3bf}
+@media(max-height:700px){.bath-count b{font-size:32px}.bath-row{min-height:23px}}
