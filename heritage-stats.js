@@ -64,6 +64,7 @@
         if (p.cycle !== last.cycle) continue;
         // Plus de 3 semaines sans l'exercice, ou retour à une semaine précédente : un nouveau passage a commencé.
         if ((Date.parse(points[0].date) - Date.parse(p.date)) / 864e5 > 21 || p.week > points[0].week) break;
+        if (p.place !== last.place && p.place.startsWith('AUTRES')) continue;
         if (!last.place || !p.place || p.place === last.place) points.unshift(p);
       }
       const ref = points[0], diff = points.length < 2 ? null : last.score / ref.score - 1;
