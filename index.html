@@ -1225,7 +1225,8 @@ $('save').onclick=()=>{
   const sets=[...el.querySelectorAll('.entry-set-row')].map((row,index)=>({set:index+1,load:row._fields.load.value,reps:row._fields.reps.value,note:row._fields.note.value,done:row._fields.done.checked,extra:row._fields.extra||undefined,effort:row._fields.effort||undefined}));
   const filled=sets.filter(x=>x.load!==''||x.reps!==''||x.note!==''||x.done||x.extra||x.effort);
   const best=[...filled].reverse().find(x=>x.load!==''||x.reps!=='')||{};
-  return {name:el.ex[0],moved:el.planned!==i||undefined,comment:el._comment||undefined,load:best.load||'',reps:best.reps||'',note:'',done:filled.length>0&&filled.every(x=>x.done),sets:filled};
+  const program=programOf(selected),target=(program?el.ex[5]?.[phaseSelect.selectedIndex]:'')||el.ex[1]||undefined;
+  return {name:el.ex[0],target,moved:el.planned!==i||undefined,comment:el._comment||undefined,load:best.load||'',reps:best.reps||'',note:'',done:filled.length>0&&filled.every(x=>x.done),sets:filled};
  });
  if(!items.some(x=>x.sets.length)){alert('Saisis au moins une série avant de valider la séance.');return;}
  const entry={title:removeWeekdayLabels(DATA.p[selected][0])+(programOf(selected)?' · '+programOf(selected).name:''),date:todayISO(),phase:phaseSelect.value,items,notes:$('notes').value};
@@ -1853,7 +1854,7 @@ if ("serviceWorker" in navigator) {
 <script defer src="./heritage-session-text.js?v=1"></script>
 <script src="./heritage-scrub.js?v=1"></script>
 <script src="./heritage-muscles.js?v=11" defer></script>
-<script src="./heritage-stats.js?v=14" defer></script>
+<script src="./heritage-stats.js?v=15" defer></script>
 <script src="./heritage-bath.js?v=2" defer></script>
 <script src="./heritage-update.js?v=1" defer></script>
 <script src="./heritage-gym.js?v=10" defer></script>

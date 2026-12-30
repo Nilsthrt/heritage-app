@@ -28,15 +28,30 @@
     return parts.join(', ') || 'identique';
   }
 
+  // Fourchette de répétitions prévue (« 3 × 10-12 · RIR 2 » → 10 à 12). Rien pour les durées et les séries fractionnées.
+  function range(target) {
+    let text = String(target ?? '').split('·')[0];
+    if (/\(|sec|\d\s*s\b/i.test(text)) return null;
+    if (text.includes('×')) text = text.split('×')[1];
+    const found = /(\d+)(?:\s*[-–]\s*(\d+))?/.exec(text);
+    return found ? [Number(found[1]), Number(found[2] || found[1])] : null;
+  }
+
   // Meilleure série de chaque séance, par exercice ; départ = première fois dans ce passage du cycle (même salle).
   function exercises(all) {
     const map = new Map();
     all.forEach(s => {
       const best = {};
-      (s.items || []).filter(item => !item.moved).forEach(item => (item.sets?.length ? item.sets : [item]).forEach(set => {
-        const value = num(set.load), reps = num(set.reps), score = value * (1 + Math.min(reps, 15) / 30);
-        if (value > 0 && reps > 0 && score > (best[item.name]?.score || 0)) best[item.name] = { value, reps, score };
-      }));
+      (s.items || []).filter(item => !item.moved).forEach(item => {
+        const plan = range(item.target);
+        (item.sets?.length ? item.sets : [item]).forEach(set => {
+          const value = num(set.load), reps = num(set.reps);
+          // Sous les répétitions prévues, la série ne compte pas ; au-dessus, elle compte comme le maximum prévu.
+          if (plan && reps < plan[0]) return;
+          const score = value * (1 + Math.min(reps, plan ? plan[1] : 15, 15) / 30);
+          if (value > 0 && reps > 0 && score > (best[item.name]?.score || 0)) best[item.name] = { value, reps, score };
+        });
+      });
       const place = window.heritageGym?.placeKey(s) || '', cycle = cycleOf(s), week = weekOf(s);
       Object.entries(best).forEach(([n, set]) => (map.get(n) || map.set(n, []).get(n)).push({ date: s.date, place, cycle, week, ...set }));
     });
