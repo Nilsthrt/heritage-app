@@ -110,3 +110,9 @@ html body .warm-screen .warm-middle .warm-reset{border:0;color:#7f93af;font-size
 html body[data-view="training"].session-selected #exercises .exercise-progress{position:relative}
 html body[data-view="training"].session-selected #exercises .order-open{position:absolute;left:2px;top:0;min-height:22px;padding:0 10px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:transparent;color:#f4f7fb;font:inherit;font-size:10px;font-weight:800}
 html body[data-view="training"].session-selected #exercises .exercise-count{min-height:18px;line-height:18px}
+/* Calendrier : corriger la salle d'une séance enregistrée. */
+html body .month-picker-sheet .day-gym{min-height:36px;margin:0 0 12px;padding:0 12px;border:1px solid rgba(255,255,255,.2);border-radius:18px;background:transparent;color:#cfe0f5;font-size:12px;font-weight:700}
+.day-gym-form{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+.day-gym-form[hidden],.day-gym-form input[hidden]{display:none}
+html body .month-picker-sheet .day-gym-form input{width:100%;min-height:42px;box-sizing:border-box;padding:0 12px;font-size:16px}
+html body .month-picker-sheet .day-gym-ok{min-height:42px;border:0;border-radius:12px;background:#f4f7fb;color:#061329;font-weight:900;font-size:12px}

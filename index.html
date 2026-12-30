@@ -618,7 +618,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <link rel="stylesheet" href="./heritage-stats.css?v=9">
 <link rel="stylesheet" href="./heritage-bath.css?v=1">
 <link rel="stylesheet" href="./heritage-update.css?v=1">
-<link rel="stylesheet" href="./heritage-gym.css?v=10">
+<link rel="stylesheet" href="./heritage-gym.css?v=11">
 </head>
 <body data-view="home">
 <header class="brand-header"><img class="brand-banner" src="./heritage-banner.jpg?v=2" width="1500" height="500" alt="HÉRITAGE — Si tu n’as pas tout donné, c’est que tu n’as rien donné."></header>
@@ -988,7 +988,10 @@ function showWeekSuggestions(program,slides){
    const item=(s.items||[]).find(x=>x.name===name&&x.sets?.length&&!x.moved);if(!item)return;
    const week=String(s.title||'').split(' · ')[0].toUpperCase()===title?labels.indexOf(s.phase):-1;
    if(program.id!=='custom'&&week>now)return;
-   const key=gym?.placeKey(s)||'',place=!here||key===here?0:!key?1:2;
+   const key=gym?.placeKey(s)||'';
+   // Une « autre » salle (CGYM…) ne sert de référence qu'à elle-même.
+   if(key.startsWith('AUTRES')&&key!==here)return;
+   const place=!here||key===here?0:!key?1:2;
    const rank=[place,program.id!=='custom'&&week<0?1:0,program.id==='custom'?0:-week,age];
    if(!best||rank.some((v,k)=>v<best.rank[k]&&rank.slice(0,k).every((x,j)=>x===best.rank[j])))best={rank,item,s,week};
   });
@@ -1648,7 +1651,22 @@ function openMonthSessionPicker(key,date){
      const list=document.createElement('ul');sets.forEach((set,i)=>{const li=document.createElement('li');li.textContent='Série '+(i+1)+' : '+(set.load||'—')+' kg × '+(set.reps||'—')+' reps'+(window.heritageGym?.text(set)||'')+(set.done?' · Validée':'')+(set.note?' · '+set.note:'');const felt=window.heritageNotes?.effort(set.effort);if(felt)li.append(' ',felt);list.append(li);});exercise.append(list);card.append(exercise);
     });
    }
-   const summary=window.heritageEnd?.summary(session);if(summary){const line=document.createElement('p');line.className='month-day-history-meta';line.textContent=summary;card.append(line);}
+   // Corriger la salle d'une séance déjà enregistrée.
+   let refreshSummary=null;
+   if(type!=='running'){
+    const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;if(tag==='button')el.type='button';return el};
+    const named=()=>session.place==='AUTRES'?(session.placeNote||'Autre salle'):session.place==='SPORTFIT'?'SportFit':session.place==='BASIC-FIT'?'Basic-Fit':'non notée';
+    const open=make('button','day-gym');const paintOpen=()=>{open.textContent='✎ Salle : '+named()};paintOpen();
+    const form=make('div','day-gym-form');form.hidden=true;
+    const places=make('div','gym-places'),where=make('input'),ok=make('button','day-gym-ok','ENREGISTRER');
+    where.type='text';where.maxLength=60;where.placeholder='Nom de la salle';where.setAttribute('aria-label','Nom de la salle');
+    let place='';const paint=()=>{[...places.children].forEach(b=>{b.classList.toggle('is-on',b.textContent===place);b.setAttribute('aria-pressed',b.textContent===place)});where.hidden=place!=='AUTRES'};
+    ['BASIC-FIT','SPORTFIT','AUTRES'].forEach(p=>{const b=make('button','',p);b.onclick=()=>{place=p;paint()};places.append(b)});
+    open.onclick=()=>{form.hidden=!form.hidden;place=session.place||'';where.value=session.placeNote||'';paint()};
+    ok.onclick=()=>{if(!place)return;const before=[session.place,session.placeNote];session.place=place;session.placeNote=place==='AUTRES'?where.value.trim():'';if(!persist()){[session.place,session.placeNote]=before;return}form.hidden=true;paintOpen();refreshSummary?.()};
+    form.append(places,where,ok);heading.after(open,form);
+   }
+   const summary=window.heritageEnd?.summary(session);if(summary){const line=document.createElement('p');line.className='month-day-history-meta';line.textContent=summary;card.append(line);refreshSummary=()=>{line.textContent=window.heritageEnd.summary(session)};}
    if(session.phase){const phase=document.createElement('p');phase.className='month-day-history-meta';phase.textContent='Phase : '+session.phase;card.append(phase);}
    if(session.notes){const notes=document.createElement('p');notes.className='month-day-history-notes';notes.textContent='Notes : '+session.notes;card.append(notes);}
    detail.append(card);
@@ -1857,7 +1875,7 @@ if ("serviceWorker" in navigator) {
 <script defer src="./heritage-session-text.js?v=1"></script>
 <script src="./heritage-scrub.js?v=1"></script>
 <script src="./heritage-muscles.js?v=11" defer></script>
-<script src="./heritage-stats.js?v=15" defer></script>
+<script src="./heritage-stats.js?v=16" defer></script>
 <script src="./heritage-bath.js?v=2" defer></script>
 <script src="./heritage-update.js?v=1" defer></script>
 <script src="./heritage-gym.js?v=10" defer></script>
