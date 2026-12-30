@@ -95,8 +95,8 @@
   // Liste des exercices, 7 par page.
   function openProgress(page = 0) {
     screen('MES EXERCICES');
-    const list = exercises(sessions());
-    if (!list.length) { body.append(h('p', 'stats-empty', 'Tes exercices apparaîtront après ta première séance.')); return; }
+    const every = exercises(sessions()), list = every.filter(x => x.diff !== 0);
+    if (!list.length) { body.append(h('p', 'stats-empty', every.length ? 'Aucun changement pour l’instant.' : 'Tes exercices apparaîtront après ta première séance.')); return; }
     body.append(h('p', 'stats-hint', 'Ta meilleure série, comparée au début du même cycle. Touche un exercice.'));
     const pages = Math.ceil(list.length / 7);
     list.slice(page * 7, page * 7 + 7).forEach(x => {
@@ -206,7 +206,7 @@
       first.append(h('strong', p.tone, p.answer));
       if (p.total) {
         const bar = h('span', 'q-split'), legend = h('span', 'q-legend');
-        [[p.up, 'up', 'en hausse'], [p.same, 'same', p.same > 1 ? 'stables' : 'stable'], [p.down, 'down', 'en baisse']].forEach(([n, tone, text]) => {
+        [[p.up, 'up', 'en hausse'], [p.down, 'down', 'en baisse']].forEach(([n, tone, text]) => {
           if (n) { const part = h('i', tone); part.style.flex = n; bar.append(part); }
           legend.append(h('b', tone, n + ' ' + text));
         });
