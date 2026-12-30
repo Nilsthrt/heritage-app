@@ -134,3 +134,15 @@ html body[data-view="progression"][data-progress-tab="general"] #openBody{backgr
 .body-screen .q-row span.down{color:#ff6b76}
 .body-screen .form-chart~.q-row{padding-top:7px;padding-bottom:7px}
 #statsInline{margin-bottom:8px}
+
+.body-screen .q-muscle{display:grid;grid-template-columns:1fr auto 12px;align-items:center;gap:6px 10px;flex:none;padding:9px 14px;border-radius:14px;background:rgba(255,255,255,.06);text-align:left;letter-spacing:0}
+.body-screen .q-muscle b{font-size:14px}
+.body-screen .q-muscle em{font-style:normal;font-size:16px;font-weight:900;color:#8fa3bf}
+.body-screen .q-muscle span{color:#8fa3bf;text-align:right}
+.body-screen .q-muscle i{grid-column:1/-1;display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
+.body-screen .q-muscle u{display:block;height:100%;border-radius:3px;background:#8fa3bf}
+.body-screen .q-muscle u.up{background:#3fcf72}
+.body-screen .q-muscle u.down{background:#e63946}
+.body-screen .q-muscle em.up,.body-screen .stats-big.up{color:#3fcf72}
+.body-screen .q-muscle em.down,.body-screen .stats-big.down{color:#ff6b76}
+@media(max-height:700px){.body-screen .q-muscle{padding:5px 12px;gap:3px 10px}.body-screen .q-muscle i{height:3px}}

@@ -192,5 +192,5 @@
     box.append(row('Muscles', sets_.map(m => NAMES[m]).join(', ')), row('Durée estimée', clock(minutes).replace(/^(\d+) h (\d+)$/, '$1h$2').replace(/^(\d+) h$/, '$1h')));
     return box;
   }
-  window.heritageMuscles = { render, of, totals, preview, planned };
+  window.heritageMuscles = { names: NAMES, render, of, totals, preview, planned };
 })();
