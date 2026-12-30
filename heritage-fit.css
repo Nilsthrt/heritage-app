@@ -253,3 +253,4 @@ html body[data-view="training"] #dayPicker #days .preview-start{width:100%;min-h
 @media(max-height:700px){html body[data-view="training"] #dayPicker #days .day.preview-row{padding-top:6px!important;padding-bottom:6px!important}html body[data-view="training"] #dayPicker #days .preview-start{min-height:44px;margin-top:8px}}
 
 html body[data-view="training"].session-selected #exercises .exercise-slide .exercise-nav{margin-top:auto;padding-top:6px}
+html body[data-view="training"].session-selected #exercises .entry-sets input.was-effort:not([type="checkbox"]),html body[data-view] #exercises .entry-sets input.was-effort{border:2px solid var(--tone)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--tone) 35%,transparent)!important}
