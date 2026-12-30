@@ -107,20 +107,20 @@
       const list = map.get(m), seen = list.filter(x => x.diff != null);
       // La moyenne compte aussi les exercices identiques (0 %), même s'ils ne sont pas listés.
       return { id: m, list, gain: seen.length ? seen.reduce((s, x) => s + x.diff, 0) / seen.length : null };
-    });
+    }).filter(g => g.gain != null);
   }
 
   function openProgress() {
     screen('MES MUSCLES');
     const all = muscles();
-    if (!all.length) { body.append(h('p', 'stats-empty', 'Tes exercices apparaîtront après ta première séance.')); return; }
+    if (!all.length) { body.append(h('p', 'stats-empty', 'Il faut refaire un exercice dans le même cycle pour comparer.')); return; }
     body.append(h('p', 'stats-hint', 'Progression moyenne depuis le début du cycle. Touche un muscle.'));
     const top = Math.max(.001, ...all.map(g => Math.abs(g.gain || 0)));
     all.forEach(g => {
       const row = btn('q-muscle', null, () => openMuscle(g.id));
       const track = h('i', ''), fill = h('u', tone(g.gain));
       fill.style.width = Math.round(Math.abs(g.gain || 0) / top * 100) + '%'; track.append(fill);
-      row.append(h('b', '', muscleName(g.id)), h('em', tone(g.gain), g.gain == null ? 'à venir' : pct(g.gain)), h('span', '', '›'), track);
+      row.append(h('b', '', muscleName(g.id)), h('em', tone(g.gain), pct(g.gain)), h('span', '', '›'), track);
       body.append(row);
     });
   }
@@ -130,13 +130,13 @@
     const group = muscles().find(g => g.id === id);
     if (!group) return openProgress();
     screen(muscleName(id).toUpperCase(), openProgress);
-    body.append(h('p', 'stats-big ' + tone(group.gain), group.gain == null ? 'À venir' : pct(group.gain)));
-    const list = group.list.filter(x => x.diff !== 0).sort((a, b) => (a.diff == null) - (b.diff == null));
+    body.append(h('p', 'stats-big ' + tone(group.gain), pct(group.gain)));
+    const list = group.list.filter(x => x.diff != null && x.diff !== 0);
     if (!list.length) { body.append(h('p', 'stats-empty', 'Aucun changement pour l’instant.')); return; }
     const pages = Math.ceil(list.length / 6);
     list.slice(page * 6, page * 6 + 6).forEach(x => {
       const row = btn('q-row', null, () => openExercise(x, id, page));
-      row.append(h('b', '', name(x.name)), h('span', '', perf(x.last)), h('em', tone(x.diff), x.diff == null ? 'Pas encore comparable dans ce cycle' : pct(x.diff) + ' · ' + change(x)));
+      row.append(h('b', '', name(x.name)), h('span', '', perf(x.last)), h('em', tone(x.diff), pct(x.diff) + ' · ' + change(x)));
       body.append(row);
     });
     if (pages > 1) {
