@@ -62,7 +62,7 @@
     ['Progression', 'Toutes les séries passent avec au moins le RIR visé : +1 à 2,5 kg (haut) ou +2,5 à 5 kg (bas). Sinon, garder.'],
     ['Tempo', '1er chiffre : retour (on retient) · 2e : pause en étirement · 3e : effort (X = explosif).'],
     ['Cardio', 'Vélo Z2 : 25 min vendredi après la séance, 20 min samedi. Pas de mollets.'],
-    ['Confort', 'Gêne sous la clavicule : haltères ou variante sans douleur. Gain de temps : enchaîner deux isolations de muscles différents.']
+    ['Confort', 'Gain de temps : enchaîner deux isolations de muscles différents.']
   ];
   const START = ['Charges de départ', 'Tirées de tes carnets. Ajuste dès la 1re série selon le RIR.'];
   const BLOCKS = {
