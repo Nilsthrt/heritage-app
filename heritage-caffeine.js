@@ -21,6 +21,14 @@
       const c = entry.caffeine || { pre: entry.preworkout };
       noted = true; total.cafe += Number(c.cafe) || 0; total.monster += Number(c.monster) || 0; total.pre += c.pre ? 1 : 0;
     });
+    // Séance démarrée mais pas encore validée : ce qui a été coché compte tout de suite.
+    const open = { cafe: 0, monster: 0, pre: 0 };
+    Object.values(read('heritage-session-meta-v1', {})).forEach(m => {
+      if (!m || !m.at || iso(new Date(m.at)) !== key) return;
+      const c = m.caffeine || { pre: m.preworkout };
+      open.cafe = Math.max(open.cafe, Number(c.cafe) || 0); open.monster = Math.max(open.monster, Number(c.monster) || 0); open.pre = Math.max(open.pre, c.pre ? 1 : 0);
+    });
+    DRINKS.forEach(([id]) => { total[id] += open[id]; if (open[id]) noted = true; });
     const extra = read(KEY, {})[key];
     if (extra) { noted = true; DRINKS.forEach(([id]) => { total[id] = Math.max(0, total[id] + (Number(extra[id]) || 0)); }); }
     total.mg = DRINKS.reduce((sum, [id, , mg]) => sum + total[id] * mg, 0);
