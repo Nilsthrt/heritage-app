@@ -48,4 +48,6 @@ html body[data-view="progression"] #openCaffeine{display:flex;position:absolute;
 .caf-drinks{gap:4px}
 .body-screen .caf-drinks .caf-drink{padding-top:3px;padding-bottom:3px}
 .body-screen .caf-drinks .caf-drink button{height:34px}
-@media(max-height:700px){.body-screen .caf-drinks .caf-drink button,.body-screen .caf-drink input{height:28px}.caf-drinks .caf-drink small{display:none}.caf-streak{display:none}}
+@media(max-height:700px){.body-screen .caf-drinks .caf-drink button,.body-screen .caf-drink input{height:28px}.caf-drinks .caf-drink small{font-size:9px}.caf-drinks .caf-drink>span{line-height:1.15;font-size:13px}.caf-streak{display:none}}
+.caf-drink small i{font-style:normal;font-weight:800;color:#f4f7fb}
+.caf-drink small.is-late i{color:#f0a43a}

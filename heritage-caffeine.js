@@ -54,6 +54,11 @@
     clearTimeout(pouring); pouring = mg ? setTimeout(() => { pouring = 0; render(); }, 1400) : 0; render();
   }
 
+  // Heure limite pour un coucher à 22 h 30 (Gardiner 2023 : café 8,8 h avant, pre-workout 13,2 h ;
+  // Monster interpolé entre les deux ; pas de limite mesurée pour une tasse de thé).
+  const CUTOFF = { cafe: 13 * 60 + 40, monster: 11 * 60 + 30, pre: 9 * 60 + 20 };
+  const clock = m => Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0');
+
   const tone = mg => mg > LIMIT ? '#e63946' : '#9a5f30';
   // La tasse contient 500 mg : le trait des 400 reste visible, au-delà de 500 elle déborde.
   const FULL = 500;
@@ -159,7 +164,10 @@
       series.append(h('span', '', 'Série en cours'), h('b', '', run + (run > 1 ? ' jours' : ' jour') + ' sous le trait'));
       const list = h('div', 'caf-drinks');
       DRINKS.forEach(([id, label, mg]) => {
-        const row = h('div', 'caf-drink'), name = h('span', '', label); name.append(h('small', '', '≈ ' + mg + ' mg'));
+        const row = h('div', 'caf-drink'), name = h('span', '', label); const now = new Date(), late = cursor === today() && now.getHours() * 60 + now.getMinutes() > CUTOFF[id];
+        const info = h('small', late ? 'is-late' : '', '≈ ' + mg + ' mg · ');
+        info.append(h('i', '', CUTOFF[id] ? 'avant ' + clock(CUTOFF[id]) : 'sans heure limite'));
+        name.append(info);
         const minus = btn('', '−', () => change(cursor, id, -1), 'Retirer : ' + label); minus.disabled = !d[id];
         row.append(name, minus, h('b', '', String(d[id])), btn('', '+', () => change(cursor, id, 1), 'Ajouter : ' + label));
         list.append(row);
@@ -185,7 +193,7 @@
       });
       parts.push(score, grid, h('p', 'caf-state', 'Touche une tasse pour voir ou corriger le jour.'));
     }
-    parts.push(h('p', 'caf-foot', 'Quantités estimées : elles varient selon les marques et les doses.'));
+    parts.push(h('p', 'caf-foot', view === 'day' ? 'Heures limites pour un coucher à 22 h 30. Repères moyens, doses estimées.' : 'Quantités estimées : elles varient selon les marques et les doses.'));
     root.replaceChildren(...parts);
   }
 
