@@ -32,32 +32,65 @@
     const all = read(KEY, {}), extra = all[key] || {};
     extra[id] = (extra[id] || 0) + step; all[key] = extra;
     try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { return; }
-    window.dispatchEvent(new Event('heritage-saved')); render();
+    window.dispatchEvent(new Event('heritage-saved'));
+    clearTimeout(pouring); pouring = step > 0 ? setTimeout(() => { pouring = 0; render(); }, 1400) : 0; render();
   }
 
-  const tone = mg => mg > LIMIT ? '#ff6b57' : mg > 300 ? '#f0a43a' : '#c98a55';
-  let cups = 0;
-  // Tasse remplie à hauteur de la dose ; elle déborde au-delà du repère.
-  function cup(mg, cls, steam) {
-    const svg = document.createElementNS(NS, 'svg'), id = 'cup' + (++cups), ratio = Math.min(1, mg / LIMIT);
-    svg.setAttribute('viewBox', '0 0 120 130'); svg.setAttribute('class', cls); svg.setAttribute('aria-hidden', 'true');
-    const clip = s(s(svg, 'defs', {}), 'clipPath', { id });
-    const shape = 'M14 40H92L86 108Q84 122 70 122H36Q22 122 20 108Z';
+  const tone = mg => mg > LIMIT ? '#e63946' : '#9a5f30';
+  // La tasse contient 500 mg : le trait des 400 reste visible, au-delà de 500 elle déborde.
+  const FULL = 500;
+  const level = (mg, bottom, height) => bottom - height * Math.min(1, mg / FULL);
+  function fill(svg, shape, mg, bottom, height, width) {
+    const id = 'cup' + (++cups), clip = s(s(svg, 'defs', {}), 'clipPath', { id });
     s(clip, 'path', { d: shape });
-    if (steam && mg) [34, 53, 72].forEach((x, i) => s(svg, 'path', { class: 'caf-steam', d: `M${x} 30q-8 -8 0 -15t0 -13`, style: `animation-delay:${i * .5}s` }));
-    s(svg, 'path', { d: 'M90 56h8q14 0 14 15t-20 22', fill: 'none', stroke: 'rgba(255,255,255,.3)', 'stroke-width': 6, 'stroke-linecap': 'round' });
-    if (ratio) {
-      const top = 122 - 82 * ratio, liquid = s(svg, 'g', { 'clip-path': `url(#${id})` });
-      s(liquid, 'rect', { x: 0, y: top, width: 120, height: 130 - top, fill: tone(mg) });
-      s(liquid, 'rect', { x: 0, y: top, width: 120, height: 5, fill: '#f3dcc0', opacity: .85 });
-    }
-    s(svg, 'path', { d: shape, fill: 'none', stroke: mg > LIMIT ? '#ff6b57' : 'rgba(255,255,255,.55)', 'stroke-width': 4, 'stroke-linejoin': 'round' });
-    if (mg > LIMIT) s(svg, 'path', { d: 'M20 42q-7 12 -2 22M86 42q7 10 3 18', fill: 'none', stroke: tone(mg), 'stroke-width': 5, 'stroke-linecap': 'round' });
+    if (!mg) return;
+    const top = level(mg, bottom, height), liquid = s(svg, 'g', { 'clip-path': `url(#${id})` });
+    s(liquid, 'rect', { x: 0, y: top, width, height: bottom + 20 - top, fill: tone(mg) });
+    s(liquid, 'rect', { x: 0, y: top, width, height: height / 11, fill: mg > LIMIT ? '#ff8b93' : '#d9a066' });
+  }
+  let cups = 0;
+  const svgRoot = (box, cls) => { const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', box); svg.setAttribute('class', cls); svg.setAttribute('aria-hidden', 'true'); return svg; };
+  // Petite tasse des vues semaine et mois.
+  function cup(mg, cls) {
+    const svg = svgRoot('0 0 120 120', cls), shape = 'M14 20H92L84 100Q82 112 68 112H38Q24 112 22 100Z';
+    fill(svg, shape, mg, 112, 92, 120);
+    s(svg, 'path', { d: 'M90 40h8q14 0 14 15t-22 24', fill: 'none', stroke: 'rgba(255,255,255,.35)', 'stroke-width': 6, 'stroke-linecap': 'round' });
+    s(svg, 'path', { d: shape, fill: 'none', stroke: mg > LIMIT ? '#e63946' : 'rgba(255,255,255,.65)', 'stroke-width': 5, 'stroke-linejoin': 'round' });
+    s(svg, 'path', { d: `M12 ${level(LIMIT, 112, 92)}H96`, stroke: mg > LIMIT ? '#ffffff' : '#e63946', 'stroke-width': 4, 'stroke-dasharray': '9 7' });
     return svg;
   }
+  // Machine à espresso : le café coule à chaque prise ajoutée.
+  function machine(mg, pouring) {
+    const svg = svgRoot('0 0 320 326', 'caf-machine'), line = { fill: 'none', stroke: '#f4f7fb', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+    const path = d => s(svg, 'path', { d, ...line });
+    s(svg, 'rect', { x: 50, y: 6, width: 220, height: 70, rx: 16, ...line });
+    s(svg, 'circle', { cx: 90, cy: 41, r: 14, ...line });
+    const angle = (-120 + 240 * Math.min(1, mg / FULL)) * Math.PI / 180;
+    path(`M90 41l${(10 * Math.sin(angle)).toFixed(1)} ${(-10 * Math.cos(angle)).toFixed(1)}`);
+    ['#1f5fd0', '#f4f7fb', '#e63946'].forEach((color, i) => s(svg, 'circle', { cx: 140 + i * 20, cy: 41, r: 5, fill: color }));
+    path('M122 76h76v18q0 14-16 14h-44q-16 0-16-14zM198 88h62M148 108v13M172 108v13');
+    const shape = 'M92 172H228L216 290Q214 304 196 304H124Q106 304 104 290Z';
+    fill(svg, shape, mg, 304, 128, 320);
+    if (pouring) [148, 172].forEach(x => s(svg, 'path', { class: 'caf-pour', d: `M${x} 126V${Math.max(176, level(mg, 304, 128))}`, fill: 'none', stroke: '#d9a066', 'stroke-width': 5, 'stroke-linecap': 'round' }));
+    else if (mg) [138, 160, 182].forEach((x, i) => s(svg, 'path', { class: 'caf-steam', d: `M${x} 165q-8 -8 0 -15t0 -13`, style: `animation-delay:${i * .5}s` }));
+    path(shape); path('M226 194q34-2 32 24t-38 30M40 316H280');
+    const y = level(LIMIT, 304, 128);
+    s(svg, 'path', { d: `M80 ${y}H232`, stroke: mg > LIMIT ? '#ffffff' : '#e63946', 'stroke-width': 3.5, 'stroke-dasharray': '10 7' });
+    const label = (dy, size, text) => { s(svg, 'text', { x: 74, y: y + dy, 'text-anchor': 'end', fill: '#e63946', 'font-size': size, 'font-weight': 900 }).textContent = text; };
+    label(0, 15, 'MAX'); label(16, 13, '400 mg');
+    if (mg > FULL) path('M93 176q-10 18-3 44M227 176q8 12 4 26'), svg.lastChild.setAttribute('stroke', '#e63946');
+    return svg;
+  }
+  const mood = mg => !mg ? 'La machine attend' : mg > LIMIT ? 'Ça déborde du trait !' : mg > 320 ? 'Au ras du trait' : mg > 160 ? 'Double espresso bien tiré' : 'Petit café tranquille';
+  // Jours notés d'affilée sous le trait, en remontant depuis aujourd'hui.
+  function streak() {
+    let count = 0;
+    for (let i = 0; i < 366; i++) { const d = day(add(today(), -i)); if (!d.noted) continue; if (d.mg > LIMIT) break; count++; }
+    return count;
+  }
 
-  let root = null, view = 'day', cursor = today();
-  function close() { root?.remove(); root = null; }
+  let root = null, view = 'day', cursor = today(), pouring = 0;
+  function close() { clearTimeout(pouring); pouring = 0; root?.remove(); root = null; }
   function open() {
     close(); view = 'day'; cursor = today();
     root = h('section', 'body-screen caf-screen'); root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Caféine');
@@ -93,9 +126,12 @@
 
     if (view === 'day') {
       const d = day(cursor), big = h('div', 'caf-hero');
-      big.append(cup(d.mg, 'caf-cup', true));
+      big.append(machine(d.mg, !!pouring));
       const figure = h('p', 'caf-mg'); figure.append(h('b', '', String(d.mg)), h('span', '', ' mg'));
-      const left = h('p', 'caf-state' + (d.mg > LIMIT ? ' is-over' : ''), !d.mg ? 'Rien de noté' : d.mg > LIMIT ? '+' + (d.mg - LIMIT) + ' mg au-dessus du repère' : 'Encore ' + (LIMIT - d.mg) + ' mg avant le repère de ' + LIMIT);
+      const status = h('p', 'caf-mood' + (d.mg > LIMIT ? ' is-over' : ''), mood(d.mg));
+      const left = h('p', 'caf-state', d.mg > LIMIT ? '+' + (d.mg - LIMIT) + ' mg au-dessus du trait' : 'Encore ' + (LIMIT - d.mg) + ' mg avant le trait');
+      const run = streak(), series = h('div', 'caf-streak');
+      series.append(h('span', '', 'Série en cours'), h('b', '', run + (run > 1 ? ' jours' : ' jour') + ' sous le trait'));
       const list = h('div', 'caf-drinks');
       DRINKS.forEach(([id, label, mg]) => {
         const row = h('div', 'caf-drink'), name = h('span', '', label); name.append(h('small', '', '≈ ' + mg + ' mg'));
@@ -103,12 +139,12 @@
         row.append(name, minus, h('b', '', String(d[id])), btn('', '+', () => change(cursor, id, 1), 'Ajouter : ' + label));
         list.append(row);
       });
-      parts.push(big, figure, left, list);
+      parts.push(figure, big, status, left, series, list);
     } else {
       const noted = keys.filter(k => k <= today()).map(k => day(k)).filter(d => d.noted);
       const total = noted.reduce((sum, d) => sum + d.mg, 0), under = noted.filter(d => d.mg <= LIMIT).length;
       const score = h('div', 'caf-score');
-      [[noted.length ? Math.round(total / noted.length) + ' mg' : '–', 'par jour noté'], [noted.length ? under + '/' + noted.length : '–', 'jours sous 400 mg'], [String(noted.reduce((n, d) => n + d.cafe, 0)), 'cafés'], [String(noted.reduce((n, d) => n + d.monster, 0)), 'Monster']].forEach(([value, label]) => {
+      [[noted.length ? Math.round(total / noted.length) + ' mg' : '–', 'par jour noté'], [noted.length ? under + '/' + noted.length : '–', 'jours sous le trait'], [String(noted.reduce((n, d) => n + d.cafe, 0)), 'cafés'], [String(noted.reduce((n, d) => n + d.monster, 0)), 'Monster']].forEach(([value, label]) => {
         const box = h('div'); box.append(h('b', '', value), h('span', '', label)); score.append(box);
       });
       const grid = h('div', view === 'week' ? 'caf-week' : 'caf-month');
@@ -117,7 +153,7 @@
         const d = k <= today() ? day(k) : { mg: 0 };
         const cell = btn('caf-cell' + (k === today() ? ' is-today' : ''), null, () => { view = 'day'; cursor = k; render(); }, fmt(k, { day: 'numeric', month: 'long' }) + ' : ' + d.mg + ' mg');
         cell.disabled = k > today();
-        cell.append(h('small', '', view === 'week' ? fmt(k, { weekday: 'short' }).replace('.', '') : String(at(k).getDate())), cup(d.mg, 'caf-mini', false));
+        cell.append(h('small', '', view === 'week' ? fmt(k, { weekday: 'short' }).replace('.', '') : String(at(k).getDate())), cup(d.mg, 'caf-mini'));
         if (view === 'week') cell.append(h('b', '', d.noted ? d.mg + ' mg' : '–'));
         grid.append(cell);
       });
