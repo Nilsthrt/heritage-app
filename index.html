@@ -622,6 +622,15 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <link rel="stylesheet" href="./heritage-caffeine.css?v=4">
 <link rel="stylesheet" href="./heritage-update.css?v=1">
 <link rel="stylesheet" href="./heritage-gym.css?v=11">
+<style>
+/* iPhone, app installée : après un rechargement, iOS retire parfois la hauteur de la barre d'état (bug WebKit 301108).
+   lvh garde la vraie hauteur de l'écran ; quand iOS va bien, ces règles ne changent rien. */
+@media (display-mode: standalone) and (orientation: portrait){
+ html{min-height:min(100lvh, calc(100% + env(safe-area-inset-top)))!important}
+ html:root body[data-view="home"]{height:100lvh!important;min-height:100lvh!important}
+ html:root body[data-view="home"] main{min-height:calc(100lvh - 76px - env(safe-area-inset-bottom))!important}
+}
+</style>
 </head>
 <body data-view="home">
 <header class="brand-header"><img class="brand-banner" src="./heritage-banner.jpg?v=2" width="1500" height="500" alt="HÉRITAGE — Si tu n’as pas tout donné, c’est que tu n’as rien donné."></header>
