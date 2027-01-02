@@ -1,0 +1,13 @@
+#openRun{display:none}
+html body[data-view="progression"] #openRun{display:flex;position:absolute;right:48px;top:0;align-items:center;justify-content:center;width:40px;height:40px;min-height:0;margin:0;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:transparent;color:#f4f7fb}
+html body[data-view="progression"] #dashboard #openCaffeine{right:96px}
+.run-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.run-trio .bath-card{margin:0;padding:10px 6px}
+html body .run-trio input{width:100%;min-width:0;min-height:0;height:38px;margin:0;padding:0;border:0;border-radius:10px;background:rgba(255,255,255,.07);color:#f4f7fb;font-size:22px;font-weight:900;text-align:center}
+html body .run-trio input[readonly]{background:transparent;color:#68b0ee}
+.run-trio small{font-size:10px;color:#8ea3bf}
+.body-screen.bath-screen .run-garmin{min-height:34px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:transparent;color:#aebdd0;font-size:12px;font-weight:800}
+.body-screen.bath-screen.is-form>.run-garmin{margin-top:auto}
+.body-screen.bath-screen.run-log.is-form>.run-garmin~.bath-remove{margin-top:0;min-height:26px}
+.body-screen.bath-screen.run-log.is-form>.body-primary{margin-top:0}
+@media(max-height:700px){.run-trio .bath-card{padding:5px}html body .run-trio input{height:30px;font-size:18px}.body-screen.bath-screen .run-garmin{min-height:28px}.body-screen.bath-screen.run-log{gap:4px}}
