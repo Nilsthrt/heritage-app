@@ -827,7 +827,9 @@ function renderDays(){
 
 function numericValue(v){const n=parseFloat(String(v??'').replace(',','.').replace(/[^0-9.,-]/g,''));return Number.isFinite(n)?n:NaN}
 function targetRepMax(v){const s=String(v??'');const range=s.match(/(\d+)\s*[-–à]\s*(\d+)/i);if(range)return Number(range[2]);const one=s.match(/\d+/);return one?Number(one[0]):NaN}
-function exerciseHistory(name,all){return history.flatMap(s=>(s.items||[]).filter(x=>x.name===name&&(all||!x.moved)).flatMap(x=>Array.isArray(x.sets)&&x.sets.length?x.sets.map((set,i)=>({date:s.date,load:numericValue(set.load),reps:numericValue(set.reps),done:!!set.done,set:i+1})): [{date:s.date,load:numericValue(x.load),reps:numericValue(x.reps),done:!!x.done}])).filter(x=>Number.isFinite(x.load)).sort((a,b)=>a.date.localeCompare(b.date))}
+// Une séance deload est allégée exprès : elle ne compte ni dans la progression ni dans les charges en grisé.
+function isDeload(s){return /deload/i.test(s?.title||'')}
+function exerciseHistory(name,all){return history.filter(s=>!isDeload(s)).flatMap(s=>(s.items||[]).filter(x=>x.name===name&&(all||!x.moved)).flatMap(x=>Array.isArray(x.sets)&&x.sets.length?x.sets.map((set,i)=>({date:s.date,load:numericValue(set.load),reps:numericValue(set.reps),done:!!set.done,set:i+1})): [{date:s.date,load:numericValue(x.load),reps:numericValue(x.reps),done:!!x.done}])).filter(x=>Number.isFinite(x.load)).sort((a,b)=>a.date.localeCompare(b.date))}
 function progressionAdvice(ex){
  const entries=exerciseHistory(ex[0]);if(!entries.length)return 'Saisis une charge pour démarrer ton suivi.';
  const last=entries[entries.length-1],best=Math.max(...entries.map(x=>x.load)),maxReps=targetRepMax(ex[1]);
@@ -992,7 +994,7 @@ window.addEventListener('pagehide',saveWorkoutDraft);
 function showWeekSuggestions(program,slides){
  const gym=window.heritageGym,labels=weekLabels(program),title=removeWeekdayLabels(DATA.p[selected][0]).toUpperCase();
  const now=labels.indexOf(phaseSelect.value),here=gym?.placeKey(gym.meta(selected))||'';
- const past=history.filter(s=>s.kind!=='running').map((s,order)=>({s,order})).sort((a,b)=>String(b.s.date).localeCompare(String(a.s.date))||b.order-a.order);
+ const past=history.filter(s=>s.kind!=='running'&&!isDeload(s)&&!/deload/i.test(title)).map((s,order)=>({s,order})).sort((a,b)=>String(b.s.date).localeCompare(String(a.s.date))||b.order-a.order);
  slides.forEach((slide,i)=>{
   const name=slide.ex[0];
   let best=null;
@@ -1849,7 +1851,7 @@ if ("serviceWorker" in navigator) {
 <script defer src="./heritage-session-text.js?v=1"></script>
 <script src="./heritage-scrub.js?v=1"></script>
 <script src="./heritage-muscles.js?v=11" defer></script>
-<script src="./heritage-stats.js?v=16" defer></script>
+<script src="./heritage-stats.js?v=17" defer></script>
 <script src="./heritage-bath.js?v=4" defer></script>
 <script src="./heritage-runlog.js?v=1" defer></script>
 <script src="./heritage-caffeine.js?v=5" defer></script>
