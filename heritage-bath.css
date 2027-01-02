@@ -48,3 +48,5 @@ html body .bath-when input{width:84px;min-width:0;min-height:0;height:34px;margi
 .body-screen.bath-screen.is-form>.body-primary{margin-top:auto;flex:0 0 48px;height:48px;min-height:48px;border-radius:14px;font-size:14px}
 .body-screen.bath-screen.is-form>*{flex-shrink:0}
 @media(max-height:700px){.body-screen.bath-screen.is-form{gap:5px}.bath-card{padding:6px 10px}.bath-card b{font-size:28px}.body-screen .bath-card button{height:30px}.body-screen .bath-sky button{height:44px}.bath-gain{min-height:21px}.bath-gains{padding:6px 14px}.bath-tip{padding:6px 12px}}
+.body-screen.bath-screen .bath-remove{margin-top:auto;min-height:32px;padding:0;border:0;background:transparent;color:#8ea3bf;font-size:12px;text-decoration:underline}
+.body-screen.bath-screen.is-form>.bath-remove+.body-primary{margin-top:0}

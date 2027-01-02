@@ -120,9 +120,15 @@
         const bath = { date: key, temp: value.temp, min: value.min, time: value.time, sky: value.sky, night: value.night };
         data.weights ||= []; data.measures ||= []; data.baths = [...(data.baths || []).filter(b => b.date !== key), bath].sort((a, b) => a.date.localeCompare(b.date));
         try { localStorage.setItem('heritage-body-v1', JSON.stringify(data)); } catch (e) { alert('Impossible d’enregistrer le bain sur cet appareil.'); return; }
-        window.dispatchEvent(new Event('heritage-saved')); year = winter(key); root.classList.remove('is-form'); render();
+        window.dispatchEvent(new Event('heritage-saved')); window.dispatchEvent(new Event('heritage-bath')); year = winter(key); root.classList.remove('is-form'); render();
       });
-      root.replaceChildren(head, day, duo, when, sky, tip, gains, save);
+      const remove = value.saved ? btn('bath-remove', 'Supprimer ce bain', () => {
+        if (!confirm('Supprimer le bain du ' + date(key) + ' ?')) return;
+        const data = read('heritage-body-v1', {}); data.baths = (data.baths || []).filter(b => b.date !== key);
+        try { localStorage.setItem('heritage-body-v1', JSON.stringify(data)); } catch (e) { alert('Impossible de supprimer le bain sur cet appareil.'); return; }
+        window.dispatchEvent(new Event('heritage-saved')); window.dispatchEvent(new Event('heritage-bath')); root.classList.remove('is-form'); render();
+      }) : '';
+      root.replaceChildren(head, day, duo, when, sky, tip, gains, remove, save);
     };
     paint();
   }
