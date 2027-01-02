@@ -20,3 +20,31 @@ html body[data-view="progression"] #openBath{display:flex;position:absolute;righ
 .bath-row i{font-style:normal;font-size:11px;color:#9fdcff}
 .bath-th{border-top:0;font-size:9px;font-weight:800;letter-spacing:.06em;color:#8fa3bf}
 @media(max-height:700px){.bath-count b{font-size:32px}.bath-row{min-height:23px}}
+.body-screen .bath-screen .body-head .bath-add,.body-screen.bath-screen .bath-add{width:40px;height:40px;min-height:0;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:50%;background:transparent;color:#f4f7fb;font-size:24px;font-weight:500;line-height:1;justify-self:end}
+.bath-duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bath-card,.bath-gains,.bath-tip{background:#0a1730;border-radius:16px}
+.bath-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px}
+.bath-card>span,.bath-when span,.bath-label{font-size:9px;font-weight:800;letter-spacing:.14em;color:#8fa3bf}
+.bath-card b{font-size:36px;font-weight:900;line-height:1.1}
+.bath-card b small{font-size:13px;color:#8ea3bf}
+.bath-card div{display:flex;gap:8px;width:100%}
+.body-screen .bath-card button{flex:1;height:36px;min-height:0;padding:0;border:0;border-radius:11px;background:rgba(255,255,255,.09);color:#f4f7fb;font-size:22px}
+.bath-when{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bath-when label{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#0a1730;border-radius:14px;padding:0 10px 0 12px;height:44px;margin:0}
+html body .bath-when input{width:84px;min-width:0;min-height:0;height:34px;margin:0;padding:0;border:0;background:transparent;color:#f4f7fb;font-size:16px;font-weight:800;text-align:right;color-scheme:dark;-webkit-appearance:none;appearance:none}
+.body-screen .bath-screen button svg,.bath-night svg,.bath-sky svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.body-screen .bath-night{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;min-height:0;border:0;border-radius:14px;background:#0a1730;color:#8ea3bf;font-size:13px;font-weight:800}
+.bath-sky{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.body-screen .bath-sky button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:52px;min-height:0;padding:0;border:0;border-radius:14px;background:#0a1730;color:#8ea3bf;font-size:9px;font-weight:800}
+.body-screen .bath-sky button.is-on,.body-screen .bath-night.is-on{background:#f4f7fb;color:#061329}
+.bath-tip{padding:10px 14px;border-left:3px solid #1f5fd0}
+.bath-tip.is-warn{border-left-color:#f0a43a}.bath-tip.is-ok{border-left-color:#4ade80}
+.bath-tip b{font-size:15px}
+.bath-screen .bath-tip p,.bath-screen .bath-gains p{text-align:left;font-size:11px;margin-top:2px}
+.bath-gains{padding:10px 14px}
+.bath-gain{display:grid;grid-template-columns:1fr 66px 92px;align-items:center;gap:8px;min-height:26px;font-size:12px;font-weight:800}
+.bath-gain i{display:flex;gap:3px}.bath-gain u{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.1)}.bath-gain u.is-on{background:#68b0ee}
+.bath-gain em{font-style:normal;font-weight:500;font-size:10px;color:#9fdcff;text-align:right}
+.body-screen.bath-screen.is-form>.body-primary{margin-top:auto;flex:0 0 48px;height:48px;min-height:48px;border-radius:14px;font-size:14px}
+.body-screen.bath-screen.is-form>*{flex-shrink:0}
+@media(max-height:700px){.body-screen.bath-screen.is-form{gap:5px}.bath-card{padding:6px 10px}.bath-card b{font-size:28px}.body-screen .bath-card button{height:30px}.body-screen .bath-sky button{height:44px}.bath-gain{min-height:21px}.bath-gains{padding:6px 14px}.bath-tip{padding:6px 12px}}

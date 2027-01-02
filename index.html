@@ -616,7 +616,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <link rel="stylesheet" href="./heritage-plan.css?v=2">
 <link rel="stylesheet" href="./heritage-custom.css?v=8">
 <link rel="stylesheet" href="./heritage-stats.css?v=9">
-<link rel="stylesheet" href="./heritage-bath.css?v=1">
+<link rel="stylesheet" href="./heritage-bath.css?v=2">
 <link rel="stylesheet" href="./heritage-caffeine.css?v=4">
 <link rel="stylesheet" href="./heritage-update.css?v=1">
 <link rel="stylesheet" href="./heritage-gym.css?v=11">
@@ -1445,8 +1445,8 @@ function saveMonthAssignment(key,value){
 function bodyStore(){try{const d=JSON.parse(localStorage.getItem('heritage-body-v1'));return {weights:d?.weights||[],measures:d?.measures||[],baths:d?.baths||[]}}catch(e){return {weights:[],measures:[],baths:[]}}}
 const findBath=key=>bodyStore().baths.find(b=>b.date===key);
 function saveBath(key,bath){
- const data=bodyStore();data.baths=data.baths.filter(b=>b.date!==key);
- if(bath)data.baths.push({date:key,...bath});
+ const data=bodyStore(),before=data.baths.find(b=>b.date===key);data.baths=data.baths.filter(b=>b.date!==key);
+ if(bath)data.baths.push({...before,date:key,...bath});
  data.baths.sort((a,b)=>a.date.localeCompare(b.date));
  try{localStorage.setItem('heritage-body-v1',JSON.stringify(data));window.dispatchEvent(new Event('heritage-saved'));return true}
  catch(e){alert('Impossible d’enregistrer le bain froid sur cet appareil.');return false}
@@ -1878,7 +1878,7 @@ if ("serviceWorker" in navigator) {
 <script src="./heritage-scrub.js?v=1"></script>
 <script src="./heritage-muscles.js?v=11" defer></script>
 <script src="./heritage-stats.js?v=16" defer></script>
-<script src="./heritage-bath.js?v=2" defer></script>
+<script src="./heritage-bath.js?v=3" defer></script>
 <script src="./heritage-caffeine.js?v=5" defer></script>
 <script src="./heritage-update.js?v=1" defer></script>
 <script src="./heritage-gym.js?v=11" defer></script>
