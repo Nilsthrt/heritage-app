@@ -1,4 +1,4 @@
-// Running : une chaussure par sortie, comparées d'une année à l'autre, et la saisie d'une course.
+// Running : une chaussure par sortie, comparées d'un mois à l'autre, et la saisie d'une course.
 (() => {
   const NS = 'http://www.w3.org/2000/svg';
   const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -9,6 +9,9 @@
   const fr = v => String(Math.round(v * 10) / 10).replace('.', ',');
   const day = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const now = () => day(new Date());
+  const MONTHS = ['JANVIER', 'FÉVRIER', 'MARS', 'AVRIL', 'MAI', 'JUIN', 'JUILLET', 'AOÛT', 'SEPTEMBRE', 'OCTOBRE', 'NOVEMBRE', 'DÉCEMBRE'];
+  const label = m => MONTHS[Number(m.slice(5)) - 1] + ' ' + m.slice(0, 4);
+  const previous = m => day(new Date(Number(m.slice(0, 4)), Number(m.slice(5)) - 2, 1)).slice(0, 7);
   const short = k => k.slice(8, 10) + '/' + k.slice(5, 7);
   const shift = (k, n) => { const d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return day(d); };
   const seconds = v => String(v || '').split(':').reduce((t, n) => t * 60 + Number(n), 0) || 0;
@@ -39,25 +42,28 @@
       total: list.length ? sum(list.map(r => r.secs)) / 60 : null, best: paces.length ? Math.min(...paces) : null };
   }
 
-  let root = null, year = null;
+  let root = null, month = null;
   function close() { root?.remove(); root = null; }
   function open() {
-    close(); year = Number(now().slice(0, 4));
+    close(); month = now().slice(0, 7);
     root = h('section', 'body-screen bath-screen run-log'); root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Running');
     document.body.append(root); render();
   }
 
   function render() {
     root.classList.remove('is-form');
-    const runs = all(), current = Number(now().slice(0, 4)), of = y => runs.filter(r => r.date.startsWith(y + '-'));
-    const years = [...new Set([...runs.map(r => Number(r.date.slice(0, 4))), current])].sort();
-    const at = years.indexOf(year), list = of(year);
+    const runs = all(), current = now().slice(0, 7), of = m => runs.filter(r => r.date.startsWith(m));
+    const months = [...new Set([...runs.map(r => r.date.slice(0, 7)), previous(current), current])].sort();
+    // Les mois sans course restent dans la liste : on avance mois par mois.
+    for (let m = current; m > months[0]; m = previous(m)) if (!months.includes(m)) months.push(m);
+    months.sort();
+    const at = months.indexOf(month), list = of(month), last = previous(month);
     const head = h('div', 'body-head'); head.append(btn('body-back', '‹', close, 'Retour'), h('h2', '', 'RUNNING'), btn('bath-add', '+', form, 'Ajouter une course'));
     const pick = h('div', 'bath-winter');
-    const step = (text, to, label) => { const b = btn('', text, () => { year = years[to]; render(); }, label); b.disabled = to < 0 || to >= years.length; return b; };
-    pick.append(step('‹', at - 1, 'Année précédente'), h('strong', '', 'ANNÉE ' + year), step('›', at + 1, 'Année suivante'));
+    const step = (text, to, label) => { const b = btn('', text, () => { month = months[to]; render(); }, label); b.disabled = to < 0 || to >= months.length; return b; };
+    pick.append(step('‹', at - 1, 'Mois précédent'), h('strong', '', label(month)), step('›', at + 1, 'Mois suivant'));
     const count = h('div', 'bath-count'); count.append(h('b', '', String(list.length)), h('span', '', list.length > 1 ? 'sorties' : 'sortie'));
-    const info = h('p', 'bath-info', list.length ? 'Plus la chaussure est foncée, plus la sortie était longue.' : 'Ta première sortie de l’année posera la première chaussure.');
+    const info = h('p', 'bath-info', list.length ? 'Plus la chaussure est foncée, plus la sortie était longue.' : 'Ta première sortie du mois posera la première chaussure.');
 
     let cols = 4; while (Math.ceil(Math.max(20, list.length) / cols) > cols + 1) cols++;
     const slots = Math.ceil(Math.max(20, list.length) / cols) * cols, rows = slots / cols;
@@ -78,18 +84,18 @@
       });
     }
 
-    const before = of(year - 1), a = stats(list), p = stats(before), table = h('div', 'bath-compare');
+    const before = of(last), a = stats(list), p = stats(before), table = h('div', 'bath-compare');
     const row = (cls, ...cells) => { const r = h('div', 'bath-row ' + cls); cells.forEach(c => r.append(c)); table.append(r); };
-    row('bath-th', h('span'), h('span', '', year === current ? 'CETTE ANNÉE' : String(year)), h('span', '', String(year - 1)), h('span'));
+    row('bath-th', h('span'), h('span', '', month === current ? 'CE MOIS' : MONTHS[Number(month.slice(5)) - 1]), h('span', '', MONTHS[Number(last.slice(5)) - 1]), h('span'));
     [['Sorties', 'count', v => fr(v), fr], ['Distance', 'km', v => fr(v) + ' km', fr], ['La plus longue', 'long', v => fr(v) + ' km', fr], ['Temps total', 'total', long, long], ['Meilleure allure', 'best', ms, ms]].forEach(([label, key, show, gap]) => {
       const v = a[key], w = before.length ? p[key] : null, diff = v != null && w != null ? Math.round((v - w) * 10) / 10 : null;
       row('', h('span', '', label), h('b', '', v == null ? '–' : show(v)), h('span', '', w == null ? '–' : show(w)),
         h('i', '', diff == null ? '' : diff === 0 ? '=' : (diff > 0 ? '▲' : '▼') + ' ' + gap(Math.abs(diff))));
     });
-    let note = 'La comparaison se remplira l’an prochain.';
+    let note = 'La comparaison se remplira dès le mois prochain.';
     if (before.length) {
-      if (year === current) { const upto = before.filter(r => (year) + r.date.slice(4) <= now()); note = 'L’an dernier à la même date : ' + upto.length + (upto.length > 1 ? ' sorties.' : ' sortie.'); }
-      else note = 'Comparé à l’année précédente.';
+      if (month === current) { const upto = before.filter(r => r.date.slice(8) <= now().slice(8)); note = 'Le mois dernier à la même date : ' + upto.length + (upto.length > 1 ? ' sorties.' : ' sortie.'); }
+      else note = 'Comparé au mois précédent.';
     }
     root.replaceChildren(head, pick, count, info, svg, table, h('p', 'bath-note', note));
   }
@@ -174,7 +180,7 @@
         if (!num(value.km) || !value.time.includes(':')) { alert('Renseigne la distance et le temps.'); return; }
         const { saved, ...run } = value; run.km = String(num(value.km));
         if (!window.heritageRuns.save(key, run)) return;
-        year = Number(key.slice(0, 4)); render();
+        month = key.slice(0, 7); render();
       });
       const remove = value.saved ? btn('bath-remove', 'Supprimer cette course', () => {
         if (confirm('Supprimer la course du ' + short(key) + ' ?') && window.heritageRuns.remove(key)) render();
