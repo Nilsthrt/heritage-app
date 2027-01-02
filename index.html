@@ -1010,6 +1010,9 @@ function showWeekSuggestions(program,slides){
    if(!best||rank.some((v,k)=>v<best.rank[k]&&rank.slice(0,k).every((x,j)=>x===best.rank[j])))best={rank,item,s,week};
   });
   slide.querySelector('.gym-source')?.remove();
+  // Deload : la charge à viser est celle de la consigne, affichée en grisé dans chaque série.
+  const aim=/^DELOAD : (?:([\d,]+) kg|poids du corps)/.exec(slide.ex[3]||'');
+  if(aim){const value=aim[1]?aim[1].replace(',','.'):'0';slide.querySelectorAll('.entry-set-row').forEach(row=>{const input=row._fields.load;input.placeholder=value;input.classList.add('suggested')});return}
   if(!best)return;
   const carry={};let extra=null;
   slide.querySelectorAll('.entry-set-row').forEach((row,j)=>{
@@ -1098,7 +1101,7 @@ function renderWorkout(){
    const note=String(ex[3]||'').replace(new RegExp('TEMPO\\s*'+String(tempo||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),'').replace(/^[\s·+,–-]+|[\s·+,–-]+$/g,'');
    if(note)tags.append(mk('span','ex-tag is-tech',note));
    const last=[...history].reverse().flatMap(s=>(s.items||[]).filter(x=>x.name===ex[0]&&x.load!==''))[0];
-   const memo=mk('span','program-memo',last?'':ex[6]?'Charge de départ : '+ex[6]+' kg':'Charge à calibrer');
+   const memo=mk('span','program-memo',last||/^DELOAD/.test(ex[3])?'':ex[6]?'Charge de départ : '+ex[6]+' kg':'Charge à calibrer');
    if(tags.childElementCount)section.append(tags);
    section.append(stats);setsPanel.prepend(memo);
    // Back-off : 85 % de la charge la plus lourde saisie sur l'exercice lourd juste avant.
