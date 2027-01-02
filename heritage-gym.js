@@ -18,7 +18,12 @@
     document.querySelector('.gym-screen')?.remove();
     const saved = meta(key), fresh = saved && Date.now() - saved.at < 5 * 3600000, last = get(LAST, {});
     const s = { place: (fresh ? saved.place : last.place) || '', placeNote: (fresh ? saved.placeNote : last.placeNote) || '', form: fresh ? saved.form || 0 : 0, preworkout: !!(fresh && saved.preworkout) };
-    s.caffeine = { pre: s.preworkout, monster: 0, cafe: 0, ...(fresh ? saved.caffeine : null) };
+    // Déjà noté aujourd'hui (menu café ou séance précédente) : pré-coché, et jamais compté deux fois.
+    const base = window.heritageCaffeine?.logged(key) || {}, mine = (fresh && saved.caffeine) || {};
+    const plus = id => Math.max(0, (Number(mine[id]) || 0) - (Number(mine.base?.[id]) || 0));
+    s.caffeine = { base, pre: !!base.pre || !!plus('pre') };
+    ['monster', 'redbull', 'cafe', 'the'].forEach(id => { s.caffeine[id] = (base[id] || 0) + plus(id); });
+    s.preworkout = s.caffeine.pre;
     const root = h('section', 'body-screen gym-screen'); root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Avant la séance');
     const head = h('div', 'body-head'); head.append(btn('body-back', '‹', () => root.remove()), h('h2', '', 'AVANT LA SÉANCE'), h('span'));
     const where = h('input'); where.type = 'text'; where.autocomplete = 'off'; where.maxLength = 60; where.placeholder = 'Nom de la salle'; where.setAttribute('aria-label', 'Nom de la salle');
@@ -159,7 +164,7 @@
   // ---------- Caféine : une ou plusieurs prises, avec la quantité pour les boissons ----------
   function caffeine(entry) {
     const c = entry.caffeine || { pre: entry.preworkout };
-    return [c.pre ? 'Pre-workout' : '', c.monster ? c.monster + ' Monster' : '', c.cafe ? c.cafe + (c.cafe > 1 ? ' cafés' : ' café') : ''].filter(Boolean).join(', ');
+    return [c.pre ? 'Pre-workout' : '', c.monster ? c.monster + ' Monster' : '', c.redbull ? c.redbull + ' Red Bull' : '', c.cafe ? c.cafe + (c.cafe > 1 ? ' cafés' : ' café') : '', c.the ? c.the + (c.the > 1 ? ' thés' : ' thé') : ''].filter(Boolean).join(', ');
   }
   function caffeineSheet(s, done) {
     document.querySelector('.x-view')?.remove();
@@ -180,7 +185,7 @@
       const paint = typing => { const on = !!c[key]; box.classList.toggle('is-checked', on); box.setAttribute('aria-pressed', on); box.firstChild.textContent = on ? '✓' : ''; if (qty && !typing) qty.value = c[key] || ''; };
       paint(); line.append(box); return line;
     };
-    card.append(h('h3', '', 'Caféine'), h('p', '', 'Un ou plusieurs choix'), row('pre', 'Pre-workout'), row('monster', 'Monster'), row('cafe', 'Café'), btn('body-primary', 'OK', () => view.remove()));
+    card.append(h('h3', '', 'Caféine'), h('p', '', 'Un ou plusieurs choix'), row('pre', 'Pre-workout'), row('monster', 'Monster'), row('redbull', 'Red Bull'), row('cafe', 'Café'), row('the', 'Thé'), btn('body-primary', 'OK', () => view.remove()));
     view.append(card); view.onclick = e => { if (e.target === view) view.remove(); }; document.body.append(view);
   }
 
