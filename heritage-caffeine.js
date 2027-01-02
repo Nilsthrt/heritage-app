@@ -2,7 +2,7 @@
 (() => {
   const KEY = 'heritage-caffeine-v1', NS = 'http://www.w3.org/2000/svg';
   // Estimations par prise, en mg. Repère adulte en bonne santé : 400 mg par jour (EFSA).
-  const DRINKS = [['cafe', 'Café', 80], ['monster', 'Monster', 160], ['pre', 'Pre-workout', 200], ['the', 'Thé', 40]], LIMIT = 400;
+  const DRINKS = [['cafe', 'Café', 80], ['monster', 'Monster', 150], ['redbull', 'Red Bull', 80], ['pre', 'Pre-workout', 200], ['the', 'Thé', 40]], LIMIT = 400;
   const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const s = (parent, tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.append(e); return e; };
   const btn = (cls, text, run, label) => { const b = h('button', cls, text); b.type = 'button'; if (label) b.setAttribute('aria-label', label); b.addEventListener('click', run); return b; };
@@ -12,30 +12,39 @@
   const add = (key, n) => { const d = at(key); d.setDate(d.getDate() + n); return iso(d); };
   const today = () => iso(new Date());
 
-  // Prises notées au début des séances + celles ajoutées ici.
-  function day(key) {
-    const total = { cafe: 0, monster: 0, pre: 0, the: 0 };
+  const empty = () => Object.fromEntries(DRINKS.map(([id]) => [id, 0]));
+  // Ce qu'une séance ajoute réellement : ses cases cochées moins ce qui était déjà noté (pré-coché).
+  function added(entry) {
+    const c = entry.caffeine || { pre: entry.preworkout }, out = empty();
+    DRINKS.forEach(([id]) => { out[id] = Math.max(0, (id === 'pre' ? (c.pre ? 1 : 0) : Number(c[id]) || 0) - (Number(c.base?.[id]) || 0)); });
+    return out;
+  }
+  // Prises notées au début des séances + celles ajoutées ici. « skip » ignore une séance pas encore validée.
+  function day(key, skip) {
+    const total = empty();
     let noted = false;
     read('heritage-overreaching-v2', []).forEach(entry => {
       if (String(entry.date).slice(0, 10) !== key || (!entry.caffeine && !entry.preworkout)) return;
-      const c = entry.caffeine || { pre: entry.preworkout };
-      noted = true; total.cafe += Number(c.cafe) || 0; total.monster += Number(c.monster) || 0; total.pre += c.pre ? 1 : 0;
+      const plus = added(entry); noted = true;
+      DRINKS.forEach(([id]) => { total[id] += plus[id]; });
     });
     // Séance démarrée mais pas encore validée : ce qui a été coché compte tout de suite.
-    const open = { cafe: 0, monster: 0, pre: 0, the: 0 };
-    Object.values(read('heritage-session-meta-v1', {})).forEach(m => {
-      if (!m || !m.at || iso(new Date(m.at)) !== key) return;
-      const c = m.caffeine || { pre: m.preworkout };
-      open.cafe = Math.max(open.cafe, Number(c.cafe) || 0); open.monster = Math.max(open.monster, Number(c.monster) || 0); open.pre = Math.max(open.pre, c.pre ? 1 : 0);
+    const open = empty();
+    Object.entries(read('heritage-session-meta-v1', {})).forEach(([name, m]) => {
+      if (name === skip || !m || !m.at || iso(new Date(m.at)) !== key) return;
+      const plus = added(m);
+      DRINKS.forEach(([id]) => { open[id] = Math.max(open[id], plus[id]); });
     });
     DRINKS.forEach(([id]) => { total[id] += open[id]; if (open[id]) noted = true; });
     const extra = read(KEY, {})[key];
     if (extra) { noted = true; DRINKS.forEach(([id]) => { total[id] = Math.max(0, total[id] + (Number(extra[id]) || 0)); }); }
-    total.free = Math.max(0, Number(extra?.mg) || 0);
-    total.mg = DRINKS.reduce((sum, [id, , mg]) => sum + total[id] * mg, total.free);
+    // « mg » : anciennes doses libres, toujours comptées.
+    total.mg = DRINKS.reduce((sum, [id, , mg]) => sum + total[id] * mg, Math.max(0, Number(extra?.mg) || 0));
     total.noted = noted;
     return total;
   }
+  // Pour la question de début de séance : ce qui est déjà noté aujourd'hui.
+  window.heritageCaffeine = { logged: skip => { const d = day(today(), skip); return Object.fromEntries(DRINKS.map(([id]) => [id, d[id]])); } };
   function change(key, id, step) {
     if (step < 0 && !day(key)[id]) return;
     const all = read(KEY, {}), extra = all[key] || {};
@@ -43,15 +52,6 @@
     try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { return; }
     window.dispatchEvent(new Event('heritage-saved'));
     clearTimeout(pouring); pouring = step > 0 ? setTimeout(() => { pouring = 0; render(); }, 1400) : 0; render();
-  }
-
-  // Dose libre : une quantité en mg tapée à la main ; « − » efface celle du jour.
-  function free(key, mg) {
-    const all = read(KEY, {}), extra = all[key] || {};
-    extra.mg = mg ? (Number(extra.mg) || 0) + mg : 0; all[key] = extra;
-    try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { return; }
-    window.dispatchEvent(new Event('heritage-saved'));
-    clearTimeout(pouring); pouring = mg ? setTimeout(() => { pouring = 0; render(); }, 1400) : 0; render();
   }
 
   const tone = mg => mg > LIMIT ? '#e63946' : '#9a5f30';
@@ -148,13 +148,6 @@
       const figure = h('p', 'caf-mg'); figure.append(h('b', '', String(d.mg)), h('span', '', ' mg'));
       const status = h('p', 'caf-mood' + (d.mg > LIMIT ? ' is-over' : ''), mood(d.mg));
       const left = h('p', 'caf-state', d.mg > LIMIT ? '+' + (d.mg - LIMIT) + ' mg au-dessus du trait' : 'Encore ' + (LIMIT - d.mg) + ' mg avant le trait');
-      const other = h('div', 'caf-drink'), title2 = h('span', '', 'Autre dose');
-      title2.append(h('small', '', d.free ? d.free + ' mg ajoutés' : 'en mg'));
-      const input = h('input'); input.type = 'text'; input.inputMode = 'numeric'; input.maxLength = 3; input.placeholder = 'mg'; input.setAttribute('aria-label', 'Dose en mg');
-      const submit = () => { const value = parseInt(input.value, 10); if (value > 0) free(cursor, value); else input.focus(); };
-      input.onkeydown = e => { if (e.key === 'Enter') { input.blur(); submit(); } };
-      const erase = btn('', '−', () => free(cursor, 0), 'Effacer la dose libre'); erase.disabled = !d.free;
-      other.append(title2, erase, input, btn('', '+', submit, 'Ajouter la dose'));
       const run = streak(), series = h('div', 'caf-streak');
       series.append(h('span', '', 'Série en cours'), h('b', '', run + (run > 1 ? ' jours' : ' jour') + ' sous le trait'));
       const list = h('div', 'caf-drinks');
@@ -164,13 +157,12 @@
         row.append(name, minus, h('b', '', String(d[id])), btn('', '+', () => change(cursor, id, 1), 'Ajouter : ' + label));
         list.append(row);
       });
-      list.append(other);
       parts.push(figure, big, status, left, series, list);
     } else {
       const noted = keys.filter(k => k <= today()).map(k => day(k)).filter(d => d.noted);
       const total = noted.reduce((sum, d) => sum + d.mg, 0), under = noted.filter(d => d.mg <= LIMIT).length;
       const score = h('div', 'caf-score');
-      [[noted.length ? Math.round(total / noted.length) + ' mg' : '–', 'par jour noté'], [noted.length ? under + '/' + noted.length : '–', 'jours sous le trait'], [String(noted.reduce((n, d) => n + d.cafe, 0)), 'cafés'], [String(noted.reduce((n, d) => n + d.monster, 0)), 'Monster']].forEach(([value, label]) => {
+      [[noted.length ? Math.round(total / noted.length) + ' mg' : '–', 'par jour noté'], [noted.length ? under + '/' + noted.length : '–', 'jours sous le trait'], [String(noted.reduce((n, d) => n + d.cafe, 0)), 'cafés'], [String(noted.reduce((n, d) => n + d.monster + d.redbull, 0)), 'canettes']].forEach(([value, label]) => {
         const box = h('div'); box.append(h('b', '', value), h('span', '', label)); score.append(box);
       });
       const grid = h('div', view === 'week' ? 'caf-week' : 'caf-month');
