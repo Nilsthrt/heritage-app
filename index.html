@@ -618,6 +618,7 @@ main.view-enter>section:nth-child(5){animation-delay:.18s}
 <link rel="stylesheet" href="./heritage-stats.css?v=9">
 <link rel="stylesheet" href="./heritage-bath.css?v=3">
 <link rel="stylesheet" href="./heritage-runlog.css?v=1">
+<style>.month-session-options[hidden],.month-custom-list[hidden]{display:none!important}.month-custom-list{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow-y:auto}html body .month-picker-sheet .month-session-other{grid-column:1/-1;display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:0 16px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:rgba(255,255,255,.05);color:#f4f7fb;font-size:14px;text-align:left}</style>
 <link rel="stylesheet" href="./heritage-caffeine.css?v=4">
 <link rel="stylesheet" href="./heritage-update.css?v=1">
 <link rel="stylesheet" href="./heritage-gym.css?v=11">
@@ -1574,6 +1575,22 @@ function openMonthSessionPicker(key,date){
   };
   grid.append(button);
  });
+ // « Autre séance » : mes séances créées, à poser sur ce jour.
+ injectCustom();
+ const mine=Object.entries(readCustom().sessions).filter(([,own])=>!own.deleted&&own.exercises?.length);
+ const chosen=String(current.session).startsWith('custom:')?current.session:'';
+ const wide=(text,mark,run)=>{const b=document.createElement('button');b.type='button';b.className='month-session-other';const n=document.createElement('strong');n.textContent=text;const m=document.createElement('span');m.textContent=mark;b.append(n,m);b.onclick=run;return b};
+ const list=document.createElement('div');list.className='month-custom-list';list.hidden=true;
+ const other=wide('AUTRE SÉANCE',chosen&&DATA.p[chosen]?'✓':'›',()=>{grid.hidden=true;list.hidden=false});
+ list.append(wide('‹ RETOUR','',()=>{list.hidden=true;grid.hidden=false}));
+ mine.forEach(([value,own])=>list.append(wide(own.name,chosen===value?'✓':'›',()=>{
+  if(value!==current.session)current.label='';
+  current.session=value;
+  if(!saveMonthAssignment(key,current))return;
+  closeMonthSessionPicker();renderHomeMonth();
+ })));
+ if(!mine.length){const none=document.createElement('p');none.className='month-picker-intro';none.textContent='Crée d’abord une séance dans Programmes → Créer ma propre séance.';list.append(none)}
+ grid.append(other);
  const dayHistory=(history||[]).map((session,index)=>({session,index})).filter(entry=>historyDateKey(entry.session.date)===key);
  const dayWorkouts=dayHistory.filter(entry=>!isRecordedRunningSession(entry.session));
  const dayRuns=dayHistory.filter(entry=>isRecordedRunningSession(entry.session));
@@ -1656,7 +1673,7 @@ function openMonthSessionPicker(key,date){
   closeMonthSessionPicker();updateHomePanel();
  };
  footer.append(clear);
- overlay.classList.add('is-day');sheet.append(top,intro,grid);
+ overlay.classList.add('is-day');sheet.append(top,intro,grid,list);
  dayWorkouts.forEach(({session})=>{
   const tag=document.createElement('label');tag.className='sess-note-label';tag.textContent='NOTE · '+String(session.title||'Séance').split(' · ')[0].toUpperCase();
   const area=document.createElement('textarea');area.className='sess-note';area.rows=2;area.placeholder='Écrire une note sur cette séance';area.value=session.notes||'';area.setAttribute('aria-label',tag.textContent);
