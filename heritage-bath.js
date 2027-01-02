@@ -35,11 +35,103 @@
     document.body.append(root); render();
   }
 
+  // ---------- Saisie d'un bain : température, durée, heure, météo, bénéfices et horaire conseillé ----------
+  const SKIES = [
+    ['sun', 'Soleil', '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>'],
+    ['partly', 'Éclaircies', '<circle cx="8" cy="8" r="3"/><path d="M8 2v1.5M2 8h1.5M3.8 3.8l1 1M12.2 3.8l-1 1M9 20h9a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6 1.2A3 3 0 0 0 9 20z"/>'],
+    ['cloud', 'Nuages', '<path d="M7 19h11a4 4 0 0 0 .4-8 6 6 0 0 0-11.6 1.4A3.4 3.4 0 0 0 7 19z"/>'],
+    ['rain', 'Pluie', '<path d="M7 15h11a4 4 0 0 0 .4-8 6 6 0 0 0-11.6 1.4A3.4 3.4 0 0 0 7 15zM8 18l-1 3M13 18l-1 3M18 18l-1 3"/>'],
+    ['wind', 'Vent', '<path d="M3 9h11a2.5 2.5 0 1 0-2.4-3.2M3 13h15a3 3 0 1 1-2.9 3.8M3 17h6"/>']
+  ];
+  const MOON = '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>';
+  const icon = (b, paths) => { const e = document.createElementNS(NS, 'svg'); e.setAttribute('viewBox', '0 0 24 24'); e.setAttribute('aria-hidden', 'true'); e.innerHTML = paths; b.prepend(e); return b; };
+  const shift = (k, n) => { const d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const toMin = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+  const clock = m => Math.floor(m / 60) % 24 + ' h ' + String(m % 60).padStart(2, '0');
+  const hhmm = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; } };
+  // Repère prudent : aucune étude ne fixe de délai sûr ; 4 à 6 h sont souvent conseillées après la musculation.
+  const AFTER = 360;
+
+  function advice(key, time) {
+    const strength = read('heritage-overreaching-v2', []).filter(e => String(e.date).slice(0, 10) === key && e.kind !== 'running' && e.items?.length);
+    const open = key === now() && Object.values(read('heritage-session-meta-v1', {})).some(m => m?.at && new Date(m.at).toDateString() === new Date().toDateString());
+    const at = toMin(time);
+    if (open) return ['warn', 'Séance en cours', 'Attends 6 h après la fin pour garder ses bénéfices.'];
+    if (!strength.length) return ['info', key === now() ? 'Pas encore de séance aujourd’hui' : 'Pas de séance ce jour-là',
+      'Bain avant la muscu : au moins 2 h avant. Après la muscu : à partir de 6 h après la fin.'];
+    const ends = strength.map(e => { const start = toMin(e.time); return start == null ? null : { end: start + (e.duration || 85), guess: !e.duration }; }).filter(Boolean);
+    if (!ends.length) return ['warn', 'Séance faite, heure inconnue', 'Attends 6 h après la fin de ta séance.'];
+    const last = ends.sort((a, b) => b.end - a.end)[0], ready = last.end + AFTER;
+    const done = 'Séance finie ' + (last.guess ? 'vers ' : 'à ') + clock(last.end) + '. ';
+    // Un bain pris avant le début de la séance n'est pas un bain « d'après ».
+    if (at != null && strength.every(e => toMin(e.time) != null && at < toMin(e.time))) return ['ok', 'Bain avant la séance', 'Laisse au moins 2 h avant de t’entraîner.'];
+    if (at != null && at >= ready) return ['ok', 'Bon moment', done + 'Plus de 6 h se sont écoulées.'];
+    return ['warn', ready >= 23 * 60 ? 'Plutôt demain' : 'À partir de ' + clock(ready), done + 'Plus tôt, tu risques de freiner tes gains.'];
+  }
+
+  function benefits(temp, min) {
+    const cold = temp <= 15, full = min >= 10 && min <= 15;
+    const sore = cold && temp >= 11 && full ? 3 : cold && (full || min > 15 || min >= 5) ? 2 : cold && min >= 1 || min >= 10 ? 1 : 0;
+    const jump = temp >= 5 && temp <= 10 && full ? 3 : cold && full || temp <= 10 && min >= 5 ? 2 : cold && min >= 1 ? 1 : 0;
+    return [['Courbatures', sore, ['Peu étudié', 'Faible', 'Partiel', 'Dose étudiée']], ['Récupération', jump, ['Peu étudié', 'Faible', 'Partiel', 'Dose étudiée']],
+      ['Stress et sommeil', cold && min >= .5 ? 2 : 0, ['Peu étudié', '', 'Possible, ~12 h', '']]];
+  }
+
+  function form() {
+    const time = new Date(), baths = all(), recent = baths[baths.length - 1];
+    let key, value;
+    const load = k => {
+      key = k; const saved = all().find(b => b.date === k);
+      value = { temp: saved?.temp ?? recent?.temp ?? 12, min: saved?.min ?? recent?.min ?? 3, time: saved?.time || (k === now() ? hhmm(time) : ''), sky: saved?.sky || '', night: saved ? !!saved.night : k === now() && (time.getHours() >= 20 || time.getHours() < 7), saved: !!saved };
+    };
+    load(now());
+    root.classList.add('is-form');
+    const paint = () => {
+      const head = h('div', 'body-head'); head.append(btn('body-back', '‹', () => { root.classList.remove('is-form'); render(); }, 'Retour'), h('h2', '', 'MON BAIN'), h('span'));
+      const day = h('div', 'bath-winter'), next = btn('', '›', () => { load(shift(key, 1)); paint(); }, 'Jour suivant'); next.disabled = key >= now();
+      day.append(btn('', '‹', () => { load(shift(key, -1)); paint(); }, 'Jour précédent'), h('strong', '', key === now() ? 'AUJOURD’HUI' : date(key)), next);
+      const duo = h('div', 'bath-duo');
+      [['temp', 'EAU', '°C', .5, 0, 25], ['min', 'TEMPS RESTÉ', 'min', .5, .5, 60]].forEach(([id, label, unit, step, low, high]) => {
+        const card = h('div', 'bath-card'), figure = h('b', id === 'temp' ? 'is-temp' : '', fr(value[id]));
+        if (id === 'temp') figure.style.color = shade(value.temp);
+        figure.append(h('small', '', ' ' + unit));
+        const move = d => { value[id] = Math.min(high, Math.max(low, Math.round((value[id] + d) * 2) / 2)); paint(); };
+        const keys = h('div'); keys.append(btn('', '−', () => move(-step), label + ' : moins'), btn('', '+', () => move(step), label + ' : plus'));
+        card.append(h('span', '', label), figure, keys); duo.append(card);
+      });
+      const when = h('div', 'bath-when'), label = h('label'), input = h('input'); input.type = 'time'; input.value = value.time; input.setAttribute('aria-label', 'Heure du bain');
+      input.onchange = () => { value.time = input.value; const t = toMin(value.time); if (t != null) value.night = t >= 20 * 60 || t < 7 * 60; paint(); };
+      label.append(h('span', '', 'HEURE'), input);
+      const night = icon(btn('bath-night' + (value.night ? ' is-on' : ''), 'Nuit', () => { value.night = !value.night; paint(); }), MOON); night.setAttribute('aria-pressed', value.night);
+      when.append(label, night);
+      const sky = h('div', 'bath-sky');
+      SKIES.forEach(([id, name, paths]) => { const b = icon(btn(value.sky === id ? 'is-on' : '', null, () => { value.sky = value.sky === id ? '' : id; paint(); }, name), paths); b.setAttribute('aria-pressed', value.sky === id); b.append(h('span', '', name)); sky.append(b); });
+      const [tone, headline, text] = advice(key, value.time), tip = h('div', 'bath-tip is-' + tone);
+      tip.append(h('b', '', headline), h('p', '', text));
+      const gains = h('div', 'bath-gains'); gains.append(h('span', 'bath-label', 'BÉNÉFICES ATTENDUS'));
+      benefits(value.temp, value.min).forEach(([name, level, words]) => {
+        const row = h('div', 'bath-gain'), bar = h('i'); for (let i = 1; i <= 3; i++) bar.append(h('u', i <= level ? 'is-on' : ''));
+        row.append(h('span', '', name), bar, h('em', '', words[level])); gains.append(row);
+      });
+      gains.append(h('p', '', value.temp < 10 && value.min > 10 ? 'Long pour une eau si froide : sors si tu t’engourdis ou grelottes fort.' : 'Repères tirés d’études, pas une mesure sur toi.'));
+      const save = btn('body-primary', value.saved ? 'METTRE À JOUR' : 'ENREGISTRER', () => {
+        let data; try { data = JSON.parse(localStorage.getItem('heritage-body-v1')) || {}; } catch (e) { data = {}; }
+        const bath = { date: key, temp: value.temp, min: value.min, time: value.time, sky: value.sky, night: value.night };
+        data.weights ||= []; data.measures ||= []; data.baths = [...(data.baths || []).filter(b => b.date !== key), bath].sort((a, b) => a.date.localeCompare(b.date));
+        try { localStorage.setItem('heritage-body-v1', JSON.stringify(data)); } catch (e) { alert('Impossible d’enregistrer le bain sur cet appareil.'); return; }
+        window.dispatchEvent(new Event('heritage-saved')); year = winter(key); root.classList.remove('is-form'); render();
+      });
+      root.replaceChildren(head, day, duo, when, sky, tip, gains, save);
+    };
+    paint();
+  }
+
   function render() {
     const baths = all(), current = winter(now());
     const years = [...new Set([...baths.map(b => winter(b.date)), current])].sort();
     const at = years.indexOf(year), list = baths.filter(b => winter(b.date) === year);
-    const head = h('div', 'body-head'); head.append(btn('body-back', '‹', close, 'Retour'), h('h2', '', 'BAINS FROIDS'), h('span'));
+    const head = h('div', 'body-head'); head.append(btn('body-back', '‹', close, 'Retour'), h('h2', '', 'BAINS FROIDS'), btn('bath-add', '+', form, 'Ajouter un bain'));
 
     const pick = h('div', 'bath-winter');
     const step = (text, to, label) => { const b = btn('', text, () => { year = years[to]; render(); }, label); b.disabled = to < 0 || to >= years.length; return b; };
@@ -62,7 +154,7 @@
       s(g, 'text', { x, y: y + 23, 'text-anchor': 'middle' }, Number.isFinite(b.temp) ? fr(b.temp) + '°' : '–');
       g.addEventListener('click', () => {
         picked?.setAttribute('stroke-opacity', .35); ring.setAttribute('stroke-opacity', 1); picked = ring;
-        info.textContent = [date(b.date), Number.isFinite(b.temp) ? fr(b.temp) + ' °C' : 'température non notée', Number.isFinite(b.min) ? fr(b.min) + ' min' : 'durée non notée'].join(' · ');
+        info.textContent = [date(b.date), Number.isFinite(b.temp) ? fr(b.temp) + ' °C' : 'température non notée', Number.isFinite(b.min) ? fr(b.min) + ' min' : 'durée non notée', b.time ? clock(toMin(b.time)) : '', SKIES.find(x => x[0] === b.sky)?.[1] || '', b.night ? 'nuit' : ''].filter(Boolean).join(' · ');
         info.classList.add('is-picked');
       });
     }
