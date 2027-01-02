@@ -41,7 +41,8 @@
   // Meilleure série de chaque séance, par exercice ; départ = première fois dans ce passage du cycle (même salle).
   function exercises(all) {
     const map = new Map();
-    all.forEach(s => {
+    // Les séances deload sont allégées exprès : elles ne font pas baisser la progression.
+    all.filter(s => !/deload/i.test(s.title || '')).forEach(s => {
       const best = {};
       (s.items || []).filter(item => !item.moved).forEach(item => {
         const plan = range(item.target);

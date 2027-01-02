@@ -42,6 +42,22 @@
     { name: 'Tirage horizontal assis (rowing)', sets: 3, reps: '10-12', rest: 120, tempo: '2-1-1', note: 'Assis, pieds sur les plateaux, tire les poignées vers le ventre. Pause 1 s en contraction.' },
     { name: 'Curl biceps à la poulie basse', sets: 3, reps: '10-12', rest: 15, tempo: '2-1-1', note: 'SUPERSET A : enchaîne avec le triceps (7B), sans repos. Coudes collés au corps, sans balancer.' },
     { name: 'Triceps à la poulie, bras au-dessus de la tête', sets: 3, reps: '10-12', rest: 90, tempo: '2-1-1', note: 'SUPERSET B : après le curl, puis repos. Dos à la poulie, mains derrière la tête, tends les bras vers le haut.' }
+  ] }, { id: 'custom:seed-deload-push', rev: 1, name: 'PUSH Deload', exercises: [
+    { name: 'Développé incliné haltères (30°)', sets: 2, reps: '6-8', rest: 180, tempo: '2-1-1', note: 'DELOAD : 34 kg. 4 reps en réserve, aucune technique.' },
+    { name: 'Pec deck / Butterfly machine', sets: 2, reps: '10-12', rest: 120, tempo: '2-1-1', note: 'DELOAD : 35 kg. 4 reps en réserve, aucune technique.' },
+    { name: 'Écartés câble bas → haut', sets: 2, reps: '10-12', rest: 120, tempo: '2-1-1', note: 'DELOAD : 6 kg. 4 reps en réserve, aucune technique.' },
+    { name: 'Développé épaules haltères assis', sets: 2, reps: '8-10', rest: 150, tempo: '2-1-1', note: 'DELOAD : 30 kg. 4 reps en réserve, aucune technique.' },
+    { name: 'Élévations latérales câble unilatéral', sets: 2, reps: '15', rest: 90, tempo: '2-1-1', note: 'DELOAD : 6 kg. 4 reps en réserve, aucune technique.' },
+    { name: 'Pushdown câble barre droite', sets: 2, reps: '10-12', rest: 120, tempo: '2-1-1', note: 'DELOAD : 20 kg. 4 reps en réserve, aucune technique.' },
+    { name: 'Extension triceps overhead câble (corde)', sets: 2, reps: '10-12', rest: 120, tempo: '2-1-1', note: 'DELOAD : 17,5 kg. 4 reps en réserve, aucune technique.' }
+  ] }, { id: 'custom:seed-deload-pull', rev: 1, name: 'PULL Deload', exercises: [
+    { name: 'Tractions prise large (pronation)', sets: 2, reps: '6-8', rest: 180, tempo: '2-1-1', note: 'DELOAD : poids du corps. 4 reps en réserve, aucune technique.' },
+    { name: 'Rowing barre pronation (penché)', sets: 2, reps: '6-8', rest: 150, tempo: '2-1-1', note: 'DELOAD : 27,5 kg. 4 reps en réserve, aucune technique.' },
+    { name: 'Rowing haltère unilatéral', sets: 2, reps: '8-10', rest: 120, tempo: '2-1-1', note: 'DELOAD : 48 kg. 4 reps en réserve, aucune technique.' },
+    { name: 'Face pull câble (corde, poulie haute)', sets: 2, reps: '12-15', rest: 90, tempo: '2-1-1', note: 'DELOAD : 20 kg. 4 reps en réserve, aucune technique.' },
+    { name: 'Curl haltères incliné (45°)', sets: 2, reps: '8-10', rest: 120, tempo: '2-1-1', note: 'DELOAD : 8 kg. 4 reps en réserve, aucune technique.' },
+    { name: 'Curl marteau câble (corde)', sets: 2, reps: '12-15', rest: 90, tempo: '2-1-1', note: 'DELOAD : 14 kg. 4 reps en réserve, aucune technique.' },
+    { name: 'Crunch poulie haute (corde à genoux)', sets: 2, reps: '15-20', rest: 60, tempo: '2-1-1', note: 'DELOAD : 17,5 kg. 4 reps en réserve, aucune technique.' }
   ] }];
   (() => {
     try {
